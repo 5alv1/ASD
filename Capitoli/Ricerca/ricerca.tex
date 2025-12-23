@@ -1,0 +1,246 @@
+\chapter{Algoritmi di ricerca in un array}
+
+Dato un array \(A\) di lunghezza \(n\) e un elemento \(x\), vogliamo determinare un indice \(i\) tale che \(A[i]=x\), oppure restituire \(-1\) se \(x\) non compare in \(A\). Assumiamo che gli indici vadano da \(0\) a \(n-1\) e che \(-1\) non sia un indice valido.
+
+\section{Ricerca sequenziale}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{ricercaSequenziale(Array A[0..n-1], elemento $x$) $\rightarrow$ indice $i$}{
+\SetAlgoVlined
+
+$i \leftarrow 0$\;
+\While{$i<n$ {\bf and} $A[i]\ne x$}{
+    $i\leftarrow i+1$
+}
+
+\lIf{$i=n$}{\Return{$-1$}}
+\lElse{\Return{i}}
+
+}
+\caption{Ricerca di un elemento in un array}
+\end{algorithm}
+
+Assumiamo la \emph{lazy evaluation} degli operatori booleani. In particolare, nell’espressione \(i<n \;\textbf{and}\; A[i]\neq x\), se \(i=n\) la seconda condizione non viene valutata, evitando accessi fuori dal range.
+
+Analizziamo la complessità temporale dell'algoritmo rispetto alla lunghezza dell'array in ingresso:
+\begin{itemize}
+    \item \textbf{Caso migliore}: \(x\) si trova in \(A[0]\), numero di confronti uguale 1 \(\implies O(1)\).  
+    \item \textbf{Caso peggiore}: \(x\) non è in \(A\) o si trova in \(A[n-1]\). In entrambi questi scenari, l'algoritmo deve esaminare tutti gli $n$ elementi dell'array per determinare il risultato. Siccome confronti e incrementi sono operazioni elementari, il tempo totale è \(\Theta(n)\).  
+\end{itemize}
+
+\medskip
+\noindent Si può ovviamente invertire l’ordine di scansione, partendo dall’indice \(n-1\) e decrementando fino a \(0\):
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{ricercaSequenziale(Array A[0..n-1], elemento $x$) $\rightarrow$ indice $i$}{
+\SetAlgoVlined
+
+$i \leftarrow n-1$\;
+\While{$i\leq 0$ {\bf and} $A[i]\ne x$}{
+    $i\leftarrow i-1$
+}
+
+\Return{i}
+
+}
+\caption{Ricerca di un elemento in un array a partire dal fondo}
+\end{algorithm}
+
+Anche in questo caso la complessità rimane \(\Theta(n)\).
+
+\medskip
+\noindent In entrambi i casi, la complessità spaziale è data dalle variabili $x$, $i$ e, implicitamente, dalla dimensione dell'array $n$. Pertanto, la complessità spaziale della ricerca sequenziale è $\Theta(1)$.
+
+\section{Ricerca binaria (o dicotomica)}
+Supponiamo di avere un array \(A\) \textbf{ordinato in modo non decrescente}. Possiamo allora sfruttare questa proprietà per ottenere una ricerca molto più efficiente, che prende il nome di \textbf{ricerca binaria} o dicotomica. 
+
+\medskip
+\noindent L'algoritmo di \textbf{ricerca binaria} procede confrontando \(x\) con l’elemento al centro dell’intervallo corrente. Se sono uguali, restituisce la posizione; altrimenti dimezza lo spazio di ricerca e continua ricorsivamente (o iterativamente) sulla metà rimanente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ricerca/images/img01.png}
+    \caption{Rappresentazione dell'array durante l'algoritmo}
+\end{figure}
+
+\subsection{Ricerca binaria ricorsiva}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{ricercaRic(Array A, indice $sx$, indice $dx$, elemento $x$) $\rightarrow$ indice}{
+\SetAlgoVlined
+
+\lIf{$dx \leq sx$}{\Return{$-1$}}
+\Else{
+    $m\leftarrow (sx+dx)/2$
+    \tcp*{divisione intera}
+    \lIf{$x=A[m]$}{\Return{$m$}}
+    \uElseIf{$x<A[m]$}{\Return{$ricercaRic(A,sx, m,x)$}}
+    \Else{\Return{$ricercaRic(A,m+1, dx,x)$}}
+}
+
+}
+
+\Alg{ricercaBinaria(Array $A[0..n-1]$, elemento $x$) $\rightarrow$ indice}{
+
+\Return{$ricercaRic(A,0,n,x)$}
+
+}
+
+\caption{Ricerca binaria ricorsiva}
+\end{algorithm}
+
+\begin{example}
+Sia \(A=[1,5,7,12,16,18,20,22]\) e \(x=12\).  
+\begin{enumerate}
+  \item Chiamata iniziale: \(\mathrm{ricercaRic}(A,0,8,12)\).  
+    \(\,m=\lfloor(0+8)/2\rfloor=4\), \(A[4]=16\). Poiché \(12<16\), ricorriamo su \([0,4)\).
+  \item \(\mathrm{ricercaRic}(A,0,4,12)\).  
+    \(\,m=\lfloor(0+4)/2\rfloor=2\), \(A[2]=7\). Poiché \(12>7\), ricorriamo su \([3,4)\).
+  \item \(\mathrm{ricercaRic}(A,3,4,12)\).  
+    \(\,m=\lfloor(3+4)/2\rfloor=3\), \(A[3]=12\). Trovato, si restituisce \(3\).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Ricerca/images/img03.png}
+    \caption{Svolgimento dell'esercizio}
+\end{figure}
+\end{example}
+
+\begin{exercise}
+Dato l'array $A = [1, 5, 7, 12, 16, 18, 20, 22]$, svolgere l'algoritmo di ricerca binaria e trovare l'elemento $11$. Cosa succede?
+\end{exercise}
+
+\begin{note}
+\textbf{Ricorda}: il record di attivazione ha una dimensione fissata. Non dipende dal numero degli elementi.
+\end{note}
+
+Andiamo a valutare la complessità, in funzione della dimensione dell'array. Innanzitutto, consideriamo il numero di elementi nello spazio di ricerca durante l'algoritmo:
+\begin{itemize}
+    \item Prima chiamata: lo spazio di ricerca coincide con l'intero array. Quindi, il numero di elementi nello spazio di ricerca è pari a $n$
+    \item Seconda chiamata: lo spazio di ricerca si dimezza e il numero di elementi che considera è $\approx \frac n2$
+    \item Terza chiamata: lo spazio di ricerca si dimezza rispetto alla lunghezza precedenza e il numero di elementi che considera è $\approx \frac n{2^2}$ 
+\end{itemize}
+
+$\vdots $
+
+\begin{itemize}
+    \item i-esima chiamata: la grandezza dello spazio di ricerca è:
+    $$dx -sx \leq\frac{n}{2^{i-1}}$$
+    Quindi, lo spazio di ricerca considera $\frac{n}{2^{i-1}}$ elementi.
+\end{itemize}
+
+Abbiamo visto che, nel caso in cui l’elemento cercato non sia presente, la ricerca binaria dimezza ripetutamente lo spazio di ricerca fino a ridurlo prima a un singolo elemento e poi a vuoto. Stimiamo il numero massimo di chiamate ricorsive:
+\[
+\frac{n}{2^{i-1}} = 1
+\quad\Longrightarrow\quad
+2^{i-1} = n
+\quad\Longrightarrow\quad
+i = 1+ \lg_2 n.
+\]
+Alla chiamata successiva, lo spazio di ricerca è vuoto, quindi il numero totale di chiamate è 
+
+\[
+i_{\max} = 2+ \log_2 n 
+\]
+
+con una possibile variazione dovuta ad arrotondamenti per $n$ pari o dispari.
+
+
+\begin{exercise}
+Sia \(A = [\,1,5,7,12,16,18,20,22\,]\). Trovate un valore di \(x\) per cui la ricerca binaria richieda esattamente
+\[
+2 + \log_2 n = 5
+\]
+chiamate.
+\end{exercise}
+
+\noindent Dunque, considerando il caso peggiore, il numero di chiamate cresce asintoticamente come $\Theta(\ln n)$.
+
+Andiamo a valutare la \textbf{complessità temporale}. Le operazioni che l'algoritmo effettua sono:
+\begin{itemize}
+    \item Confronto \(x = A[m]\) (\(O(1)\)): $O(1)$
+    \item Divisione intera \(\lfloor(sx+dx)/2\rfloor\): $O(1)$
+    \item Due confronti di chiave e chiamata ricorsiva, dove la singola chiamata ha tempo costante, siccome trascuriamo il tempo impiegato dalla chiamata a fornire la risposta.
+\end{itemize}
+Dunque, se i confronti di chiave $x \leftrightarrow A[x]$ costano tempo costante, allora il $T(n) = \Theta(\lg n)$.
+
+\medskip
+\noindent Analizziamo lo spazio. Ogni record di attivazione occupa uno spazio costante (parametri \(sx,dx,x\) e variabile locale \(m\)).  
+Lo stack accoglie, come calcolato in precedenza, al più un numero logaritmico di record, uno per livello di ricorsione. Perciò la \textbf{complessità spaziale} è $\Theta(\lg n)$.
+
+\subsection{Ricerca binaria iterativa}
+Osserviamo che nella versione ricorsiva ogni chiamata termina con una singola chiamata ricorsiva. Questa prende il nome di \textbf{ricorsione in coda} (\emph{tail recursion}) o \textit{terminale}, il cui compito successivo è quello di propagare il risultato. È possibile trasformare le ricorsioni in coda in iterazioni, aggiornando opportunamente gli indici di inizio (\(sx\)) e fine (\(dx\)) dello spazio di ricerca.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{ricercaBinaria(Array $A[0..n-1]$, elemento $x$) $\rightarrow$ indice}{
+\SetAlgoVlined
+
+$sx \leftarrow 0$\;
+$dx \leftarrow n$\;
+$pos \leftarrow -1$\;
+
+\While(\tcp*[f]{spazio di ricerca non vuoto ed elemento non trovato}){$sx \leq dx$ {\bf and} $pos = -1$}{
+    $m \leftarrow (sx + dx) /2$\;
+    \lIf{$x = A[m]$}{$pos \leftarrow m$}
+    \lElseIf{$x<A[m]$}{$dx \leftarrow m$}
+    \lElse{$sx \leftarrow m+1$}
+}
+
+\Return{$pos$}
+}
+
+\caption{Ricerca binaria iterativa}
+\end{algorithm}
+
+\begin{example}
+    Sia \(A = [1,5,7,12,16,18,20,22]\) e vogliamo cercare \(x=7\).  
+    \begin{enumerate}
+      \item Inizialmente \(sx=0\), \(dx=8\), \(pos=-1\).  
+      \item Calcolo \(m=\lfloor(0+8)/2\rfloor=4\), confronto \(x=7\) con \(A[4]=16\).  
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=9cm]{Capitoli/Ricerca/images/img04.png}
+        \end{figure}
+      
+        Poiché \(7<16\), aggiorno \(dx \leftarrow 4\).
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=9cm]{Capitoli/Ricerca/images/img05.png}
+        \end{figure}
+        
+      \item Ora \(sx=0\), \(dx=4\). Calcolo \(m=\lfloor(0+4)/2\rfloor=2\), confronto con \(A[2]=7\).  
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=9cm]{Capitoli/Ricerca/images/img06.png}
+        \end{figure}
+        
+        Poiché \(7=A[2]\), assegno \(pos\leftarrow 2\) e termino il ciclo.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=9cm]{Capitoli/Ricerca/images/img07.png}
+        \end{figure}
+    \end{enumerate}
+    Risultato restituito: \(2\).
+\end{example}
+
+Per quanto riguarda la complessità, il \textbf{tempo} rimane $\Theta(\lg n)$, mentre lo \textbf{spazio}, usando quattro variabili (\(sx\), \(dx\), \(m\), \(pos\)), risulta costante $\Theta(1)$. Quindi, la ricerca binaria iterativa risulta più efficiente rispetto a quella ricorsiva.
+
+
+
+
+\begin{comment}
+ 
+\end{comment}

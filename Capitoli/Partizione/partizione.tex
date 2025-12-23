@@ -1,0 +1,558 @@
+\chapter{Rappresentazioni di partizioni}
+
+Forniamo la definizione di \textbf{partizione}:
+\begin{definition}[Partizione]
+    Sia $A$ un insieme. Una \textbf{partizione} di $A$ è una collezione di sottoinsiemi $A_1, A_2, \ldots, A_k \subseteq A$ tali che:
+
+    \begin{enumerate}
+        \item $A_i \neq \emptyset$ per ogni $i = 1, \ldots, k$ (nessun sottoinsieme è vuoto);
+        \item $A_i \cap A_j = \emptyset$ per ogni $i \neq j$ (i sottoinsiemi sono a due a due disgiunti);
+        \item $\bigcup_{i=1}^k A_i = A$ (l'unione di tutti i sottoinsiemi restituisce l'intero insieme $A$).
+    \end{enumerate}   
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/01.png}
+        \caption{Partizione dell'insieme $A$}
+    \end{figure}
+\end{definition}
+
+\noindent In altre parole, una partizione divide $A$ in sottoinsiemi non vuoti, disgiunti tra loro, la cui unione è esattamente $A$.
+
+\medskip
+\noindent Supponiamo ora di partire da una collezione $S$ di elementi distinti. Per semplicità, consideriamo $S = \{1, 2, \ldots, n\}$, ovvero gli interi da $1$ a $n$. All'inizio, ogni elemento è posto in un sottoinsieme a sé stante, per cui la partizione iniziale di $S$ è costituita da $n$ sottoinsiemi ciascuno di cardinalità $1$:
+
+\[
+\mathcal{P}(S)= \{ \{1\}, \{2\}, \ldots, \{n\} \}
+\]
+
+In generale, durante gli algoritmi che utilizzeremo, ad ogni insieme della partizione assegneremo un \textbf{nome}. Tale nome sarà scelto tra gli elementi appartenenti all'insieme stesso. Quando l'insieme contiene un solo elemento, esso rappresenterà anche il nome del singolo insieme della partizione. 
+
+\medskip
+\noindent Nel contesto delle partizioni, introduciamo il \textbf{problema di Union-Find}. Esso consiste nel rappresentare una collezione di insiemi disgiunti, supportando efficientemente le seguenti operazioni fondamentali:
+
+\begin{itemize}
+    \item \texttt{MakeSet(x)}: crea un nuovo insieme contenente solo l'elemento $x$ (di nome $x$);
+    \item \texttt{Find(x)}: restituisce il nome dell'insieme che contiene l'elemento $x$;
+    \item \texttt{Union(A, B)}: unisce i due insiemi disgiunti di nome $A$ e $B$ in un unico insieme di nome $A$.
+\end{itemize}
+
+\begin{example}
+Supponiamo di partire dall'insieme $S = \{1, 2, 3, 4, 5, 6\}$, inizialmente diviso in sei insiemi singoletti. Indichiamo tramite sottolineatura il nome dell'insieme disgiunto:
+
+\[
+\{\underline{1}\}, \{\underline{2}\}, \{\underline{3}\}, \{\underline{4}\}, \{\underline{5}\}, \{\underline{6}\}
+\]
+
+\begin{itemize}
+    \item Se eseguiamo \texttt{Find(2)}, il risultato sarà $2$, poiché l'elemento si trova nell'insieme di nome $2$.
+    
+    \item Eseguiamo \texttt{Union(3, 2)}. Uniamo gli insiemi di nome $3$ e $2$:
+    \[
+    \{\underline{1}\}, \{2, \underline{3}\}, \{\underline{4}\}, \{\underline{5}\}, \{\underline{6}\}
+    \]
+
+    \item Ora eseguiamo \texttt{Union(5, 6)}:
+    \[
+    \{\underline{1}\}, \{2, \underline{3}\}, \{\underline{4}\}, \{\underline{5},6\}
+    \]
+
+    \item A questo punto, \texttt{Find(2)} restituirà $3$, perché $2$ appartiene all'insieme di nome $3$.
+
+    \item Eseguiamo ora \texttt{Union(5, 3)}. Uniamo i due insiemi precedenti:
+    \[
+    \{\underline{1}\}, \{\underline{4}\}, \{2, 3, \underline{5},6\}
+    \]
+
+    \item Dopo questa operazione, \texttt{Find(2)} restituirà $5$.
+
+    \item Se eseguiamo \texttt{MakeSet(7)}, stiamo aggiungendo un nuovo elemento e un nuovo insieme:
+    \[
+    \{\underline{1}\}, \{\underline{4}\}, \{2, 3, \underline{5},6\}, \{\underline{7}\}
+    \]
+\end{itemize}
+\end{example}
+
+\begin{note}
+    \textbf{Nota bene:} L'operazione \texttt{Union} è definita solo per i nomi degli insiemi. Infatti, nell'esempio precedente, \texttt{Union(2,1)} non è valida, poiché $2$ non è un nome di un insieme. È possibile invece fare \texttt{Union(5,1)}.
+\end{note}
+
+\noindent Esistono diverse soluzioni per \textbf{rappresentare le partizioni}, dalle più elementari a quelle più raffinate. Alcune ottimizzano \texttt{Union}, altre \texttt{Find}.
+In tutte le soluzioni che studieremo, rappresenteremo gli insiemi mediante \textbf{alberi} (non necessariamente binari):
+\begin{itemize}
+    \item Ogni elemento è un \textbf{nodo} dell'albero
+    \item il nome dell'insieme è rappresentato dalla \textbf{radice} dell'albero.
+\end{itemize}
+\noindent L'intera partizione viene rappresentata da una \textbf{foresta} di alberi, ossia un insieme di alberi (vedi Sezione \ref{sec: Albero(Grafo)}).
+
+I puntatori negli alberi saranno \textbf{orientati verso l'alto}: ogni nodo contiene un puntatore al proprio padre. Questo facilita l'implementazione di \texttt{Find}, che consiste nel risalire l'albero fino alla radice.
+Una possibile implementazione pratica prevede l'utilizzo di un \textit{vettore dei padri}: per ogni elemento si memorizza il suo padre.
+
+
+\section{Algoritmi QuickFind}
+
+Gli algoritmi \textbf{QuickFind} sono una prima soluzione per implementare le strutture dati per insiemi disgiunti. Il nome ``QuickFind'' deriva dal fatto che l'operazione privilegiata, ovvero quella più efficiente, è l'operazione \texttt{Find}.
+
+\medskip
+\noindent La rappresentazione si basa su alberi di altezza $1$, in cui la radice contiene il \textbf{nome} dell'insieme, mentre ogni foglia rappresenta un elemento, potenzialmente arricchito da altre informazioni. Ogni insieme disgiunto della partizione è quindi rappresentato da un albero autonomo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Capitoli/Partizione/images/02.png}
+    \caption{Rappresentazione ad albero degli insiemi nella struttura QuickFind}
+\end{figure}
+
+\begin{example}
+Consideriamo una partizione formata da:
+\[
+\{\underline{1},2,3\}, \{4,\underline{5}\}, \{\underline{6}\}
+\]
+La rappresentazione QuickFind consisterà in:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/03.png}
+\end{figure}
+\end{example}
+
+\noindent Dato un numero totale di $n$ elementi, il numero massimo di alberi (radici) avviene quando ciascun elemento è in un insieme singoletto. In ogni caso, lo \textbf{spazio} occupato è $O(n)$.
+
+\medskip
+\noindent Vediamo ora come vengono implementate le \textbf{operazioni fondamentali}.
+
+\begin{itemize}
+    \item \texttt{MakeSet(elemento e)}: si costruisce un albero costituito da una radice (che contiene il nome dell'insieme, cioè $e$) e una singola foglia contenente anch'essa $e$. Pertanto, il tempo è dell'ordine di:
+    \[
+    T(n) = O(1)
+    \]
+
+    \item \texttt{Find(elemento e) -> nome}: supponendo di avere accesso diretto agli elementi, si segue il puntatore dalla foglia alla radice (un solo passo). Dunque, il tempo complessivo è dell'ordine di:
+    \[
+    T(n) = O(1)
+    \]
+
+    \item \texttt{Union(nome A, nome B)}:
+        \begin{itemize}
+            \item Si collegano tutte le foglie dell'albero di $B$ alla radice dell'albero di $A$;
+            \item L'albero con radice $B$ viene rimosso.
+        \end{itemize}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/04.png}
+            \caption{Unione degli insiemi con nomi $A$ e $B$: le foglie di $B$ vengono collegate alla radice di $A$}
+        \end{figure}
+        Dunque, il costo di questa operazione dipende dal numero di foglie (elementi) nell'insieme di $B$, poiché ciascun puntatore deve essere aggiornato. Nel caso peggiore, se $B$ contiene $n - 1$ elementi e $A$ solo uno, si dovranno aggiornare fino a $n - 1$ puntatori. Dunque:
+        
+        \[
+        T(n) = O(n)
+        \]
+
+\end{itemize}
+
+Dunque, l'operazione \texttt{Find} ha un costo costante, mentre \texttt{Union} può risultare molto costosa. Questa soluzione è quindi adatta in contesti dove si prevede di eseguire molte \texttt{Find} e poche \texttt{Union}. 
+
+\subsection{QuickFind con bilanciamento}
+Cerchiamo di migliorare l'efficienza di \texttt{Union} introducendo un semplice \textbf{bilanciamento}. 
+
+\medskip
+\noindent L'idea è la seguente: supponiamo di voler unire due insiemi $A$ e $B$. Invece di spostare sempre tutti i figli di $B$ sotto la radice di $A$, possiamo decidere di spostare i figli dell'insieme con cardinalità minore sotto quello con cardinalità maggiore, in modo da minimizzare il numero di puntatori da aggiornare. 
+
+Tuttavia, nel caso in cui $\lvert B \rvert > \lvert A \rvert$, durante l'operazione \texttt{Union(A, B)} inseriremo gli elementi di $A$ sotto $B$, ma dovremo poi aggiornare il nome della nuova radice affinché rimanga coerente con la specifica dell'operazione, ovvero assumere come nome dell'insieme risultante quello di $A$.
+
+\begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Partizione/images/05.png}
+        \end{subfigure}
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Partizione/images/06.png}
+        \end{subfigure}
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Partizione/images/07.png}
+        \end{subfigure}
+    \caption{Bilanciamento nella \texttt{Union}: si spostano i figli dell'insieme più piccolo.}
+\end{figure}
+
+In questo modo, nel caso peggiore, si spostano al più $n/2$ puntatori. Quindi:
+
+\[
+T(n) = O(n)
+\]
+
+\noindent Per effettuare questa scelta in modo efficiente, è utile memorizzare la cardinalità dell'insieme nella radice. Questo valore verrà inizializzato a $1$ durante \texttt{MakeSet} e aggiornato durante le \texttt{Union}.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Union(nome $A$, nome $B$)}{
+\SetAlgoVlined
+
+\If{$size(A)\ge size(B)$}{
+    sposta i puntatori delle foglie di $B$ ad $A$\;
+    rimuovi la radice di $B$
+}
+\Else{
+    sposta i puntatori delle foglie di $A$ a $B$\;
+    rinomina la radice di $B$ come $A$\;
+    rimuovi la vecchia radice di $A$
+}
+
+$size(A)\leftarrow size(A)+size(B)$
+
+}
+\caption{Unione di due sottoinsiemi disgiunti tenendo conto del bilanciamento}
+\end{algorithm}
+\smallskip
+
+\noindent Analizzando le altre operazioni (\texttt{Find} e \texttt{MakeSet}), osserviamo che l'aggiunta dell'informazione sulla cardinalità degli insiemi non modifica la loro complessità computazionale, che rimane invariata rispetto alla versione precedente.
+
+\medskip
+\noindent Anche se nel caso peggiore una singola \texttt{Union} può costare $O(n)$, si può dimostrare che, considerando una sequenza di operazioni, il costo \emph{medio} per ciascuna \texttt{Union} è molto più basso.
+
+Supponiamo di eseguire:
+\begin{itemize}
+    \item $n$ operazioni \texttt{MakeSet};
+    \item $O(n)$ operazioni di \texttt{Union} e \texttt{Find}.
+\end{itemize}
+
+\noindent Poiché si parte con $n$ insiemi distinti, il numero massimo di \texttt{Union} possibili è $n - 1$. Si può dimostrare che il \textbf{tempo totale} per tutte queste operazioni è:
+\(
+T_{\text{totale}} = O(n \log n).
+\).
+
+Dividendo tale costo per il numero di operazioni \texttt{Union}, che è al massimo $n-1$, approssimando ad $n$, si ottiene un costo medio per operazione \texttt{Union} (costo ammortizzato):
+\[
+T_{\mathrm{amm}} = O(\log n).
+\]
+
+\noindent Dunque, mentre la \texttt{Union} poteva costare fino a $O(n)$ nel caso peggiore, il costo ammortizzato nella versione con bilanciamento risulta invece essere $O(\log n)$. Di conseguenza, eseguendo molte operazioni, l'impatto delle \texttt{Union} è limitato.
+
+\section{Algoritmi QuickUnion}
+
+Gli algoritmi \textbf{QuickUnion} rappresentano un'ulteriore soluzione per implementare le strutture dati per insiemi disgiunti. Il nome ``QuickUnion'' deriva dal fatto che l'operazione privilegiata, ovvero quella più efficiente, è l'operazione \texttt{Union}.
+
+\medskip
+\noindent Anche in questo caso, la rappresentazione si basa su alberi con puntatori verso il padre. Gli elementi dell'insieme sono i nodi, ma a differenza dell'altro algoritmo non c'è più una distinzione tra radice e nodi: anche la radice è un elemento dell'insieme. Gli alberi possono avere altezze diverse.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{Capitoli/Partizione/images/08.png}
+    \caption{Rappresentazione ad albero degli insiemi nella struttura QuickUnion}
+\end{figure}
+
+\noindent Anche lo spazio occupato è simile a prima: servono $n$ nodi per gli elementi e al massimo $n$ puntatori, quindi lo spazio totale è $O(n)$.
+
+\medskip
+\noindent Vediamo come vengono implementate le \textbf{operazioni fondamentali}:
+
+\begin{itemize}
+    \item \texttt{MakeSet(elemento $e$)}:  
+    Si costruisce un albero formato da un solo nodo contenente $e$. Il nodo è radice e rappresenta l'intero insieme.  
+    \[
+    T(n) = O(1)
+    \]
+    
+    \item \texttt{Union(nome $A$, nome $B$)}:  
+    Si collega la radice di $B$ come figlia della radice di $A$, inserendo un puntatore da $B$ ad $A$. L'albero con radice $B$ diventa un sottoalbero di quello con radice $A$.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/09.png}
+        \caption{Unione degli insiemi con nomi $A$ e $B$: la radice di $B$ viene collegata alla radice di $A$}
+    \end{figure}
+
+    Siccome la modifica di un puntatore ha costo costante, il tempo complessivo dell'operazione è:
+    $$
+    T(n)=O(1)
+    $$
+    
+    Tuttavia, la \texttt{Union} può aumentare l'altezza dell'albero: eseguendo $n$ operazioni \texttt{MakeSet} seguite da $n{-}1$ \texttt{Union} concatenate (ad esempio \texttt{Union(n{-}1, n)}, \texttt{Union(n{-}2, n{-}1)}, \dots, \texttt{Union(1, 2)}), si ottiene un albero che degenera in una lista lineare di altezza $n-1$.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/10.png}
+        \caption{Albero degenere in una lista di altezza $n-1$}
+    \end{figure}
+    
+    \item \texttt{Find(elemento $e$)}:  
+    Supponendo di avere accesso diretto all'elemento $e$, si risale lungo i puntatori verso il padre fino a raggiungere la radice.  
+    Siccome il numero di passi è proporzionale all'altezza dell'albero che, nel caso peggiore, è composto da $n-1$ nodi, la complessità temporale è:
+    \[
+    T(n) = O(n)
+    \]
+\end{itemize}
+
+
+\subsection{QuickUnion con Union bilanciata (Union by Rank)}
+Poiché il costo dell'operazione \texttt{Find} dipende dall'altezza dell'albero, è fondamentale mantenerla quanto più bassa possibile. A tal fine si applica una tecnica di bilanciamento nelle operazioni di \texttt{Union}, nota come \textbf{Union by Rank}.
+
+\medskip
+\noindent
+In questa strategia, ogni nodo mantiene un'informazione chiamata \emph{rank}, che rappresenta l'altezza del sottoalbero di cui è radice. Durante l'operazione di \texttt{Union}:
+
+\begin{itemize}
+    \item Se $\text{rank}(A) > \text{rank}(B)$, allora si collega la radice di $B$ come figlia della radice di $A$.
+    \item Se $\text{rank}(B) > \text{rank}(A)$, allora si collega la radice di $A$ come figlia della radice di $B$, scambiando eventualmente i contenuti delle radici per mantenere il nome $A$ come rappresentante dell'insieme.
+    \item Se $\text{rank}(A) = \text{rank}(B)$, si collega $B$ sotto $A$ e si incrementa di $1$ il rank della nuova radice.
+\end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Capitoli/Partizione/images/11.png}
+    \caption{Procedimento della \textit{Union by Rank}}
+\end{figure}
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Union(nome $A$, nome $B$)}{
+\SetAlgoVlined
+
+\If{$rank(A)> rank(B)$}{
+    rendi la radice di $B$ figlia di quella di $A$
+}
+\ElseIf{$rank(A)<rank(B)$}{
+    rendi la radice di $A$ figlia di quella di $B$\;
+    scambia i contenuti dei nodi $A$ e $B$
+}
+\Else{
+    rendi la radice di $B$ figlia di quella di $A$\;
+    $rank(A) \leftarrow rank(A)+1$
+}
+
+}
+\caption{Union by rank}
+\end{algorithm}
+\smallskip
+
+\noindent Notiamo che l'introduzione della tecnica di \texttt{Union by Rank} non altera i costi temporali delle operazioni:
+
+\begin{itemize}
+    \item L'operazione \texttt{Union}, che si limita a modificare i puntatori delle radici e ad aggiornare il \textit{rank}, ha un \textbf{costo costante}, ovvero ${O}(1)$.
+    \item Anche l'operazione \texttt{MakeSet(e)}, che inizializza un nuovo nodo con rank pari a $0$, mantiene un \textbf{costo costante}, ovvero ${O}(1)$.
+    \item L'operazione \texttt{Find(e)} continua a dipendere dall'altezza dell'albero, poiché consiste nel risalire i puntatori dei genitori fino alla radice. Il suo costo rimane quindi ${O}(\text{altezza dell'albero})$.
+\end{itemize}
+
+
+\medskip
+\noindent Attraverso dei calcoli, possiamo ricavare il valore dell'altezza dell'albero in una QuickUnion con Union bilanciata:
+
+\begin{lemma}[Altezza di un albero con Union bilanciata]
+    Ogni albero ``QuickUnion'' costruito effettuando operazioni di \texttt{Union} bilanciate contiene almeno $2^{rank(x)}$ nodi, dove $x$ è la radice:
+    $$
+        \# nodi(x) \ge 2^{rank(x)}
+    $$
+\end{lemma}
+
+\begin{proof}
+Sia $k$ il numero di operazioni \texttt{Union} utilizzate per ottenere l'albero con radice $x$. Procediamo per induzione su $k$.
+
+\begin{itemize}
+    \item \textbf{Caso base:} $k = 0$\\
+    In questo caso, non sono state effettuate operazioni di \texttt{Union}, quindi l'albero è costituito da un solo nodo (la radice $x$), con $rank(x) = 0$. Il numero di nodi è 1, e si ha:
+    \[
+    1 \geq 2^0 = 1.
+    \]
+    La proprietà è dunque verificata.
+
+    \item \textbf{Passo induttivo:} supponiamo che la tesi valga per ogni albero ottenuto con meno di $k$ operazioni di \texttt{Union}, e dimostriamola per $k$.
+
+    Sia l'ultima operazione una \texttt{Union} tra due alberi con radici $A$ e $B$. Per ipotesi induttiva, i due alberi $A$ e $B$ sono stati ottenuti con meno di $k$ operazioni di \texttt{Union}, dunque possiamo applicare l'ipotesi a entrambi.
+    
+    Consideriamo ora i tre possibili casi sulla relazione tra $rank(A)$ e $rank(B)$:
+    
+    \begin{enumerate}
+        \item $rank(A) > rank(B)$\\
+        L'albero risultante (che chiamiamo $x$) ha radice $A$, quindi $rank(x) = rank(A)$ e l'altezza non aumenta. Il numero di nodi è:
+        \[
+        \#nodi(x) = \#nodi(A) + \#nodi(B) \stackrel{ip.induttiva}{\geq} 2^{rank(A)} + 2^{rank(B)} > 2^{rank(A)}
+        \]
+        Poiché $rank(x) = rank(A)$, si ha:
+        \[
+        \#nodi(x) > 2^{rank(x)}.
+        \]
+    
+        \item ${rank}(B) > {rank}(A)$\\
+        Simmetrico al caso precedente: la radice diventa $B$, quindi $rank(x) = rank(B)$, e segue:
+        \[
+        \#nodi(x) > 2^{rank(x)}
+        \]
+    
+        \item $rank(A) = rank(B)$\\
+        In questo caso, il nuovo albero ha radice arbitraria (diciamo $A$), e il suo rank viene incrementato di 1: \(rank(x) = 1+rank(A)\). Quindi:
+
+        \[
+        \#nodi(x) = \#nodi(A) + \#nodi(B) \stackrel{ip.induttiva}{\geq} 2^{rank(A)} + 2^{rank(B)}
+        \]
+        
+        
+        Siccome $rank(A)=rank(B)$:
+        \[
+        \#nodi(x) \geq 2\cdot 2^{rank(A)} = 2^{1+rank(A)} = 2^{rank(x)}
+        \]
+    \end{enumerate}
+    
+    Quindi, possiamo concludere che:
+    \[
+    \#nodi(x) \geq 2^{rank(x)}.
+    \]
+\end{itemize}
+\end{proof}
+
+\noindent Da ciò, si può concludere che se l'albero contiene al massimo $n$ nodi, allora l'altezza massima è:
+\[
+\text{altezza} \leq \log_2 n
+\]
+
+\medskip
+\noindent Quindi, usando la \emph{union bilanciata}, il costo della \texttt{Find} scende a ${O}(\log n)$.
+
+\subsection{QuickUnion bilanciata con compressione di cammino}
+
+Possiamo migliorare ulteriormente \texttt{QuickUnion}, introducendo una strategia ancora più efficiente chiamata \textbf{compressione di cammino}.
+
+\medskip
+\noindent
+Supponiamo di voler eseguire l'operazione \texttt{Find(x)} su un albero. Questa comporta la risalita dal nodo $x$ fino alla radice, attraversando una sequenza di nodi che appartengono allo stesso albero.
+
+Un'idea efficace per ottimizzare le future ricerche consiste nel modificare la struttura dell'albero durante questa risalita: tutti i nodi incontrati nel cammino vengono \textbf{resi figli diretti della radice}. Questo meccanismo, detto \emph{compressione di cammino}, consente di appiattire progressivamente l'albero, conservando intatti i sottoalberi originali e semplicemente "traslandoli" nella nuova struttura.
+
+\medskip
+\noindent Il principale vantaggio è che, man mano che si eseguono operazioni \texttt{Find}, l'albero si comprime sempre di più, rendendo ogni successiva ricerca più veloce.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Partizione/images/12.png}
+    \caption{Processo di compressione del cammino}
+\end{figure}
+
+\begin{example}
+    Supponiamo ora di eseguire \texttt{find(17)}, nel cammino risaliamo fino alla radice passando per 12 e 8:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Partizione/images/13.png}
+    \end{figure}
+
+    Possiamo comprimere il cammino facendo diventare sia 17 che 12 figli diretti della radice. Il nodo 12 si porta dietro anche il suo sottoalbero, ad esempio il nodo 20. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Partizione/images/14.png}
+    \end{figure}
+    
+    Di conseguenza, anche la futura \texttt{find(20)} sarà più veloce.
+
+\end{example}
+
+\begin{sectionBox}[Funzioni di Ackermann e logaritmo iterato]
+La funzione di Ackermann cresce molto rapidamente. Ad esempio:
+
+\[
+f_4 = 2^{2^{2^{2}}} = 65536, \qquad f_3 = 2^{2^{2}} = 16
+\]
+
+Ora introduciamo una funzione inversa a crescita lentissima: il \textbf{logaritmo iterato}.
+
+\begin{itemize}
+    \item $\log^{(1)} n = \log_2 n$
+    \item $\log^{(2)} n = \log_2(\log_2 n)$
+    \item $\log^{(i)} n = \log_2(\log^{(i-1)} n) = \underbrace{\log_2\log_2\dots \log_2 n}_{\text{i volte}}$
+\end{itemize}
+
+Definiamo la funzione $\log^* n$ (detta \textbf{log star}) come:
+
+\[
+\log^* n = \min \left\{ i \mid \log^{(i)} n \leq 1 \right\}
+\]
+
+Ovvero, il numero minimo di volte che bisogna applicare il logaritmo in base 2 per ottenere un numero minore o uguale a 1.
+
+\medskip
+\noindent
+Ragioniamo ora su alcuni valori della funzione $\log^* x$, ossia il numero minimo di applicazioni del logaritmo in base 2 necessarie per ottenere un valore minore o uguale a 1.
+
+\begin{itemize}
+  \item $\log^* 1 = 0$, perché siamo già a $1$ e non serve applicare alcun logaritmo.
+  \item $\log^* 2 = 1$, perché $\log_2(2) = 1$.
+  \item $\log^* 3 = 2$, poiché:\\
+  \(\log_2(3) \approx 1.58\)\\\(\log_2(1.58) < 1\)
+  \item $\log^* 4 = 2$, perché:\\
+  \(\log_2(4) = 2\)\\
+  \(\log_2(2) = 1\)
+  \item $\log^* 3 = \log^* 4 = 2$
+  \item $\log^* 5 = 3$, perché:\\
+  \(\log_2(5) \approx 2.32\)\\
+  \(\log_2(2.32) \approx 1.22\)\\
+  \(\log_2(1.22) < 1\)
+  
+  
+\end{itemize}
+
+
+\noindent
+Si può osservare che la funzione cresce molto lentamente. Scriviamo ora in modo più compatto l’andamento della funzione $\log^* x$:
+
+\[
+\log^* x =
+\begin{cases}
+0 & \text{se } x \leq 1 \\
+1 & \text{se } 1 < x \leq 2 \\
+2 & \text{se } 2 < x \leq 4 \\
+3 & \text{se } 4 < x \leq 16 \\
+4 & \text{se } 16 < x \leq 2^{16} \\
+5 & \text{se } 2^{16} < x \leq 2^{2^{16}} \\
+\vdots & \\
+\end{cases}
+\]
+
+\noindent
+In generale:
+
+\[
+\log^* x \to \infty \quad \text{per} \quad x \to \infty,
+\]
+
+ma la crescita è estremamente lenta. Infatti, per ottenere $\log^* x = 5$ serve che $x$ sia maggiore di $2^{16} \approx 65.536$ e fino a $2^{2^{16}}$, un numero inimmaginabilmente grande.
+
+Nella pratica, per qualunque valore di $x$ che si possa realisticamente rappresentare in un computer, $\log^* x$ può essere considerata una costante. Di fatto, per ogni valore di $x$ ragionevole in ambito informatico, si ha:
+\[\log^* x \leq 6\]
+\end{sectionBox}
+
+
+\medskip
+\noindent
+Questa osservazione ci porta a una proprietà fondamentale legata all’uso di $\log^* x$ nell’analisi di strutture dati.
+
+\medskip
+\noindent
+Supponiamo di usare l’approccio \texttt{QuickUnion bilanciato}, con \textit{compressione dei cammini} durante le operazioni di \texttt{Find}. Si può dimostrare che, effettuando una sequenza di $n$ operazioni \texttt{MakeSet} e ${O}(n)$ operazioni \texttt{Union} e \texttt{Find}, allora il tempo totale sarà:
+
+\[
+{O}(n \log^* n)
+\]
+
+\noindent Il costo \emph{ammortizzato} di una singola operazione \texttt{Find} sarà quindi:
+
+\[
+{O}(\log^* n)
+\]
+
+\noindent
+In pratica, questo significa che anche se alcune \texttt{Find} potrebbero essere costose (fino a ${O}(\log n)$, con il bilanciamento, nel peggiore dei casi), la media nel corso di molte operazioni è estremamente bassa — talmente bassa da poter essere considerata costante nella pratica.
+
+\section{Riepilogo}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Capitoli/Partizione/images/15.png}
+\end{figure}
+
+\begin{comment}
+
+\end{comment}

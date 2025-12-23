@@ -1,0 +1,968 @@
+\chapter{Grafo}\label{chapter: Grafo}
+
+% -- Lezione 24 --
+\section{Introduzione}
+
+Il grafo è un concetto matematico che consente di descrivere le relazioni e le connessioni tra coppie di oggetti. È un concetto astratto che trova il suo utilizzo in svariate applicazioni, come le rotte aeree, le reti sociali, i processi.
+
+\begin{definition}[Grafo]
+Un \textbf{grafo} $G = (V, E)$ è composto da:
+\begin{itemize}
+    \item $V$ è un insieme finito di \textbf{nodi} o \textbf{vertici}
+    \item $E$ è l'insieme degli \textbf{archi} (o lati, spigoli) del grafo, dove $E \subseteq V \times V$ (sottoinsieme di possibili coppie tra nodi)
+\end{itemize}
+\end{definition}
+
+\noindent I grafi si distinguono in \textbf{non orientati} (dove $E$ è simmetrica) e \textbf{orientati} (o diretti). Per capire meglio il concetto di grafi non orientati e orientati, introduciamo una possibile applicazione dei grafi, ossia i \textit{social network}. Verrà utilizzato un \textit{grafo sociale}, dove i nodi rappresentano le persone e gli archi rappresentano le relazioni tra le persone.
+\begin{itemize}
+    \item Nel caso di \textit{Facebook}, la relazione tra le persone si basa sulle \textit{amicizie}. Questa relazione è simmetrica: se un utente è amico di un altro, anche quest'ultimo è amico del primo. Il grafo che verrà originato sarà \textbf{non orientato}. 
+    \item Nel caso di \textit{Instagram}, la relazione tra le persone si basa sul concetto di \textit{follower}. Questa relazione non è simmetrica: se un utente segue un altro, non vuol dire che quest'ultimo lo segua. Pertanto, il grafo che si creerebbe sarà \textbf{orientato}.
+\end{itemize}
+
+\noindent Per la rappresentazione grafica del grafo: 
+\begin{itemize}
+    \item i vertici sono rappresentati con dei cerchi o punti
+    \item gli archi sono rappresentati in delle linee. Nel caso di grafo non orientato, le linee sono linee semplici, mentre nel caso di grafo orientato vengono utilizzate delle frecce
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/01.jpg}
+    \caption{Grafo non orientato e orientato}
+    \label{fig:Grafo non orientato e orientato}
+\end{figure}
+
+Ad esempio, nella figura \ref{fig:Grafo non orientato e orientato}, gli insiemi dei vertici e degli archi dei due grafi sono:
+\begin{itemize}
+    \item \textit{Grafo non orientato}: 
+        \begin{itemize}
+            \item $V = \{A, B, C, D, E,F \}$
+            \item $E = \{ \{A,B\}, \{A,C\}, \{B, C\}, \{B,F\}, \{B,D\}, \{D,E\}, \{E,F\}, \{F,C\}\}$
+        \end{itemize}
+    \item \textit{Grafo orientato}: 
+        \begin{itemize}
+            \item $V = \{1,2,3,4,5,6\}$ 
+            \item $E = \{(1,3), (1,2, (2,4), (3,1), (3,5), (4,3), (4,7), (5,6), (6,7), (7,5))\}$
+        \end{itemize}
+\end{itemize}
+
+\begin{note}
+\textbf{Nota bene:} nel caso del grafo non orientato, invece di scrivere le coppie di vertici e il loro simmetrico (ad esempio $(A,B), (B,A)$), inseriamo nell'insieme degli archi direttamente in una graffa i due vertici (nell'esempio sarà $\{A, B\}$). Questa semplificazione avviene perché non siamo interessati all'ordine.
+\end{note}
+
+\section{Definizioni}
+\subsection{Archi incidenti, vertici vicini}
+\begin{definition}[Arco incidente]
+    Se un arco $(x,y) \in E$, questo arco è detto \textit{incidente} su $x$ e $y$.
+\end{definition}
+\begin{itemize}
+    \item Nei grafi orientati, l'arco $(x,y)$ esce da $x$ ed entra in $y$. In questo caso, $y$ è detto \textit{adiacente} a $x$. Nella figura \ref{fig:Grafo non orientato e orientato}, da $4$ è possibile andare a $3$, ma non il viceversa.
+    \item Nei grafi non orientati, $x$ e $y$ sono \textit{adiacenti} tra di loro. Infatti, nella figura \ref{fig:Grafo non orientato e orientato} da $A$ è possibile andare in $B$ e viceversa.
+\end{itemize}
+
+\begin{definition}[Vicino di un vertice]
+    I \textit{vicini} di $v$ sono i vertici adiacenti a $v$.
+\end{definition}
+
+\noindent Considerando la figura \ref{fig:Grafo non orientato e orientato}, i vicini del vertice $B$ sono $A, C, F, D$, mentre i vicini del vertice $4$ sono $3$ e $7$.
+
+\subsection{Grado di un vertice}
+\begin{definition}[Grado di un vertice]
+    Il \textit{grado} di un vertice $v$ ($\delta(v)$) è il numero di archi incidenti su $v$.
+\end{definition}
+
+\noindent Ad esempio, nella figura \ref{fig:Grafo non orientato e orientato}, il grado di $B$ è $4$, mentre il grado di $7$ è $3$. 
+
+\medskip \noindent Introduciamo questa notazione:
+\begin{itemize}
+    \item il numero di vertici ($\#V$) viene indicato con $n$
+    \item il numero di archi ($\#E$) viene indicato con $m$
+\end{itemize}
+
+\noindent In un grafo \textit{non orientato}:
+$$\sum_{v\in V}\delta(v) = 2m$$
+Questo avviene, perché ogni arco tocca due vertici, quindi contribuisce al grado di due vertici. Pertanto, sommando tutti i gradi, il contributo di ogni arco appare due volte.
+
+\medskip \noindent Nel grafo \textit{orientato}, definiamo due tipologie di grado: il grado in ingresso ($\delta_{in}(v)$) e il grado in uscita ($\delta_{out}(v)$). Ad esempio, se $\delta_{in}(7) = 2$ e $\delta_{out}(7) = 1$, notiamo che:
+$$\sum_{v\in V}\delta_{in}(v) = \sum_{v\in V}\delta_{out}(v) = m$$
+In altre parole, il numero di archi è uguale alla somma su tutti i vertici dei gradi in ingresso ed è uguale anche alla somma su tutti i vertici dei gradi in uscita.
+
+\subsection{Cammino di un vertice ad un altro}
+\begin{definition}[Cammino]
+    Un \textit{cammino} da $x$ a $y$, con $x, y \in V$, è una sequenza di vertici $v_0, v_1 ... v_k \in V$ tale che:
+    $$
+    v_0 = x, \quad  v_k = y \quad \text{e} \quad (v_{i-1}, v_i)\in E \text{ per } i=1,...,k 
+    $$
+\end{definition}
+\noindent Ad esempio, nella figura \ref{fig:Grafo non orientato e orientato}, un cammino che va da $1$ a $7$ può essere $1, 2, 4, 3, 5, 6, 7$.
+
+\begin{definition}[Lunghezza di un cammino]
+    La \textit{lunghezza di un cammino} è il numero di archi ($k$) che costituiscono il cammino.
+\end{definition}
+
+\begin{definition}[Nodo raggiungibile]
+    Un nodo $y$ è \textit{raggiungibile} da $x$ se esiste un cammino che parte da $x$ e arriva a $y$
+\end{definition}
+
+\noindent Ad esempio, nella figura \ref{fig:Grafo non orientato e orientato} $7$ è raggiungibile da $1$, ma $1$ non è raggiungibile da $7$.
+
+\begin{definition}[Cammino semplice]
+    Un \textit{cammino semplice} è un cammino che non contiene vertici ripetuti.
+\end{definition}
+
+\noindent Ad esempio, nella figura \ref{fig:Grafo non orientato e orientato}, il cammino da $1$ a $2$, definito come la sequenza $1, 3, 1, 2$, non è un cammino semplice. In presenza di vertici ripetuti, è possibile accorciare il cammino.
+
+\begin{definition}[Ciclo]
+    Un \textit{ciclo} è un cammino da un vertice $x$ a $x$.
+\end{definition}
+\noindent È possibile vedere il ciclo come un cammino chiuso. Nella figura \ref{fig:Grafo non orientato e orientato}, un esempio di ciclo può essere $1, 2, 4, 3, 1$.
+
+\begin{definition}[Ciclo semplice]
+     Un \textit{ciclo semplice} è un ciclo in cui viene ripetuto solo il vertice iniziale, alla fine.
+\end{definition}
+
+\noindent Nella figura \ref{fig:Grafo non orientato e orientato}, un esempio di ciclo semplice può essere $A, B, D, E ,F ,C , A$, mentre non è semplice il seguente ciclo $A, B, C, F, B, D, E, F, C, A$, perché passa da $B$ e da $C$ due volte.
+
+\begin{definition}[Catena]
+    Una \textit{catena} tra $x$ e $y$ è una sequenza $v_0, v_1, ... v_k \in V$ tale che:
+    $$
+    v_0 = x, \quad  v_k = y \quad \text{e} \quad (v_{i-1}, v_i)\in E \text{ o } (v_{i}, v_{i-1})\in E \quad \text{ per } i=1,...,k 
+    $$
+\end{definition}
+\noindent In altre parole, una catena non rispetta l'orientamento degli archi. Ad esempio, una catena tra $7$ e $1$ può essere $7, 5, 3, 1$.
+
+\begin{definition}[Circuito]
+    Un \textit{circuito} è una catena con vertice iniziale uguale al vertice finale.
+\end{definition}
+
+\begin{note}
+\textbf{Nota bene:} nei grafi non orientati, parlare di circuito e ciclo e di catena e cammino sono la stessa cosa.
+\end{note}
+
+\subsection{Grafo connesso e fortemente connesso}
+\begin{definition}[Grafo connesso]
+    Un grafo è \textit{connesso} se, tra ogni coppia di vertici, esiste una catena.
+\end{definition}
+
+\noindent Nella figura \ref{fig:Grafo non orientato e orientato}, in entrambi i grafi possiamo notare come da ogni vertice possiamo muoverci sugli archi senza guardare la direzione.
+
+\begin{definition}[Grafo fortemente connesso]
+    Un grafo è \textit{fortemente connesso} se, tra ogni coppia di vertici, esiste un cammino.
+\end{definition}
+
+\noindent Per i grafi non orientati, parlare di grafo connesso e fortemente connesso è la stessa cosa, mentre per i grafi orientati, sono diversi. Infatti, nella figura \ref{fig:Grafo non orientato e orientato}, il grafo è connesso, ma non fortemente connesso, perché da $7$ non possiamo andare a $1$. Alcuni esempi di grafi non connessi possono essere i seguenti:
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.6\textwidth]{Capitoli/Grafo/images/04.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.6\textwidth]{Capitoli/Grafo/images/05.jpg}
+    \end{minipage}
+    \caption{Esempi di grafi non connessi}
+\end{figure}
+
+
+\subsection{Sottografo}
+\begin{definition}[Sottografo]
+    Un \textit{sottografo} $G' = (V', E')$ di un grafo $G = (V, E)$ è tale per cui:
+    $$
+    V'\subseteq V \quad E' \subseteq E \cap (V'\times V')
+    $$
+\end{definition}
+\noindent Considerando il grafo non orientato della figura \ref{fig:Grafo non orientato e orientato}, andiamo a costruire un sottografo a partire da esso:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/02.jpg}
+    \caption{Esempio di sottografo}
+    \label{fig:Sottografo}
+\end{figure}
+
+\medskip
+\begin{definition}[Sottografo indotto]
+    Un \textit{sottografo indotto} dal sottoinsieme $V'\subseteq V$ è definito come il grafo:
+    $$G'=(V', E \cap (V'\times V'))$$
+\end{definition}
+
+\medskip
+\noindent Riprendendo il grafo non orientato di figura \ref{fig:Grafo non orientato e orientato}, costruiamo un sottografo indotto:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/03.jpg}
+    \caption{Esempio di sottografo indotto}
+    \label{fig:Sottografo indotto}
+\end{figure}
+
+\noindent In altre parole, per creare un sottografo indotto dobbiamo considerare tutti gli archi che riguardano i vertici che vogliamo tenere. Mentre, nel sottografo, è possibile eliminare anche archi che legano due dei vertici scelti.
+
+\subsection{Componente fortemente connessa}
+\begin{definition}[Componente fortemente connessa]
+    Una \textit{componente fortemente connessa} di un grafo è un sottografo indotto fortemente connesso massimale.
+\end{definition}
+
+\begin{example}
+\noindent Ad esempio, consideriamo il seguente grafo e supponiamo di fissare i vertici $1$ e $3$. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/07.jpg}
+    \caption{Fissaggio dei vertici $1$ e $3$}
+    \label{fig:Componente fortemente connessa (1)}
+\end{figure}
+\noindent Questo sottografo è fortemente connesso. Ma è massimale? Se ci aggiungo $2$, notiamo come non sia fortemente connesso, perché da $2$ non possiamo andare né da $1$ né da $3$:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/08.jpg}
+    \caption{Aggiunta del $2$}
+    \label{fig:Componente fortemente connessa (2)}
+\end{figure}
+
+\noindent Però se ci aggiungo anche $4$, allora è fortemente connesso:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/09.jpg}
+    \caption{Aggiunta del $4$}
+    \label{fig:Componente fortemente connessa (3)}
+\end{figure}
+
+\noindent Cercando di estendere questo sottografo, notiamo però che non riusciamo a tornare indietro. Pertanto questa è massimale ed è una componente fortemente connessa.
+
+Un'altra componente fortemente connessa è data dal sottografo con i vertici $7, 6, 5$:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/10.jpg}
+    \caption{Altra componente fortemente connessa}
+    \label{fig:Componente fortemente connessa (4)}
+\end{figure}
+\end{example}
+
+
+\subsection{Circuito Hamiltoniano e Euleriano}
+\begin{definition}[Circuito hamiltoniano]
+    Un \textit{circuito hamiltoniano} in un grafo è un circuito che passa per ogni vertice del grafo solo una volta.
+\end{definition}
+
+\noindent Un esempio di circuito hamiltoniano è il seguente:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/13.jpg}
+    \caption{Esempio di circuito hamiltoniano}
+    \label{fig:Circuito hamiltoniano}
+\end{figure}
+
+\begin{definition}[Circuito euleriano]
+    Un \textit{circuito euleriano} in un grafo è un circuito che attraversa ogni arco una sola volta.
+\end{definition}
+
+\noindent Un esempio di circuito euleriano lo possiamo trovare nel \textbf{problema del postino cinese}: il grafo rappresenta la mappa della città, dove gli archi sono le strade e i vertici sono gli incroci. L'obiettivo del postino è quello di consegnare la posta in tutte le strade. In altre parole, il postino deve visitare ciascuna strada esattamente una sola volta e tornare al punto di partenza. 
+
+Un possibile circuito euleriano è il seguente:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/14.jpg}
+    \caption{Esempio di circuito euleriano}
+    \label{fig:Circuito euleriano}
+\end{figure}
+
+\noindent Solitamente, quando viene presentato il concetto di circuito euleriano viene introdotto il problema dei \textbf{ponti di Königsberg}. Nella mappa della città, notiamo la presenza di ponti che legano alcune zone della città e un'isoletta, sotto la quale scorre una corrente d'acqua.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/06.jpg}
+    \caption{Ponti di Königsberg}
+    \label{fig:Ponti di Königsberg}
+\end{figure}
+
+\noindent L'obiettivo di questo problema è attraversare i ponti in un'unica volta e trovarsi di partenza. 
+
+Chiamiamo le varie zone di terra con le lettere $A, B, C, D$ e schematizziamo con un grafo non orientato:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Grafo/images/11.jpg}
+    \caption{Rappresentazione dei ponti di Königsberg}
+    \label{fig: Rappresentazione dei ponti di Konigsberg}
+\end{figure}
+
+\noindent Ciò che abbiamo disegnato però non è un grafo, perché tra $A$ e $B$ ci sono due archi: in un grafo il numero di archi che legano due vertici deve essere uno, altrimenti si tratta di un \textit{multi-grafo}. Per realizzare un grafo a partire dalla rappresentazione di figura \ref{fig: Rappresentazione dei ponti di Konigsberg}, è necessario aggiungere due vertici fittizi all'interno dei due archi. Il medesimo procedimento viene applicato anche tra i vertici $B$ e $C$:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Grafo/images/12.jpg}
+    \caption{Grafo dei ponti di Königsberg}
+    \label{fig: Grafo dei ponti di Konigsberg}
+\end{figure}
+\noindent Il problema ci chiede se esiste un circuito euleriano che attraversa tutti i ponti.
+
+Per risolvere tale problema sfruttiamo il seguente teorema: 
+$$
+\exists \text{ un circuito euleriano sse } \forall v \; \delta(v)\; \text{è pari}
+$$
+\noindent In questo caso, $D$ ha grado 3. Dunque, questo problema non ha soluzione.
+
+% -- Lezione 24 --
+\subsection{Grafo denso e sparso}
+\textit{(aggiunto, non specificato nelle videoregistrazioni)}
+
+\begin{definition}[Grafo denso]
+    Un grafo è considerato \textit{denso} quando il numero di archi ($m$) è vicino al quadrato del numero di vertici ($n$): 
+    $$m = O(n^2)$$
+\end{definition}
+\noindent In altre parole, un grafo denso ha molti archi rispetto al numero di vertici, avvicinandosi al numero massimo possibile di connessioni che si possono formare tra i suoi nodi.
+
+\begin{definition}[Grafo sparso]
+    Un grafo è considerato \textit{sparso} quando il numero di archi ($m$) è molto inferiore rispetto al quadrato del numero di vertici ($n^2$), e si avvicina al numero dei vertici ($n$):
+    $$m = O(n)$$
+\end{definition}
+\noindent In altre parole, in un grafo sparso, ci sono relativamente pochi collegamenti tra i vertici.
+
+\medskip
+\noindent Le caratteristiche dei grafi densi e sparsi sono utili per valutare le relazioni tra $n$ ed $m$. Queste relazioni sono utili per scegliere la rappresentazione di grafi più opportuna per algoritmi specifici.
+
+\section{Albero}\label{sec: Albero(Grafo)}
+\begin{definition}[Albero]
+    Un \textit{albero} è un grafo non orientato, connesso e privo di cicli.
+\end{definition}
+\noindent Una proprietà fondamentale è che tra ogni coppia di vertici esiste uno e un solo cammino.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.4\textwidth]{Capitoli/Grafo/images/15.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.5\textwidth]{Capitoli/Grafo/images/16.jpg}
+    \end{minipage}
+    \caption{Rappresentazione di un albero}
+\end{figure}
+
+\noindent Che differenza c'è tra parlare di un albero come struttura dati e di albero in questo senso? Raffiguriamo un albero come struttura dati:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/19.jpg}
+    \caption{Albero come struttura dati}
+    \label{fig: Albero come struttura dati}
+\end{figure}
+
+\noindent Gli alberi con struttura dati sono \textit{alberi con radice}: nel momento in cui fissiamo un nodo come radice, ho implicitamente definito una relazione padre-figlio.
+
+\begin{definition}[Foresta]
+    Una \textit{foresta} è un insieme di alberi
+\end{definition}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.4\textwidth]{Capitoli/Grafo/images/17.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.5\textwidth]{Capitoli/Grafo/images/18.jpg}
+    \end{minipage}
+    \caption{Rappresentazione di una foresta}
+\end{figure}
+
+\begin{note}
+\textbf{Nota bene:} nel concetto di foresta andiamo a perdere la connessione, presente nella definizione di albero: ad esempio, se prendiamo un albero ed eliminiamo un arco qualunque, otteniamo una foresta composta da due alberi.
+\end{note}
+
+\begin{property}[Relazione tra il numero di vertici e il numero di archi in un albero]
+\label{prop: Relazione tra il numero di vertici e il numero di archi in un albero (1)}
+Sia $G = (V,E)$ un albero, allora:
+$$\#V = \#E +1 \space \leftrightarrow \space \#E = \#V - 1$$
+\end{property}
+\begin{proof}[Dimostrazione]
+Chiamato $n = \#V$, procediamo per induzione su $n$.
+
+\begin{itemize}
+    \item \textbf{$n=1$}, il grafo sarà composto da un solo vertice e zero archi:
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=2cm]{Capitoli/Grafo/images/20.jpg}
+            \caption{Grafo con $n=1$}
+        \end{figure}
+    \item \textbf{$n>1$} e supponiamo di avere dimostrato questa proprietà per grafi con meno di $n$ vertici. Scelgo un vertice $x$ qualunque.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=5cm]{Capitoli/Grafo/images/21.jpg}
+            \caption{Grafo con $n>1$}
+        \end{figure}
+        Tolto il vertice e gli archi adiacenti dall'albero, la parte restante è una foresta di alberi. 
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=5cm]{Capitoli/Grafo/images/22.jpg}
+            \caption{Grafo con $n>1$}
+        \end{figure}
+
+        In generale, mi restano $G_1 = (V_1, E_1), ..., G_k = (V_k, E_k)$ gli alberi ottenuti da $G$ rimuovendo $x$ e gli archi adiacenti a $x$. Quanti vertici hanno questi grafi? Sicuramente, ciascuno di questi ne ha meno di $n$, perché $x$ non c'è. Quindi:
+        $$
+        \#V_i < n \space 
+        \stackrel{\text{ipotesi induzione}}{\rightarrow} \space \#E_i = \#V_i -1\\
+        $$
+        In altre parole, sono alberi, che hanno un arco in meno del numero di vertici. Andiamo a calcolare la cardinalità di $V$:
+        $$
+        \#V = \#V_1 + \#V_2 + ... + \#V_k + 1
+        $$ 
+        dove il $+1$ rappresenta il vertice $x$ eliminato inizialmente.
+        Andiamo a calcolare la cardinalità di $E$:
+        $$
+        \#E = \#E_1 + \#E_2 + ... + \#E_k + k
+        $$
+        dove $+k$ rappresenta gli archi incidenti su $x$.
+        $$
+        \stackrel{\text{ipotesi induzione}}{=} \#V_1 - 1 + \#V_2 - 1 + ... + ... \#V_k - 1 + k = \#V_1 + \#V_2 + ... + \#V_k = \#V - 1
+        $$
+        dove gli $1$ sono $k$ e si semplificano con questo $k$.
+        
+\end{itemize}
+ Pertanto, abbiamo dimostrato che in un albero il numero degli archi è uguale al numero dei vertici $-1$. 
+\end{proof}
+
+\begin{property}
+\label{prop: Relazione tra il numero di vertici e il numero di archi in un albero (2)}
+    Sia $G = (V, E)$ un grafo non orientato e connesso. Se $\#E = \#V - 1$, allora $G$ è un albero. 
+\end{property}
+
+\begin{proof}[Dimostrazione]
+    Per assurdo, supponiamo che, dato un grafo $G$ non orientato e connesso e $\#E = \#V - 1$, $G$ non sia un albero. Se $G$ è un grafo connesso, allora $G$ contiene un ciclo.
+    
+    Elimino un arco sul ciclo e ottengo $G'=(V, E')$ con $\#E' = \#E-1$ e $G'$ connesso. Se questo contiene un altro ciclo, elimino nuovamente un arco sul ciclo. Quindi, ripeto questo procedimento di eliminazione degli archi che formano cicli sino ad ottenere, chiamiamolo $\tilde{G}=(V, \tilde{E})$ connesso e privo di cicli.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Grafo/images/23.jpg}
+        \caption{Grafo risultante}
+    \end{figure}
+
+    Dunque, essendo $\tilde{G}$ un grafo non orientato, perché non abbiamo introdotto l'orientazione sui grafi, è connesso e privo di cicli, $\tilde{G}$ è un albero. 
+
+    Avendo eliminato degli archi, allora:
+    $$
+    \#\tilde{E} < \#V - 1
+    $$
+    In altre parole, avremmo ottenuto un albero in cui il numero degli archi è minore del numero dei vertici -1. Tuttavia, questo è assurdo, perché stiamo contraddicendo la dimostrazione precedente.
+    
+    Quindi, dato un grafo non orientato e connesso, dove l'insieme degli archi ha cardinalità insieme dei vertici -1, allora $G$ è un albero. 
+\end{proof}
+
+Dunque, unendo le proprietà \ref{prop: Relazione tra il numero di vertici e il numero di archi in un albero (1)} e \ref{prop: Relazione tra il numero di vertici e il numero di archi in un albero (2)} possiamo affermare che:
+
+\begin{property}
+\label{prop: Relazione tra albero e il numero di archi}
+    Un grafo $G=(V,E)$ non orientato e connesso è un albero se e solo se:
+    $$
+    \#E = \#V-1
+    $$   
+\end{property}
+
+\begin{note}
+\textbf{Nota bene}: In questa proprietà richiediamo che il grafo sia connesso, perché è possibile costruire dei grafi non connessi in cui il numero di archi è uguale al numero di vertici $- 1$. Infatti:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Grafo/images/24.jpg}
+    \caption{Grafo non connesso in cui $\#E = \#V-1$}
+\end{figure}
+\end{note}
+
+\begin{exercise}
+    Dimostrare che, sia $G = (V,E)$ una foresta di $k$ alberi, allora $\#E = \#V - k$
+\end{exercise}
+
+\subsection{Albero di supporto o ricoprente (\textit{Spanning Tree})}
+Dato un grafo non orientato, che può contenere dei cicli, l'obiettivo è trovare un sottografo che abbia lo stesso insieme di vertici e che sia un albero. Ad esempio:
+\begin{definition}[Albero ricoprente]
+Dato $G = (V,E)$ non orientato e connesso, un \textit{albero ricoprente} di $G$ è un albero $G'= (V', E')$ con $V' = V$  e $E'\subseteq E$
+\end{definition}
+
+\begin{note}
+\textbf{Ricorda}: una \textbf{foresta di supporto} è una foresta in cui viene fatto un albero ricoprente per ogni componente.
+\end{note}
+
+
+\medskip
+\noindent Un albero ricoprente è una struttura che garantisce la possibilità di raggiungere qualsiasi vertice a partire da un altro, grazie alla proprietà degli alberi per cui esiste un unico cammino tra ogni coppia di vertici. In questo modo, l'albero ricoprente elimina ogni ridondanza presente nel grafo originale, semplificandolo e consentendo di collegare tutti i vertici in modo unico ed essenziale.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Grafo/images/25.jpg}
+    \caption{Esempi di alberi ricoprenti}
+\end{figure}
+
+\subsection{Cricca (Clique)}
+\begin{definition}[Cricca]
+    Una \textit{cricca} è un grafo non orientato completo
+\end{definition}
+
+\noindent In altre parole, in una cricca, tra ogni coppia di vertici c'è un arco:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Grafo/images/26.jpg}
+    \caption{Esempi cricca}
+\end{figure}
+
+\noindent Possiamo determinare una cricca in un dato grafo non orientato, andando a ricercare un sottografo completo:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Grafo/images/27.jpg}
+    \caption{Cricca in un grafo non orientato}
+\end{figure}
+
+
+\noindent Tuttavia, trovare la cricca più grande in un grafo è un problema computazionalmente difficile: è uno dei problemi difficili da risolvere da un punto di vista algoritmico. 
+
+\section{Rappresentazione di grafi}
+
+\subsection{Lista di archi}
+La struttura si compone di due parti principali:
+\begin{itemize}
+    \item Una dedicata alle informazioni sui vertici.
+    \item Un'altra dedicata alle informazioni associate agli archi.
+\end{itemize}
+
+Se le informazioni sui vertici sono semplici, come nel caso in cui i vertici siano numerati da $1$ a $n$, si può gestire il tutto ricordando il numero $n$, assumendo che i vertici siano numerati in modo convenzionale da $1$ a $n$. Tuttavia, se i vertici richiedono informazioni più complesse, si può utilizzare una rappresentazione più articolata, ad esempio un array che elenchi tutti i vertici.
+
+Lo stesso vale per gli archi, ma la struttura relativa agli archi tende ad essere più complessa. Procediamo ora a valutare lo spazio necessario per rappresentare questa struttura e successivamente analizzeremo un esempio pratico.
+
+Sia $G = (V, E)$ un grafo, dove $ n = \#V $ rappresenta il numero di vertici e $ m = \#E$ il numero di archi. Lo spazio necessario per rappresentare questa struttura, assumendo che ogni vertice abbia un'informazione di dimensione costante, è proporzionale a $ n $ per i vertici e a $ m $ per gli archi. Di conseguenza, lo spazio complessivo è dell'ordine di $ \Theta(n + m) $. Tra  $n$ e $m$, il termine dominante dipenderà dalla loro grandezza relativa. 
+
+\medskip
+\noindent \textbf{Considerazione}: 
+\begin{itemize}
+    \item Il numero di archi $ m$ è sempre maggiore o uguale a 0 (se $m = 0$, il grafo non ha archi).
+    \item Il valore massimo di $m$ sarà $n^2$.
+\end{itemize}
+$$
+0\leq m\leq n^2
+$$
+
+\noindent In un grafo connesso, la configurazione minima per garantire la connessione è quella di un albero, che richiede $m\ge n-1$. In generale, per grafi connessi ci si aspetta che $m$ pesi almeno quanto $n$ e al massimo quanto il numero dei vertici al quadrato. 
+
+La struttura degli archi può essere rappresentata come un semplice elenco:
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.4\textwidth]{Capitoli/Grafo/images/28.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.55\textwidth]{Capitoli/Grafo/images/29.jpg}
+    \end{minipage}
+    \caption{Liste di archi}
+\end{figure}
+
+\noindent Questa rappresentazione è adatta quando non è necessario attraversare gli archi in un ordine specifico. L'elenco può essere organizzato in maniera arbitraria, e se memorizzato in un array, è possibile ordinarlo successivamente per facilitare eventuali manipolazioni, cosa che potrebbe risultare utile in alcune applicazioni.
+
+Tuttavia, con questa struttura, se si parte da un vertice e si vogliono identificare tutti i vertici ad esso collegati, è necessario attraversare l'intera lista. Ad esempio, supponendo di considerare il vertice $F$, per determinare tutti i vertici collegati a $F$ mediante un arco, bisognerà scorrere l'intera struttura.
+
+\subsection{Lista di adiacenza}
+La \textbf{lista di adiacenza} è una struttura composta da un elemento principale che rappresenta i vertici, organizzato come un array o una lista. A ogni vertice è associata una lista che elenca i vertici adiacenti.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=1.0\textwidth]{Capitoli/Grafo/images/30.jpg}
+        \caption{Lista di adiacenza (di un grafo non orientato)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{Capitoli/Grafo/images/31.jpg}
+        \caption{Lista di adiacenza (di un grafo orientato)}
+    \end{minipage}
+\end{figure}
+
+\noindent Andiamo ad analizzare lo spazio. Nei grafi non orientati:
+\begin{itemize}
+    \item La struttura principale occupa uno spazio pari a $n$, il numero di vertici.
+    \item Ogni arco contribuisce a due liste: ad esempio, l'arco $\{A,B\}$ aggiunge un elemento alla lista di $A$ e uno alla lista di $B$. Analogamente, l'arco $\{B,F\}$ contribuisce alle liste di $B$ e $F$. Pertanto, la lunghezza totale di tutte le liste è pari a $2m$.
+\end{itemize}
+
+\noindent Di conseguenza, la memoria complessiva occupata è proporzionale a $n+m$, quindi lo spazio è $O(n+m)$. 
+
+\medskip
+\noindent Nei grafi orientati, è presente un elemento per ogni arco: 
+\begin{itemize}
+    \item La struttura principale occupa ancora spazio pari a $n$
+    \item Ogni arco contribuisce a un elemento solo: ad esempio, l'arco $(1,2)$ sarà presente solo nella lista del vertice $1$, non di $2$. Pertanto, la lunghezza totale delle liste è $m$.
+\end{itemize}
+
+\noindent Dunque, lo spazio occupato è $\Theta(n+m)$
+
+\medskip
+\noindent \textbf{Osservazione}: 
+\begin{itemize}
+    \item La lista di adiacenza offre un significativo vantaggio quando si tratta di determinare tutti i vertici adiacenti a un nodo. Ad esempio, se voglio sapere da un nodo $3$ quali nodi sono raggiungibili in un passo, posso facilmente ottenere che è collegato a $1$ e $5$. Invece, con la lista degli archi, questa informazione richiederebbe di attraversare l'intera struttura.
+    \item Nei grafi orientati, sebbene sia semplice trovare gli archi uscenti di un nodo, cioè i vertici raggiungibili in un passo, la ricerca degli archi entranti risulta invece difficile: è necessario attraversare tutte le liste, rendendo questa operazione meno efficiente.
+    \item In molti algoritmi, però, è sufficiente conoscere gli archi uscenti, rendendo la lista di adiacenza una struttura particolarmente efficace per tali casi.
+\end{itemize}
+
+\subsection{Lista di incidenza}
+Nella lista di adiacenza, i vertici sono identificati attraverso i loro nomi, ma non viene fornita una rappresentazione esplicita degli archi. La \textbf{lista di incidenza}, invece, è una variante della lista di adiacenza che integra questa informazione, combinando le caratteristiche della lista di adiacenza e della lista degli archi.
+
+Questa struttura è composta da:
+\begin{itemize}
+    \item Una lista principale per i vertici
+    \item Un array separato che rappresenta esplicitamente gli archi
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=1.0\textwidth]{Capitoli/Grafo/images/33.jpg}
+        \caption{Lista di incidenza (di un grafo non orientato)}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{Capitoli/Grafo/images/32.jpg}
+        \caption{Lista di incidenza (di un grafo orientato)}
+    \end{minipage}
+\end{figure}
+
+Nella lista dei vertici, ogni nodo non elenca direttamente i vertici adiacenti, ma punta agli archi che partono dal vertice. Ad esempio, il nodo $A$ contiene un riferimento all’arco con indice $0$ nell’array degli archi. Questo riferimento può essere immaginato e implementato come un puntatore. L’indice $0$ si riferisce quindi all’elemento con indice zero nell’array degli archi.
+
+Grazie a questa struttura, è possibile scorrere la lista per individuare tutti gli archi uscenti da un vertice e, tramite tali archi, accedere a ulteriori informazioni, come i vertici collegati o eventuali pesi associati.
+
+\medskip
+\noindent In un grafo non orientato, ogni arco è rappresentato due volte: una volta per il vertice di partenza e una volta per il vertice di arrivo. Ad esempio, l’arco identificato con il numero $5$ appare sia nella lista associata al vertice $C$ sia in quella del vertice $F$. Lo spazio complessivo richiesto è dunque dell’ordine di $\Theta(n+m)$.
+
+\medskip
+\noindent Per i grafi orientati, questa struttura consente di identificare facilmente tutti gli archi uscenti da un vertice. Tuttavia, individuare gli archi entranti non è immediato e richiede una scansione completa o l'utilizzo di strutture aggiuntive, che possono essere più costose in termini di spazio.
+
+\subsection{Matrice di adiacenza}
+Le rappresentazioni matriciali dei grafi sono decisamente più dispendiose in termini di spazio rispetto ad altre strutture, ma consentono di effettuare manipolazioni algebriche utili per analizzare le proprietà dei grafi.
+
+La \textbf{matrice di adiacenza} è una matrice quadrata booleana in cui gli indici rappresentano i vertici del grafo. I valori della matrice sono definiti come:
+$$
+M[u,v] = 1 \text{ sse } (u,v) \in E
+$$
+dove $u$ e $v$ rappresentano rispettivamente la riga e la colonna corrispondente al vertice.
+
+Nei grafi non orientati, la matrice è simmetrica. Gli archi vengono rappresentati inserendo un $1$ sia nella posizione $M[u, v]$ che in $M[v, u]$.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Grafo/images/35.jpg}
+    \caption{Matrice di adiacenza di un grafo non orientato}
+\end{figure}
+
+
+Nei grafi orientati, invece, la matrice non è necessariamente simmetrica:
+\begin{itemize}
+    \item \textbf{Righe}: un valore pari a 1 nella riga $i$ indica un arco uscente dal vertice $i$.
+    \item \textbf{Colonne}: un valore pari a 1 nella colonna $j$ indica un arco entrante nel vertice $j$.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/36.jpg}
+    \caption{Cricca in un grafo orientato}
+\end{figure}
+
+La matrice di adiacenza richiede uno spazio $\Theta(n^2)$, essendo una matrice quadrata con $n \cdot n$ elementi. Questo può rappresentare un problema per grafi con molti vertici e pochi archi (grafi sparsi), dove $m \ll n^2$.
+
+Ad esempio, in un \textit{social network} con circa $2.6$ miliardi di utenti (i vertici), ogni utente può avere fino a $5.000$ connessioni (gli archi). In tal caso, $m \leq n \cdot 5000$, rendendo la rappresentazione tramite matrici di adiacenza troppo dispendiosa rispetto a quella tramite lista di adiacenza.
+
+Una volta definita la matrice di adiacenza, possiamo calcolarne il quadrato booleano, utilizzando le operazioni logiche di $\text{OR}$ per la somma e $\text{AND}$ per il prodotto. Questo calcolo equivale a moltiplicare la matrice per se stessa secondo la logica booleana. Vediamo il procedimento.
+
+Per ciascuna cella $M^2[i, j]$, si calcola il valore combinando la riga $i$ con la colonna $j$ della matrice originale. Ad esempio:
+\begin{itemize}
+    \item Prima riga per prima colonna: il risultato è $0$.
+    \item Prima riga per ultima colonna: se fosse un calcolo su numeri interi otterremmo $2$, ma nel contesto booleano il risultato è $1$.
+    \item Il processo continua riga per colonna, applicando le regole di $\text{OR}$ e $\text{AND}$.
+\end{itemize}
+Al termine, il valore di ciascun elemento della matrice $M^2[i, j]$ indica la presenza di un cammino di lunghezza 2 da $i$ a $j$:
+$$M^2[i,j] = 1 \text{ sse } \exists \text{ cammino di lunghezza 2 da i a j}$$ 
+ossia, se posso andare da $i$ a $j$ percorrendo un vertice intermedio.
+
+Ad esempio, data la seguente matrice:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Grafo/images/34.jpg}
+    \caption{Esempio di matrice di adiacenza}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Grafo/images/37.jpg}
+    \caption{Calcolo della matrice}
+\end{figure}
+\noindent Consideriamo valore $1$ nella posizione $(4, 2)$ della matrice risultante. Questo significa che esiste un cammino di lunghezza $2$ che collega il vertice $4$ al vertice $2$. In questo caso, posso andare da $4$ a $1$ e poi da $1$ a $2$. Questo risultato emerge direttamente dal prodotto booleano della matrice, che rappresenta un'operazione equivalente a muoversi sul grafo, fare dei cammini sul grafo.
+
+\medskip
+\noindent In generale, il prodotto di matrici rappresenta un metodo per esplorare il grafo e identificare cammini. Questo principio si estende a cammini di lunghezza arbitraria.
+\begin{exercise}
+    Dimostrare: 
+    $$M^k[i,j] = 1 \text{ sse } \exists \text{ cammino di lunghezza k da i a j}$$ 
+\end{exercise}
+
+\medskip
+\noindent Le matrici di adiacenza sono strumenti estremamente utili per effettuare manipolazioni algebriche sui grafi e per identificare proprietà strutturali. Sebbene questo esempio illustri una specifica applicazione, altre proprietà del grafo possono essere studiate riconducendole all'analisi delle matrici.
+
+Il principale vantaggio della matrice di adiacenza è che consente di individuare con facilità sia gli archi uscenti che quelli entranti. Tuttavia, questa rappresentazione ha un costo significativo in termini di spazio: richiede $\Theta(n^2)$, in contrasto con le altre rappresentazioni che utilizzano spazio proporzionale a $O(n + m)$. Questo rende le matrici di adiacenza poco pratiche per grafi molto grandi o grafi sparsi.
+
+\subsection{Matrice di incidenza}
+La \textbf{matrice di incidenza} è una rappresentazione in cui le righe corrispondono ai vertici e le colonne agli archi del grafo.
+
+Analizziamo questa matrice sui due grafi:
+\begin{itemize}
+    \item per i grafi non orientati è una matrice booleana, in cui l'elemento è $1$ se il vertice è incidente all'arco. 
+
+    Ispezionando una riga, si possono individuare tutti gli archi incidenti a quel vertice. Lo spazio è dell'ordine di $\Theta(n \cdot m)$. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Grafo/images/38.jpg}
+        \caption{Matrice di incidenza (per i grafi non orientati)}
+    \end{figure}
+
+    \item per i grafi orientati, la matrice è composta da valori $-1$, $0$ e $1$:
+        \begin{itemize}
+            \item $1$ indica che l'arco \textit{esce} dal vertice.
+            \item $-1$ indica che l'arco \textit{entra} nel vertice.
+            \item $0$ indica che il vertice non è incidente all'arco.
+        \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Grafo/images/39.jpg}
+        \caption{Matrice di incidenza (per i grafi orientati)}
+    \end{figure}
+\end{itemize}
+
+\noindent Per comprendere meglio, consideriamo la riga associata al vertice $3$. Analizzando questa riga:
+\begin{itemize}
+    \item I valori $-1$ rappresentano gli archi entranti, ad esempio, l'arco $1 \to 3$ e l'arco proveniente dal vertice $4$
+    \item I valori $1$ indicano gli archi uscenti, ovvero due archi che partono dal vertice $3$
+\end{itemize}
+
+\noindent La complessità spaziale della matrice di incidenza è $\Theta(n \cdot m)$, analoga a quella della matrice di adiacenza. Tuttavia, per grafi densi, dove $m$ è vicino a $n^2$, questa matrice può richiedere più spazio rispetto ad altre rappresentazioni.
+
+Esistono varianti della matrice di incidenza (così come per la matrice di adiacenza) che includono i pesi degli archi. Ad esempio:
+
+\begin{itemize}
+    \item Nei grafi pesati, al posto di $1$ o $-1$, si possono utilizzare i pesi associati agli archi.
+    \item Nei grafi dove alcuni archi non esistono, si può usare un valore speciale (ad esempio, infinito) per indicare l'assenza di connessione diretta.
+\end{itemize}
+
+\noindent Questi adattamenti si incontreranno frequentemente nell'analisi di grafi pesati e nei problemi che richiedono l'uso di strutture più avanzate.
+
+% -- Lezione 25 --
+\section{Attraversamento di grafi}
+In queste visite andremo a costruire un albero ricoprente del grafo. In realtà potremmo farla indipendentemente dalla costruzione di un albero ricoprente. Però per vedere un'applicazione raggiungeremo tutti i vertici del grafo e man mano costruiremo un albero. 
+
+Allora, le visite, le strategie di visita che vediamo sono analoghe a quelle che abbiamo visto per gli alberi come strutture dati.
+
+\subsection{Visita in ampiezza (Breadth-First Search)}
+La visita si sviluppa in questo modo:  
+\begin{itemize}
+    \item Si inizia da un vertice $ S $, che funge da punto di partenza.
+    \item Successivamente, si esplorano tutti i vertici adiacenti a $ S $.
+    \item Si prosegue visitando i vertici adiacenti a quelli già esplorati da $ S $, purché non siano stati ancora visitati.
+    \item Questo processo si ripete espandendosi progressivamente fino a coprire tutti i vertici raggiungibili.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Grafo/images/40.jpg}
+    \caption{Visita in ampiezza}
+\end{figure}
+
+\begin{note}
+\textbf{Ricorda}: La struttura dati più naturale su cui appoggiarci è la \textbf{coda}.
+\end{note}
+
+
+\medskip
+\noindent Dato un grafo non orientato, l'algoritmo è il seguente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{vistaInAmpiezza(grafo $G=(V,E)$, vertice $s$) $\rightarrow$ albero}{
+\SetAlgoVlined
+  
+\tcc{Visita in ampiezza di un grafo non orientato connesso a partire da un vertice $s$ e costruzione di un albero ricoprente ottenuto selezionando gli archi secondo l’ordine della visita}
+$C \leftarrow \text{coda vuota}$\;
+$T \leftarrow (\{s\}, \emptyset)$\tcp*[r]{albero formato dal solo vertice $s$}
+$\text{marca } s \text{ come raggiunto}$\;
+$C.enqueue(s)$\;
+\WhileNot{C.isEmpty()}{
+    $u \leftarrow C.dequeue()$\;
+    \ForEach{$(u,v) \in E$} {
+        \If{$v \text{ non è marcato come raggiunto}$}{
+            $T \leftarrow (\text{vertici}(T) \cup \{v\}, \text{archi}(T) \cup \{(u,v)\})$\; \tcp*[r]{aggiunge il vertice $v$ e l'arco $(u,v)$ a $T$}
+            $\text{marca } v \text{ come raggiunto}$\;
+            $C.enqueue(v)$
+        }
+    }
+}
+\Return{$T$}
+}
+\caption{Visita in ampiezza (Breadth-First Search)\label{alg:BFS_grafo}}
+\end{algorithm}
+
+\begin{note}
+\noindent \textbf{Nota bene}: l'istruzione $(u,v) \in E$, esamina tutti gli archi a partire dal vertice $u$.
+\end{note}
+
+\medskip
+\noindent Applichiamo la ricerca in ampiezza, considerando ad esempio il seguente grafo:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Grafo/images/41.jpg}
+    \caption{Esempio di ricerca in ampiezza}
+\end{figure}
+
+\begin{itemize}
+    \item Partenza da $1$. Esaminiamo gli archi $ (1,2) $, $ (1, 4) $, e $ (1, 6) $:  aggiungiamo $ 2 $, $ 4 $, e $ 6 $ all'albero, marchiamo ciascuno come \textit{raggiunto} e li aggiungiamo alla coda. La coda ora contiene $ [2, 4, 6] $.  
+    \item Vertice $ 2 $. Estratto dalla coda, ispezioniamo gli archi $ (2,1) $, $ (2,3) $, e $ (2,5)$:
+        \begin{itemize}
+            \item $ 1 $ è già stato raggiunto, lo ignoriamo.  
+            \item Aggiungiamo $ 3 $ e $ 5 $ all'albero, li marchiamo come \textit{raggiunti} e li mettiamo in coda.  
+        \end{itemize}
+        La coda ora contiene: $ [4, 6, 3, 5] $.  
+    \item Vertice $ 4 $. Estratto dalla coda, esaminiamo gli archi $ (4,1) $, $ (4, 2) $, e $ (4, 5) $. Tutti i vertici associati sono già stati raggiunti, quindi non facciamo nulla.
+    \item Vertice $6$. Estratto dalla coda, esaminiamo gli archi $ (6, 1) $, $ (6,7) $, e $ (6,8) $. Aggiungiamo $ 7 $ e $ 8 $ all'albero, li marchiamo come \textit{raggiunti} e li mettiamo in coda. La coda ora contiene: $ [3, 5, 7, 8] $.  
+    \item Vertice $ 3 $. Estratto dalla coda, esaminiamo $ (3, 2) $ e $ (3, 5) $. Entrambi i vertici sono già stati raggiunti.
+    \item Vertice $ 5 $. Estratto dalla coda, esaminiamo $ (5, 7) $ e $ (5, 9) $. $ 7 $ è già stato raggiunto. Aggiungiamo $ 9 $ all'albero, lo marchiamo come \textit{raggiunto} e lo mettiamo in coda. La coda ora contiene: $ [7, 8, 9] $. 
+    \item Vertici $ 7 $ e $ 8 $. Entrambi vengono estratti dalla coda, ma tutti i loro vertici adiacenti sono già stati raggiunti. 
+    \item Vertice $ 9 $. Estratto dalla coda, esaminiamo l'arco $ (9, 10) $: aggiungiamo $ 10 $ all'albero, lo marchiamo come \textit{raggiunto} e lo mettiamo in coda.  
+    \item Vertice $ 10$. Estratto dalla coda, l'arco $ (10, 9) $ collega a un vertice già raggiunto, quindi non aggiungiamo nulla.
+\end{itemize}
+
+\noindent Alla fine del processo, la coda è vuota e l'albero generato include tutti i vertici raggiunti e gli archi utilizzati durante la ricerca. La parte evidenziata in arancione rappresenta l’albero costruito con BFS.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Grafo/images/42.jpg}
+    \caption{Esempio della ricerca in ampiezza al termine del processo}
+\end{figure}
+\begin{note}
+\textbf{Nota bene}: Osservando la coda, possiamo determinare l'ordine in cui i vertici sono stati visitati. Nell'esempio:
+\begin{itemize}
+    \item Prima è stato visitato il vertice $1$, che segniamo come punto di partenza.
+    \item Successivamente, sono stati visitati tutti i vertici adiacenti a $1$, ovvero $2$, $4$, e $6$.
+    \item Poi, abbiamo esplorato i vertici adiacenti a questi: $3$ e $5$.
+    \item Successivamente, abbiamo ispezionato i vertici adiacenti ai precedenti, raggiungendo il vertice $9$.
+    \item Infine, l’unico vertice adiacente rimanente, $10$, è stato visitato.
+\end{itemize}
+\noindent Questo ordine di visita riflette anche la \textit{distanza minima}, in termini di numero di archi, tra $1$ e gli altri vertici del grafo. Ad esempio, la distanza più breve tra $1$ e $10$ è pari al numero minimo di archi necessari per raggiungerlo, in questo caso $4$.
+\end{note}
+
+\medskip
+\noindent Analizziamo ora il \textbf{costo in termini di tempo} dell'algoritmo. L'efficienza complessiva dipende dalla rappresentazione scelta per il grafo. Procediamo quindi esaminando come l'algoritmo è strutturato e come questa struttura influisce sul tempo di esecuzione.
+
+\begin{enumerate}
+    \item \textbf{Ciclo $\textbf{while}$}: Questo ciclo si muove su tutti gli elementi della coda. Poiché ogni vertice viene aggiunto alla coda una sola volta (grazie al controllo che evita di inserire nuovamente i vertici già marcati come raggiunti), il corpo del ciclo $\text{while}$ viene eseguito esattamente $n$ volte, dove $n$ è il numero di vertici.
+    \item \textbf{Ciclo $\textbf{foreach}$}: Un'altra operazione fondamentale è il ciclo $\text{foreach}$, che serve a individuare tutti gli archi che si legano ad un dato vertice $ u $. Il costo di questa operazione dipende fortemente dalla rappresentazione del grafo che stiamo utilizzando.
+    \item \textbf{Operazioni sulla coda}: Assumiamo che la coda sia implementata utilizzando una lista con un puntatore al primo e all'ultimo elemento. In questo modo, le operazioni sulla coda, come aggiungere un elemento, controllare se la coda è vuota, e prelevare un elemento sono operazioni vengono eseguite in tempo costante $O(1)$. Questo assicura che la gestione della coda non introduca costi significativi aggiuntivi.
+\end{enumerate}
+
+\noindent Analizziamo le diverse \textbf{rappresentazioni del grafo} e il loro impatto sull'efficienza dell'algoritmo.
+
+
+\begin{itemize}
+    \item \textbf{Lista di archi}: Come abbiamo già affermato, il ciclo esterno $\text{while}$ viene eseguito $ n $ volte, dove $ n $ è il numero dei vertici. All'interno di ogni iterazione del ciclo $\text{while}$, fissiamo un vertice $ u $ e dobbiamo individuare tutti gli archi che escono da $ u $. Se nella lista di archi non utilizziamo una codifica ottimizzata, sarà necessario attraversare l'intera lista di archi per trovare quelli incidenti su $ u $. In altre parole, per ogni iterazione del ciclo esterno, dovremo scorrere tutta la lista, che ha una lunghezza pari al numero di archi $ m $.
+    Questo significa che il corpo del ciclo $\text{foreach}$ viene eseguito $ m $ volte per ogni iterazione del ciclo principale $\text{while}$. 
+  
+    Di conseguenza, il tempo complessivo necessario sarà pari a $ n $ iterazioni esterne moltiplicate per $ m $ iterazioni interne, cioè $ O(n \cdot m) $.
+    \item \textbf{Lista di adiacenza e lista di incidenza}: Queste strutture presentano un vantaggio importante rispetto alla lista di archi. Infatti, consentono un accesso diretto e locale ai dati. Questo significa che, dato un vertice $u$, è possibile accedere direttamente agli archi che escono da esso, migliorando l’efficienza.
+    \begin{itemize}
+        \item Il ciclo esterno ($\text{while}$) viene eseguito $ n $ volte, dove $ n $ è il numero dei vertici. Questo avviene perché ogni vertice viene inserito nella coda esattamente una volta e, successivamente, rimosso. Ad ogni iterazione del ciclo esterno, il vertice corrente $ u $ viene trattato una sola volta.
+    
+        \item Il ciclo $\text{foreach}$, dato un vertice $ u $, attraversa la lista degli archi incidenti su $ u $, la cui lunghezza è pari al numero di archi incidenti ad $u$. Dunque, per un singolo $u$, il numero di iterazioni del ciclo $\text{foreach}$ corrisponde al numero di archi incidenti ad $ u $. Se consideriamo tutte le iterazioni del ciclo $\text{foreach}$ durante l’intero algoritmo, dobbiamo sommare le lunghezze delle liste di tutti i vertici. Come già detto in precedenza, ogni arco compare esattamente due volte nelle liste di adiacenza o incidenza (una volta per ciascuno dei due estremi). Pertanto, la somma totale delle lunghezze delle liste è $ 2m $, dove $ m $ è il numero degli archi.
+    \end{itemize}
+      Quindi, il costo relativo al tempo sarà $ O(n + m) $.
+
+    \item \textbf{Matrice di adiacenza}:  Come già visto, il ciclo esterno ($\text{while}$) viene eseguito $n$ volte, poiché ogni vertice viene inserito e rimosso dalla coda una sola volta. Per trovare gli archi $ (u,v) $ (ossia i vertici adiacenti a $ u $), utilizziamo la riga della matrice che corrisponde al vertice $ u $. È necessario individuare gli $ 1 $ all’interno di una riga, ispezionando tutti gli $ n $ elementi della riga. Questo significa che per un singolo vertice $ u $, il ciclo $\text{foreach}$ richiede $ n $ passi. Poiché il ciclo esterno si ripete $ n $ volte (una per ciascun vertice) e, ad ogni iterazione, il ciclo $\text{foreach}$ esegue $ n $ passi per analizzare la riga corrispondente, l’algoritmo presenta una complessità di $ O(n^2) $.
+
+    \item \textbf{Matrice di incidenza}: Il ciclo esterno ($\text{while}$) viene eseguito $ n $ volte, come già osservato: ogni vertice viene inserito e rimosso dalla coda una sola volta. Per trovare gli archi uscenti da $ u $, esaminiamo la riga della matrice di incidenza corrispondente al vertice $ u $ e leggiamo l’intera riga per identificare tutte le colonne (archi) in cui compare $ 1 $. La riga della matrice ha $ m $ colonne (dove $ m $ è il numero di archi del grafo). Quindi, per un singolo vertice $ u $, occorrono $ m $ passi per ispezionare la riga e identificare gli archi uscenti. Poiché il ciclo esterno si ripete $ n $ volte e, in ogni iterazione, il ciclo $\text{foreach}$ richiede $ m $ passi, il costo totale è dato da $O(n \cdot m) $.
+\end{itemize}
+
+\noindent Quindi, per riassumere:
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Rappresentazione} & \textbf{Costo in $T$} \\ \hline
+        Lista di archi & $O(n\cdot m)$ \\ \hline
+        Lista di adiacenza e d'incidenza & $O(n+m)$ \\ \hline
+        Matrice di adiacenza & $O(n^2)$ \\ \hline
+        Matrice di incidenza & $O(n\cdot m)$ \\ \hline
+    \end{tabular}
+    \caption{Costi della BFS relativamente alla rappresentazione dei grafi}
+    \label{tab:Costo BFS}
+\end{table}
+
+\subsection{Visita in profondità (Depth-First Search)}
+La visita si sviluppa in questo modo:  
+\begin{itemize}
+    \item Si inizia visitando un vertice $s$.
+    \item Partendo da $s$ si percorre un cammino di vertici non ancora raggiunti visitandoli tutti, terminando su un vertice di vicini non ancora raggiunti
+    \item Si ripete dal passo precedente partendo dall'ultimo vertice sul cammino precedente che ha un vertice non ancora raggiunto
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Grafo/images/43.jpg}
+    \caption{Esempio di visita in profondità}
+\end{figure}
+
+\begin{note}
+\textbf{Nota bene}: in questo esempio, i vicini di un vertice vengono visitati in ordine alfabetico.  
+\end{note}
+
+\medskip
+\noindent L'algoritmo è il seguente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInProfondità(grafo $G=(V,E)$, vertice $s$) $\rightarrow$ albero}{
+\SetAlgoVlined
+  
+\tcc{Visita in profondità di un grafo non orientato connesso a partire da un
+vertice $s$ e costruzione di un albero ricoprente ottenuto selezionando
+gli archi secondo l’ordine della visita }
+
+$T \leftarrow (\{s\}, \emptyset)$\tcp*[r]{albero formato dal solo vertice $s$}
+$visitaRicorsiva(G,s,T)$\;
+\Return{$T$}
+}
+\;
+\Proc{visitaRicorsiva(grafo G=(V,E), vertice u, albero T)}{
+\SetAlgoVlined
+marca $u$ come visitato\;
+\ForEach{$(u,v) \in E$}{
+\If{$v$ non è marcato come visitato}{
+$T \leftarrow (vertici(T)\cup\{v\},archi(T)\cup\{u,v\})$\;
+\tcp*{aggiunge il vertice $v$ e l'arco $(u,v)$ a $T$}
+$visitaRicorsiva(G,v,T)$
+}
+}
+}
+\caption{Visita in profondità (Depth-First Search)\label{alg:BFS_grafo_ric}}
+\end{algorithm}
+
+\medskip
+\noindent La visita in profondità può essere implementata utilizzando una \textbf{pila}, ma risulta un approccio complicato.
+
+\medskip
+\noindent Vediamo come funziona con un esempio basato sul grafo precedente:  
+\begin{itemize}
+    \item Partiamo dal vertice $ 1 $. Visitiamo $ 1 $ e iniziamo a costruire un albero.
+    \item Da $ 1 $, raggiungiamo $ 2 $.  
+    \item Da $ 2 $, proseguiamo verso $ 3 $.  
+    \item Da $ 3 $, raggiungiamo $ 5 $.  
+    \item Da $ 5 $, arriviamo a $ 4 $. A questo punto, $ 4 $ non ha vicini non ancora visitati, quindi siamo in un vicolo cieco e torniamo indietro a $ 5 $.  
+    \item Da $ 5 $, esploriamo un altro vicino non visitato: $ 7 $.  
+    \item Da $ 7 $, raggiungiamo $ 6 $.  
+    \item Da $ 6 $, proseguiamo verso $ 8 $. $ 8 $ non ha altri vicini non visitati, quindi torniamo indietro.  
+    \item Riprendiamo da $ 5 $: raggiungiamo $ 9 $.  
+    \item Da $ 9 $, arriviamo a $ 10 $. A questo punto, non ci sono più vicini non visitati e l’esplorazione è completa.  
+\end{itemize}
+
+\noindent Alla fine, l’albero costruito contiene tutti i vertici del grafo.
+\medskip
+\noindent Per quanto riguarda il costo in termini di \textbf{tempo}:
+\begin{itemize}
+    \item Viene effettuata una chiamata ricorsiva per ciascun vertice, quindi la procedura viene eseguita $ n $ volte, dove $ n $ è il numero di vertici.  
+    \item All'interno di ogni chiamata, ci si concentra su un vertice $ u $ e si analizzano tutti gli archi che escono da esso per individuare i vicini non ancora visitati.  
+\end{itemize}
+
+\noindent Facendo una stima della complessità temporale, si ottiene lo stesso risultato della visita in ampiezza. Questo accade perché la procedura si comporta in modo analogo: ogni vertice viene visitato una sola volta e ciascun arco viene analizzato una sola volta.  

@@ -1,0 +1,641 @@
+
+
+%-- Lezione 27 --%
+
+\section{Programmazione dinamica}
+La \textbf{programmazione dinamica} è una tecnica che, come il \textit{divide-et-impera}, si basa sulla risoluzione di sottoproblemi:  per risolvere un problema su un input di una certa dimensione risolvo sottoproblemi più piccoli. Tuttavia, le due tecniche differiscono profondamente nel loro approccio. 
+
+Con il \textit{divide-et-impera}, si parte dal problema principale, lo si suddivide in sottoproblemi più piccoli e si risolvono ricorsivamente, adottando un approccio \textit{top-down} (dall’alto verso il basso). Si procede quindi dalla dimensione massima del problema verso i casi base, utilizzando la ricorsione per gestire la decomposizione. Con la programmazione dinamica, invece, il processo è opposto. Si adottano un approccio \textbf{\textit{bottom-up}} (dal basso verso l’alto): si immaginano tutte le possibili istanze più piccole del problema e si risolvono progressivamente, costruendo le soluzioni a partire da sottoproblemi più semplici fino a ottenere la soluzione del problema principale. 
+
+La differenza principale sta nell’efficienza. Con il \textit{divide-et-impera}, può capitare di ricalcolare più volte le soluzioni degli stessi sottoproblemi. Questo è particolarmente problematico in problemi con molti sottoproblemi sovrapposti, portando a tempi di esecuzione potenzialmente \textbf{esponenziali}.
+Con la programmazione dinamica, si evita questa ridondanza. Le soluzioni dei sottoproblemi vengono calcolate \textbf{una sola volta}, riducendo significativamente i tempi di calcolo. 
+Per evitare calcoli ridondanti, la programmazione dinamica \textbf{memorizza le soluzioni dei sottoproblemi} in una tabella. Osserviamo questo aspetto in alcuni esempi.
+
+\subsection{Esempio: Calcolo dei numeri di Fibonacci}
+Un classico esempio per introdurre la programmazione dinamica è il calcolo dei numeri di Fibonacci. Ricordiamo la definizione:
+\begin{itemize}
+    \item $ F_1 = F_2 = 1 $
+    \item Per $ n \geq 3 $, $ F_n = F_{n-1} + F_{n-2} $.
+\end{itemize}
+
+\noindent Questa è una definizione induttiva, con un caso base e un caso ricorsivo che utilizza i valori dei due numeri precedenti. Un'implementazione naturale potrebbe essere ricorsiva:  
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Fibonacci (intero $n$) $\rightarrow intero$}{
+\SetAlgoVlined
+\eIf{$n = 1$ {\bf or} $n = 2$}{
+\Return{$1$}
+}{\Return{$Fibonacci(n-1) + Fibonacci(n-2)$}}
+}
+\caption{Algoritmo di Fibonacci (ricorsivo)\label{alg:fibonacci(ric)}}
+\end{algorithm}
+
+\noindent Se proviamo a calcolare $ F(6) $, possiamo rappresentare l'albero della ricorsione.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=12cm]{Capitoli/Programmazione Dinamica/images/img01.jpg}
+\end{figure}
+
+\noindent Notiamo che alcune chiamate ricorsive, come $ F(4) $ e $ F(3) $, vengono ricalcolate più volte. Questo fenomeno di \textbf{ricalcolo ridondante} si amplifica rapidamente con $ n $ crescente.  
+
+
+L'analisi del tempo di esecuzione per questa soluzione mostra che la complessità è \textbf{esponenziale}:
+$$
+T(n) \approx 3 F_n - 2\equiv 3\phi^n
+$$
+dove $ \phi $ è la sezione aurea ($ \phi \approx 1.618 $).
+
+Per evitare i ricalcoli inutili, possiamo utilizzare un approccio \textbf{bottom-up}, calcolando i valori di Fibonacci partendo dai casi base e memorizzando i risultati in un array. Questo metodo consente di costruire progressivamente la soluzione del problema senza duplicare calcoli.
+
+\medskip
+\noindent Ecco un'implementazione \textbf{iterativa}:  
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Fibonacci (intero $n$) $\rightarrow intero$}{
+\SetAlgoVlined
+
+Sia $Fib[1..n]$ un array di interi\;
+$Fib[1] \leftarrow 1$\;
+$Fib[2] \leftarrow 2$\;
+\For{$i\leftarrow3 $ \KwTo n}{
+$Fib[i] \leftarrow Fib[i-1]+Fib[i-2]$
+}
+\Return{$Fib[n]$}
+}
+\caption{Algoritmo di Fibonacci (iterativo)\label{alg:fibonacci(iter)}}
+\end{algorithm}
+
+\noindent Il costo relativo al tempo è $ O(n) $, poiché il ciclo \texttt{for} esegue $ n-2 $ iterazioni.
+
+\medskip
+\noindent Nel caso dei numeri di Fibonacci, possiamo ulteriormente ottimizzare la memoria, poiché ogni valore dipende solo dai due precedenti. Dunque, possiamo evitare di usare un array e memorizzare solo gli ultimi due numeri: 
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Fibonacci (intero $n$) $\rightarrow intero$}{
+\SetAlgoVlined
+\If{$n = 1$ {\bf or} $n = 2$}{
+\Return{$1$}
+}
+
+Sia $a \leftarrow 1$, $b \leftarrow 1$\;
+\For{$i \leftarrow 3$ \KwTo $n$}{
+$c \leftarrow a + b$\;
+$a \leftarrow b$\;
+$b \leftarrow c$
+}
+
+\Return{$b$}
+}
+
+\caption{Algoritmo di Fibonacci con ottimizzazione della memoria\label{alg:fibonacci(memoria_ott)}}
+\end{algorithm}
+
+\noindent Questo riduce la complessità spaziale a $ O(1) $, mantenendo il tempo $ O(n) $.
+
+%--Lezione 28--*%
+\subsection{Esempio: Sottovettore di una somma}
+Dato un vettore $V$ di interi $\mathbb{Z}$, l'obiettivo è quello di trovare un sottovettore, ossia un frammento di vettore, di somma massima.
+
+\begin{example}
+Ad esempio, consideriamo la seguente sequenza:
+$$
+1, 2, -4, 8, -2, 3, 1
+$$
+La somma della sottosequenza $[2, -4, 8]$ è $6$. 
+
+Nell'intera sequenza, il sottovettore di somma massima è:  $8, - 2, 3$. Infatti, non esiste altro sottovettore la cui somma sia superiore a $9$.
+\end{example}
+
+\noindent Una prima soluzione al problema può essere ottenuta mediante la \textbf{ricerca esaustiva}.
+Questa tecnica consiste nell'ispezionare tutti i possibili sottovettori di un vettore dato. Formalmente, dato un vettore $V[1..n]$, un sottovettore è individuato da due indici:
+\begin{itemize}
+    \item $i$, l'indice di inizio ($1 \leq i \leq n$),
+    \item $f$, l'indice di fine ($i \leq f \leq n$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Programmazione Dinamica/images/img02.jpg}
+\end{figure}
+
+\noindent Il numero totale di sottovettori da considerare è circa $\frac{n^2}2$. Questo algoritmo prende in input un array $V[1..n]$, con $n \geq 1$, e restituisce gli indici che delimitano il sottovettore con somma massima. Per esempio, dato $V = [1, 2, -4, 8, -2, 3, -1]$, dovrebbe restituire gli indici $4$ e $6$ (sottovettore $V[4..6] = [8, -2, 3]$).
+
+Supponiamo che il sottovettore massimo sia costituito da un unico elemento, ovvero l'elemento in posizione $1$. Utilizziamo alcune variabili ausiliarie per tenere traccia del risultato parziale durante l'esecuzione dell'algoritmo.
+\begin{itemize}
+    \item \textbf{Somma massima}: Utilizziamo una variabile `max` inizializzata a $V[1]$, il primo elemento dell'array.
+    \item \textbf{Indici delimitatori}: Le variabili \texttt{inizio} e \texttt{fine} sono entrambe inizializzate a $1$, indicando che il sottovettore massimo trovato finora inizia e termina nella prima posizione.
+\end{itemize}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sottovettoreMax (Array $V[1..n]$) $\rightarrow (intero, intero)$}{
+\SetAlgoVlined
+$max \leftarrow v[1], \space inizio \leftarrow 1, \space fine \leftarrow 1$\;
+\For{$i\leftarrow 1$ \KwTo $n$}{
+    \For{$f\leftarrow 1$ \KwTo $n$} {
+        $somma \leftarrow 0$\;
+        \For(\tcp*[f]{somma degli elementi da $i$ a $f$}){$k\leftarrow i$ \KwTo $f$}{
+        $somma \leftarrow somma + V[k]$
+        }
+        \If{$somma > max$}{
+            $max \leftarrow somma$\;
+            $inizio \leftarrow i$\;
+            $fine \leftarrow f$
+        }
+    }
+}
+
+\Return{$(inizio, fine)$}
+}
+
+\caption{Algoritmo di ricerca di un sottovettore massimo\label{alg:sottovettoreMax_1}}
+\end{algorithm}
+
+
+\noindent Analizziamo il tempo complessivo:
+\begin{itemize}
+    \item Il \textbf{ciclo esterno} su $i$ viene eseguito $n$ volte.
+    \item Il \textbf{ciclo interno} su $f$ dipende da $i$: al primo giro esegue $n$ iterazioni, al secondo $n-1$, e così via. Dunque, il ciclo viene eseguito circa $n$ volte
+    \item La \textbf{somma dei valori} contenuti nel vettore $V[i..f]$ utilizza un ciclo, il cui il costo, nel caso peggiore, è $O(n)$.
+\end{itemize}
+
+\noindent Quindi, complessivamente, il costo totale è $O(n^3)$.
+
+\begin{note}
+\textbf{Ricorda}: non bisogna procedere spediti a conclusioni affrettate. In un primo sguardo, siamo soliti basarci sui cicli presenti nello pseudocodice, dando per scontato il costo uniforme delle operazioni all'interno di essi. Tuttavia, come in questo caso, non sempre le operazioni hanno un costo $O(1)$. 
+\end{note}
+
+
+Dunque, la ricerca esaustiva, pur essendo intuitiva, è computazionalmente costosa ed è praticabile solo per input di dimensioni ridotte. Per calcolare la somma di un sottovettore $V[i..f]$, abbiamo utilizzato un ciclo annidato che ricalcolava ogni volta l'intera somma partendo dall'indice $i$. Questo approccio, pur funzionante, risulta inefficiente, poiché esegue molte operazioni ridondanti. Per ottimizzarlo, conoscendo la somma parziale fino a $f-1$, è sufficiente aggiungere il valore di $V[f]$ per ottenere la somma fino a $f$.
+
+Per implementare ciò: 
+\begin{itemize}
+    \item Ogni volta che l'indice $i$ cambia, la somma viene azzerata.
+    \item Per ogni iterazione del ciclo interno (che incrementa $f$), si aggiorna la somma aggiungendo semplicemente $V[f]$.
+    \item Dopo ogni aggiornamento, si verifica se la nuova somma è maggiore del massimo trovato finora.
+\end{itemize}
+
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sottovettoreMax (Array $V[1..n]$) $\rightarrow (intero, intero)$}{
+\SetAlgoVlined
+$max \leftarrow v[1], \space inizio \leftarrow 1, \space fine \leftarrow 1$\;
+\For{$i\leftarrow 1$ \KwTo $n$}{
+    $somma \leftarrow 0$\;
+    \For{$f\leftarrow i$ \KwTo $n$} {
+        $somma \leftarrow somma + V[f]$\;
+        \If{$somma > max$}{
+            $max \leftarrow somma$\;
+            $inizio \leftarrow i$\;
+            $fine \leftarrow f$
+        }
+    }
+}
+
+\Return{$(inizio, fine)$}
+}
+
+\caption{Algoritmo di ricerca di un sottovettore massimo: soluzione "migliorata"\label{alg:sottovettoreMax_2}}
+\end{algorithm}
+
+\noindent Analizziamo il costo totale:
+\begin{itemize}
+    \item \textbf{Ciclo Esterno}($i$): Esegue $n$ iterazioni.
+    \item \textbf{Ciclo Interno}($f$): Per ogni $i$, il ciclo interno esegue un massimo di $n$ iterazioni.
+    \item \textbf{Somma dei valori}: con la somma migliorata, l'aggiornamento della somma ($somma + V[f]$) e il confronto ($somma > max$) sono operazioni elementari, eseguite in tempo $O(1)$.
+\end{itemize}
+
+\noindent Dunque, il tempo complessivo è nell'ordine di $O(n^2)$, costo minore rispetto all'implementazione precedente.
+
+\medskip
+\noindent Possiamo migliorare l'algoritmo e risolvere il problema in un tempo più breve utilizzando la \textbf{programmazione dinamica}. L'idea principale è suddividere il problema originale $ P $ in sottoproblemi $ P(1), P(2), \dots, P(n) $. Questi sottoproblemi vengono risolti progressivamente, dal più semplice al più complesso, e le loro soluzioni vengono utilizzate per costruire la soluzione finale.
+
+Nel nostro caso, il problema $ P $ consiste nel trovare il \textit{sottovettore di somma massima} in un array. Definiamo ora $P(i)$ come il problema di trovare il sottovettore di somma massima che \textbf{termina in posizione $ i $}. In questo modo, suddividiamo il problema generale in sottoproblemi più specifici, fissando un "paletto" alla posizione $ i $. Una volta risolti tutti i $ P(i) $, troveremo facilmente la soluzione al problema iniziale.
+
+Iniziamo calcolando le somme massime per ciascun $ P(i) $. Per ogni posizione $ i $, consideriamo se conviene estendere il sottovettore massimo precedente o iniziarne uno nuovo. Se il valore della somma fino alla posizione precedente è positivo, aggiungiamo l'elemento $ V[i] $ a questa somma; altrimenti, iniziamo un nuovo sottovettore a partire da $ V[i] $. 
+
+\begin{example}
+    Ad esempio, consideriamo un array $ V = [1, 2, -4, 8, -2, 3, -1] $. Per ogni posizione $ i $, calcoliamo $ P(i) $ seguendo la strategia descritta:
+    \begin{enumerate}
+        \item Per $ i = 1 $: il sottovettore massimo è $ [1] $, somma $ 1 $.
+        \item Per $ i = 2 $: la somma precedente non è negativa, quindi prolunghiamo il precedente e la somma è $ 1+2 = 3$
+        \item Per $ i = 3 $: la somma precedente non è negativa, quindi possiamo prolungare il precedente e la somma è $ 3-4 = -1$
+        \item Per $ i = 4 $: siccome la somma precedente è negativa, concludiamo il sottovettore precedente e ripartiamo da $ [8] $. La somma è quindi $ 8 $.
+        \item Continuando così, troviamo i valori di $ P(i) $ per tutte le posizioni.
+    \end{enumerate}
+    \noindent Alla fine, la soluzione globale è il massimo tra i valori $ P(i) $: in questo caso, $ 9 $, che si ottiene con il sottovettore $ [8, -2, 3] $. 
+    
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Programmazione Dinamica/images/img03.jpg}
+    \end{figure}
+\end{example}
+
+\medskip
+\noindent L'algoritmo è il seguente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sottovettoreMax (Array $V[1..n]$) $\rightarrow (intero, intero)$}{
+\SetAlgoVlined
+Sia $S[1..n]$ un vettore\;
+$S[1] \leftarrow V[1]$\;
+$max \leftarrow S[1]$\;
+\For{$i\leftarrow 2$  \KwTo $n$}{
+    \eIf{$S[i-1]\geq 0$}{
+        $S[i]\leftarrow S[i-1] + V[i]$\;
+    }{
+        $S[i]\leftarrow V[i]$\;
+    }
+    \If{$S[i]>max$}{
+    $max \leftarrow S[i]$\;
+    }
+}
+}
+
+\caption{Algoritmo per determinare la somma massima considerando possibili sottovettori\label{alg:sottovettoreMax_3}}
+\end{algorithm}
+
+\noindent dove $S$ è una struttura che viene utilizzata per memorizzare i valori delle soluzioni di $P[i]$.
+
+A livello di complessità, l'algoritmo utilizza un ciclo che scorre tutti gli elementi dell'array. Le operazioni che vi sono all'interno hanno un costo costante ($ O(1) $). Pertanto, complessivamente il tempo è dell'ordine di $ O(n) $.
+
+\medskip
+\noindent Siccome viene richiesto di trovare il sottovettore di somma massima, bisogna ricavare i due indici, quello di inizio e quello di fine, dalle informazioni calcolate. In altre parole, modifichiamo leggermente l'algoritmo scritto, introducendo un'altra variabile \texttt{fine} che indica dove termina il sottovettore di somma massima:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sottovettoreMax (Array $V[1..n]$) $\rightarrow (intero, intero)$}{
+\SetAlgoVlined
+Sia $S[1..n]$ un vettore\;
+$S[1] \leftarrow V[1]$\;
+$max \leftarrow S[1], \space fine \leftarrow 1$\;
+\For{$i\leftarrow 2$  \KwTo $n$}{
+    \eIf{$S[i-1]\geq 0$}{
+        $S[i]\leftarrow S[i-1] + V[i]$\;
+    }{
+        $S[i]\leftarrow V[i]$\;
+    }
+    \If{$S[i]>max$}{
+    $max \leftarrow S[i]$\;
+    $fine \leftarrow i$
+    }
+}
+}
+
+\caption{Algoritmo per determinare la somma massima e la fine del sottovettore massimo\label{alg:sottovettoreMax_4}}
+\end{algorithm}
+
+\noindent In altre parole, abbiamo ipotizzato che il sottovettore di somma massima inizialmente coincida con il primo elemento del vettore, terminando quindi in posizione $1$. Successivamente, aggiorno la variabile \texttt{max} quando, nella posizione \texttt{i}, il valore calcolato supera il massimo precedente. In quel momento, assumo che il sottovettore di somma massima termini in posizione \texttt{i}, e aggiorno la variabile \texttt{fine} di conseguenza.
+
+\medskip
+\noindent Ora ricaviamo l'indice di inizio. Esistono diversi approcci per farlo, ma nella programmazione dinamica è comune riutilizzare la tabella già creata per ottenere ulteriori informazioni. Nel nostro caso, partiamo dalla posizione finale del sottovettore e utilizziamo una variabile aggiuntiva per muoverci a ritroso lungo il vettore. Procediamo fino a trovare una posizione $i$ in cui $V[i] = S[i]$. Questo indica il punto in cui la somma parziale inizia a costruire il sottovettore di somma massima.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sottovettoreMax (Array $V[1..n]$) $\rightarrow (intero, intero)$}{
+\SetAlgoVlined
+Sia $S[1..n]$ un vettore\;
+$S[1] \leftarrow V[1]$\;
+$max \leftarrow S[1], \space fine \leftarrow 1$\;
+\For{$i\leftarrow 2$  \KwTo $n$}{
+    \eIf{$S[i-1]\geq 0$}{
+        $S[i]\leftarrow S[i-1] + V[i]$\;
+    }{
+        $S[i]\leftarrow V[i]$\;
+    }
+    \If{$S[i]>max$}{
+    $max \leftarrow S[i]$\;
+    $fine \leftarrow i$
+    }
+}
+$inizio \leftarrow fine$\;
+\While{$S[inizio] \ne V[inizio]$}{
+    $inizio \leftarrow inizio -1$\;
+}
+
+\Return{$(inizio, fine)$}
+}
+\caption{Algoritmo per determinare la somma massima e la fine del sottovettore massimo\label{alg:sottovettoreMax_5}}
+\end{algorithm}
+
+\noindent Analizziamo il costo in termini di tempo di esecuzione dell'ultima parte dell'algoritmo. Nel caso peggiore, il ciclo può attraversare tutti i $n$ elementi del vettore, il che implica un costo di $O(n)$. 
+
+Pertanto, il costo totale dell'algoritmo risulta essere la somma dei costi delle due fasi principali, ossia $O(n) + O(n)$, che si semplifica in $O(n)$.
+
+\medskip
+\noindent Quindi, siamo partiti con una soluzione che richiedeva un tempo cubico per l'esecuzione. Successivamente, abbiamo ottimizzato l'approccio con un tempo quadratico, arrivando infine a una soluzione con complessità lineare. 
+
+\begin{note}
+    \textbf{Nota bene}: Come affermato in precedenza, esistono diversi modi per determinare l'indice di inizio. Ad esempio, si potrebbe aggiornare direttamente la variabile che traccia l'inizio ogni volta che si inizia un nuovo sottovettore. Questo approccio sarebbe possibile già durante il calcolo principale, semplicemente inizializzando e aggiornando la variabile \texttt{inizio} al momento opportuno.
+    
+    \smallskip
+    Tuttavia, sfruttare la tabella costruita durante l'elaborazione per ricavare a ritroso ulteriori informazioni è un metodo alternativo spesso utilizzato nella programmazione dinamica. Questo approccio può risultare particolarmente utile in contesti più complessi, dove non è sempre immediato calcolare direttamente tutti i valori desiderati.
+\end{note}
+
+
+\noindent Dunque, la \textbf{programmazione dinamica} trova una soluzione di un problema a partire da sottoproblemi più specifici:
+\begin{itemize}
+    \item Si individuano dei sottoproblemi del problema dato
+    \item Si risolvono i sottoproblemi a partire da sottoproblemi più semplici:
+    \begin{itemize}
+        \item \textbf{Sottoproblemi "base"}: Si identificano soluzioni immediate, memorizzate in una tabella. Ad esempio, nel nostro caso, abbiamo iniziato con il problema $P(1)$.
+        \item \textbf{Calcolo dei sottoproblemi più complessi}: Si utilizzano le soluzioni già memorizzate per risolvere problemi più grandi, aggiornando la tabella di conseguenza.
+        \item \textbf{Soluzione finale}: La risposta complessiva viene determinata applicando una funzione sugli elementi della tabella. Nel nostro esempio, abbiamo calcolato il massimo nel vettore $S$ passo dopo passo. Tuttavia, in molti casi, l'intera tabella viene costruita prima di applicare una funzione finale per ottenere la soluzione.
+    \end{itemize}
+\end{itemize}
+    
+
+\noindent Il termine programmazione dinamica deriva dal concetto di una tabella che viene riempita e aggiornata dinamicamente durante l'elaborazione. Questo termine, nato da stili di programmazione più datati, si riferisce al modo in cui i valori della tabella cambiano e si adattano dinamicamente per fornire la soluzione.
+
+\subsection{Esempio: Cammino di valore minimo su matrici}
+Consideriamo una matrice $ n \times n $ contenente numeri interi, e il nostro obiettivo è trovare un \textbf{cammino di valore minimo}. 
+
+\medskip
+\noindent Un cammino di valore minimo è un percorso che:
+\begin{itemize}
+\item Inizia da un qualsiasi elemento della prima colonna della matrice.
+\item Si muove verso destra, colonna dopo colonna, seguendo queste regole:
+  \begin{itemize}
+      \item Può restare sulla stessa riga.
+      \item Può salire di una riga.
+      \item Può scendere di una riga.
+  \end{itemize}
+\item Termina in un elemento dell'ultima colonna.
+\end{itemize}
+
+\noindent L'obiettivo è individuare il cammino che ha il valore minimo, ovvero quello con la somma più bassa. 
+
+\begin{example}
+Nella matrice sottostante, alcuni cammini possibili:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Programmazione Dinamica/images/img04.jpg}
+\end{figure}
+Il cammino grigio è il migliore, con un valore pari a $6$.    
+\end{example}
+
+\begin{example}
+    Se considerassimo una matrice $4 \times 4$, il numero di cammini possibili risulterebbe già elevato, e se immaginassimo di applicare lo stesso procedimento a una matrice più grande, diventa evidente che risulta difficile identificare e analizzare tutti i cammini. 
+
+    Supponiamo di utilizzare un algoritmo di **ricerca esaustiva** che esplori sistematicamente tutti i cammini possibili. Calcoliamo il numero totale di cammini in funzione della grandezza della matrice $n \times n$. Se:
+    \begin{itemize}
+        \item $n = 1$: c'è un solo cammino.
+        \item $n = 2$: ci sarà una matrice $2\times 2$. Possiamo fare 4 cammini
+        \item $n > 2$: Dopo aver scelto un punto di partenza, ad ogni passo ci sono da 2 a 3 scelte:
+        \begin{itemize}
+            \item Se siamo in una riga intermedia, possiamo scegliere di restare sulla stessa riga, salire, o scendere ($3$ scelte).  
+            \item Se siamo sulla prima o ultima riga, abbiamo solo $2$ scelte.  
+        \end{itemize}
+    \end{itemize}
+
+
+    Dunque, nella prima colonna dovremmo scegliere uno degli $n$ valori. Approssimando inferiormente, nel passaggio alle colonne successive, possiamo fare almeno $2^ {n - 1}$ scelte. Quindi, complessivamente, vengono effettuate almeno $n\cdot 2^{n-1}$ scelte e al massimo $n\cdot 3^{n-1}$
+\end{example}
+
+
+\noindent Quindi, un algoritmo di ricerca esaustiva che esamini tutti i cammini possibili ha una complessità \textbf{esponenziale}, rendendolo impraticabile per matrici di grandi dimensioni. L'approccio proposto potrebbe essere applicato anche al \textit{divide-et-impera}, ma ciò introdurrebbe ulteriori complicazioni. Vediamo come semplificare il problema utilizzando la programmazione dinamica.
+
+\begin{attention}
+    \textbf{Problema} $P$: determinare il cammino di valore minimo in una matrice $n \times n$, dove il cammino può partire da qualsiasi posizione nella prima colonna e terminare in qualsiasi posizione dell'ultima colonna.
+\end{attention}
+
+\noindent Per semplificare il problema, fissiamo la posizione finale del cammino. Indichiamo il \textbf{sottoproblema} con $P(i, j)$, che rappresenta il costo minimo del cammino che parte da una qualsiasi posizione della prima colonna e termina nella posizione $(i, j)$ della matrice. Ad esempio, $P(3, 3)$ descrive il problema di trovare il cammino di valore minimo che inizia in una posizione arbitraria della prima colonna e termina nella posizione $(3, 3)$. La soluzione di $P$ si ricava dalle soluzioni di $P(1,n), P(2,n), ..., P(n,n)$. Introduciamo una tabella, la \textbf{tabella dei costi}, indicata con $C[i, j]$. Ogni elemento $C[i, j]$ rappresenta il costo minimo di un cammino che inizia in una qualsiasi posizione della prima colonna e termina nella posizione $(i, j)$. Il valore del cammino minimo della matrice è pertanto il minimo dei costi dei cammini che finiscono sull'ultima colonna. 
+$$
+\min\{C[i,n]\space| \space i=1,...,n\}
+$$
+
+Per calcolare $C[i,j]$:
+\begin{itemize}
+    \item \textbf{Prima colonna}: Per gli elementi della prima colonna ($j = 1$), non esistono cammini alternativi. Il costo minimo coincide con il valore dell’elemento stesso della matrice $M$:
+    $$
+    C[i, 1] = M[i, 1], \quad \text{per } i = 1, \dots, n.
+    $$
+    \item \textbf{$j$-esima colonna}: Da una posizione in una colonna, posso muovermi alla colonna successiva:
+    \begin{itemize}
+        \item Salendo di una riga $(i-1)$,
+        \item Restando sulla stessa riga $(i)$,
+        \item Scendendo di una riga $(i+1)$.
+    \end{itemize}
+
+    \noindent Quindi, per arrivare alla cella $(i, j)$, posso provenire da tre possibili celle della colonna precedente $(j-1)$:
+    \begin{itemize}
+        \item $(i-1, j-1)$, se arrivo dalla riga sopra,
+        \item $(i, j-1)$, se arrivo dalla stessa riga,
+        \item $(i+1, j-1)$, se arrivo dalla riga sotto.
+    \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Programmazione Dinamica/images/img05.jpg}
+\end{figure}
+\end{itemize}
+
+
+Il costo del cammino minimo $C[i, j]$ si calcola come segue:
+        $$
+        C[i,j] = M[i,j] + \min \{C[i-1, j-1],\space C[i,j-1],\space C[i+1, j-1]\}
+        $$
+
+    dove
+\begin{itemize}
+    \item $C[i-1, j-1]$ rappresenta il costo del cammino minimo che termina nella cella sopra $(i-1, j-1)$,
+    \item $C[i, j-1]$ rappresenta il costo del cammino minimo che termina nella stessa riga $(i, j-1)$,
+    \item $C[i+1, j-1]$ rappresenta il costo del cammino minimo che termina nella cella sotto $(i+1, j-1)$.
+\end{itemize}
+
+\noindent Dunque, quando si calcola il cammino minimo che termina in una certa posizione $(i, j)$, bisogna adottare un cambio di prospettiva: non pensare a come ci si muove in avanti, ma piuttosto chiedersi \textit{da dove si arriva}. Alla base di questo ragionamento c'è il cosiddetto \textbf{Principio di Ottimalità}: ogni sottosegmento di un cammino ottimale è a sua volta ottimale. Se questo principio non fosse vero, sarebbe possibile trovare un cammino più breve, il che contraddirebbe l'ottimalità della soluzione.
+
+\medskip
+\noindent Per gestire i confini della matrice senza complicare le equazioni, si possono aggiungere \textbf{righe fittizie} sopra e sotto alla matrice, riempite con valori infiniti. Questo garantisce che:
+\begin{itemize}
+    \item Non si considerino cammini provenienti da fuori i limiti della matrice.
+    \item Le formule rimangano valide senza dover trattare i bordi come casi speciali. Quindi, la matrice $M$ viene "imbottita" con due righe di valore infinito:
+    \item Una riga sopra ($i = 0$),
+    \item Una riga sotto ($i = n+1$).
+\end{itemize}
+
+\begin{example}
+    Trattiamo un esempio, supponiamo di avere la seguente matrice:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=4cm]{Capitoli/Programmazione Dinamica/images/img06.jpg}
+    \end{figure}
+    
+    \noindent Iniziamo a costruire la matrice $C$ e copiamo la prima colonna della matrice nella prima colonna di $C$. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img07.jpg}
+    \end{figure}
+
+    \noindent Successivamente andiamo a riempire la matrice $C$, partendo dai valori della seconda colonna:
+    \begin{enumerate}
+        \item Per calcolare $C[1, 2]$: i valori nella colonna precedente sono
+            \begin{itemize}
+                \item $+\infty$ (cella fittizia), 
+                \item $C[1, 1] = 1$, 
+                \item $C[2, 1] = 4$. 
+            \end{itemize}
+            Il minimo è $1$. Dunque: $C[1, 2] = M[1, 2] + 1 = 3 + 1 = 4$.
+        \item Per calcolare $C[2, 2]$: i valori nella colonna precedente sono:
+            \begin{itemize}
+                \item $C[1, 1] = 1$, 
+                \item $C[2, 1] = 4$, 
+                \item $C[3, 1] = 2$.
+            \end{itemize}
+            Il minimo è $1$. Dunque: $C[2, 2] = M[2, 2] + 1 = 2 + 1 = 3$.
+        \item Per calcolare $C[3, 2]$: i valori nella colonna precedente sono:
+            \begin{itemize}
+                \item $C[2, 1] = 4$, 
+                \item $C[3, 1] = 2$, 
+                \item $C[4, 1] = 9$.
+            \end{itemize}
+            Il minimo è $2$. Dunque: $C[3, 2] = M[3, 2] + 2 = 1 + 2 = 3$.
+        \item Per calcolare $C[4, 2]$: i valori nella colonna precedente sono:
+            \begin{itemize}
+                \item $C[3, 1] = 2$, 
+                \item $C[4, 1] = 9$, 
+                \item $+\infty$ (cella fittizia)
+            \end{itemize}
+            Il minimo è $2$. Dunque: $C[4, 2] = M[4, 2] + 2 = 8 + 2 = 10$.
+    \end{enumerate}
+
+    \noindent La matrice $C$ risulta adesso così riempita:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img08.jpg}
+    \end{figure}
+
+    \noindent Procedendo in questo modo, la matrice $C$ sarà:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img09.jpg}
+    \end{figure}
+
+    \noindent Dopo aver riempito l’intera matrice $C$, il costo del cammino minimo in tutta la matrice è il minimo valore nell’ultima colonna, ossia $6$.
+
+    \medskip
+    \noindent Tuttavia, non ci interessa solo il costo del cammino minimo, ma anche il \textbf{percorso} che lo realizza. Per farlo, utilizziamo la matrice $C$ (dei costi minimi) e $M$ (dei costi della matrice originale) e lavoriamo \textbf{a ritroso} per ricostruire il cammino passo dopo passo.
+
+    Nel nostro caso, partiamo da $6$ che, come abbiamo già affermato, rappresenta il minor costo per giungere fino all'ultima colonna della matrice:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img10.jpg}
+    \end{figure}
+
+    \noindent Poiché nella cella $ M[3,4] $ è presente il valore $ 1 $, significa che il cammino minimo è stato calcolato sommando $ 1 $ al cammino minimo che termina in una delle celle della colonna precedente, ottenendo il valore $ 6 $. Pertanto, il cammino fino alla colonna precedente deve avere un costo pari a $ 6 - 1 = 5 $, rispettando il principio di ottimalità. Questo implica che il cammino minimo è passato per la cella $ C[4,3] $.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img11.jpg}
+    \end{figure}
+
+    \noindent Lo stesso ragionamento avviene anche le altre colonne:
+    \begin{itemize}
+        \item $C[4,3]-M[4,3] = 5 - 2 = 3$. Quindi, il cammino è passato per la cella $C[3,2]$
+        \item $C[3,2]-M[3,2] = 3 - 1 = 2$. Quindi il cammino è passato per la cella $C[3, 1]$
+    \end{itemize}
+
+    \noindent Quindi, il cammino completo minimo è il seguente:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=10cm]{Capitoli/Programmazione Dinamica/images/img12.jpg}
+    \end{figure}
+\end{example}
+
+\noindent L'algoritmo per calcolare il valore minimo dei cammini all'interno della matrice è:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{camminoMinimo (matrice $M[1..n,1..n]$) $\rightarrow intero$}{
+\SetAlgoVlined
+Sia $C[1..n, 1..n]$ una matrice\;
+\For(\tcp*[f]{riempi prima colonna}){$i\leftarrow 1$ \KwTo $n$}{
+    $C[i,1]\leftarrow M[i,1]$
+}
+\For(\tcp*[f]{riempi colonna $j$}){$j \leftarrow 2$ \KwTo n}{
+    \For{$i \leftarrow 1$ \KwTo n}{
+        $min \leftarrow C[i,j-1]$\;
+        \If{$i > 1$ {\bf and} $C[i-1, j-1] < min$}{
+            $min \leftarrow C[i-1, j-1]$
+        }
+        \If{$i < n$ {\bf and} $C[i+1, j-1] < min$}{
+            $min \leftarrow C[i+1, j-1]$
+        }
+        $C[i,j] \leftarrow M[i,j] + min$
+    }
+}
+$min \leftarrow C[1,n]$\;
+\For{$i\leftarrow 2$ \KwTo $n$} {
+    \If{$C[i,n]< min$}{
+        $min \leftarrow C[i,n]$
+    }
+}
+\Return{$min$}
+}
+\caption{Cammino minimo su matrici\label{alg:camminoMinimoMatrice}}
+\end{algorithm}
+
+\noindent Quindi, per riassumere il funzionamento, l'algoritmo è composto da tre parti:
+\begin{enumerate}
+    \item Costruzione della prima colonna
+    \item Riempimento della matrice. È fondamentale che il ciclo esterno sia sulle colonne, mentre il ciclo interno sulle righe. Se le scambio, l'algoritmo non funziona, perché mi baso su valori che non ho calcolato.
+    \item Ricavo il minimo nell'ultima colonna
+\end{enumerate}
+
+\noindent Analizziamo il tempo che impiega l'algoritmo:
+\begin{enumerate}
+    \item Il primo ciclo attraversa $ n $ righe, effettuando un'assegnazione con costo $ O(1) $ per ciascuna iterazione. Pertanto, il costo totale di questa parte è $ O(n) $.
+    \item Per riempire la matrice $ C $, l'algoritmo scorre tutte le colonne (tranne la prima, perché già riempita), con $ n-1 $ iterazioni su $ n $ righe. Questo corrisponde a $ n \cdot (n-1) $, ossia $ O(n^2) $. All'interno di ogni iterazione, il calcolo richiede un numero costante di operazioni (assegnamenti, confronti e somme), ciascuna con costo $ O(1) $. Quindi, il costo complessivo di questa parte è $ O(n^2) $.
+    \item Per determinare il minimo nella colonna finale, si eseguono $ n-1 $ iterazioni con operazioni a costo costante $ O(1) $. Il costo complessivo di questa operazione è $ O(n) $.
+\end{enumerate}
+
+\noindent Sommando tutte le componenti, prevale il costo della seconda parte. Pertanto, il tempo impiegato dall'algoritmo è dell'ordine di $O(n^2)$.
+
+\medskip
+\noindent Per quanto riguarda la ricostruzione del cammino, abbiamo visto dall'esercizio come ricavare il cammino minimo dalla matrice $ C $:
+\begin{itemize}
+    \item \textbf{Individuazione della posizione del minimo}: L'elemento con valore minimo nella colonna finale viene identificato. Questo richiede $ O(n) $ operazioni, durante le quali è possibile tenere traccia della posizione del minimo.
+    \item \textbf{Ricostruzione a ritroso}: Si parte dalla posizione identificata nella colonna finale e si procede a ritroso, utilizzando le regole del gioco per determinare da quale delle tre celle precedenti si è arrivati. Per calcolare i valori non è necessario effettuare sottrazioni  intermedi. È sufficiente confrontare direttamente i tre vicini ($ C[i-1, j-1], C[i, j-1], C[i+1, j-1] $) per determinare quale ha il valore minimo. Se si ottengono più candidati con lo stesso valore minimo, si può scegliere arbitrariamente uno di essi, ottenendo comunque un cammino valido. Quindi, ogni passo richiede un numero costante di operazioni ($ O(1) $), e il processo viene ripetuto per $ n $ passi.
+\end{itemize}
+\noindent Pertanto, la ricostruzione del cammino ha costo $ O(n) $.
+
+\begin{note}
+    \textbf{Nota bene}: anche se avessimo utilizzato la sottrazione, il costo totale del tempo per la ricostruzione del cammino sarebbe stato ugualmente $O(n)$
+\end{note}
+
+\begin{exercise}
+    Scrivi la parte di algoritmo che ricostruisce il cammino e verificare il costo relativo al tempo.
+\end{exercise}
+
+\noindent Se avessimo adottato la ricerca esaustiva, avremmo dovuto considerare un numero esponenziale di cammini, portando a un algoritmo con tempo di esecuzione esponenziale, inaccettabile per $ n $ grandi. Al contrario, con la tecnica della programmazione dinamica, otteniamo un algoritmo polinomiale con un tempo di esecuzione quadratico. In particolare, il riempimento della matrice $ C $ richiede $ O(n^2) $, mentre la ricostruzione del cammino dalla matrice richiede un tempo lineare $ O(n) $, molto più rapido.
+
+Inoltre, se avessimo utilizzato la tecnica \textit{divide-et-impera}, avremmo calcolato ripetutamente gli stessi valori, rendendo l'approccio inefficiente. La programmazione dinamica, invece, adotta una strategia \textit{bottom-up}, in cui si risolvono sottoproblemi in sequenza, riutilizzando i risultati per costruire la soluzione globale.
+
+\medskip
+\noindent Infine, questo algoritmo non richiede necessariamente matrici quadrate: dipende dalla natura del problema. Ad esempio, un problema tipico che utilizza la programmazione dinamica è il \textbf{calcolo della distanza tra due stringhe}. In questo caso, le righe della matrice rappresentano le posizioni di una stringa, mentre le colonne rappresentano quelle dell'altra. Le due dimensioni della matrice possono essere diverse, corrispondenti alla lunghezza delle due stringhe Applicando regole simili a quelle viste, si costruisce una matrice che rappresenta le trasformazioni minime necessarie per passare da una stringa all'altra secondo un dato criterio.
+
+\begin{comment}
+
+\end{comment}

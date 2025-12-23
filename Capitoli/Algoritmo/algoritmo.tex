@@ -1,0 +1,1369 @@
+\chapter{Algoritmo}
+
+\section{Definizione di algoritmo}
+\begin{definition}[Algoritmo]
+    Un algoritmo è un insieme ordinato e finito di passi eseguibili e non ambigui che definiscono un procedimento che termina.
+\end{definition}
+Analizziamo la definizione:
+
+\begin{itemize}
+    \item Viene utilizzato il termine \textbf{procedimento}, perché gli algoritmi non riguardano solo l'informatica: ogni libro introduttivo agli algoritmi presenta l'esempio della cottura dell'uovo al tegamino. Un altro esempio può essere lo spartito musicale, inteso come espressione di un algoritmo rivolta a un esecutore.
+    \item Importanti sono i termini \textbf{ordinato} e \textbf{finito}, ponendo un accento sulla seconda: la descrizione di un algoritmo deve essere finita. Esprimo un algoritmo con un insieme finito di parole. Un algoritmo che ha una dimensione infinita risulta inutile, perché non finiremo mai di leggerla.
+    \item Concentriamoci su "passi eseguibili". 
+    \begin{itemize} 
+
+    \item Un \textbf{passo} dipende dall'ambito e dal livello di astrazione con cui si descrive l'algoritmo. Un passo, se l'algoritmo è destinato ad un certo esecutore, è una cosa che l'esecutore è in grado di fare oppure che rimanda ad un altro algoritmo a cui è stata data la specifica. Il livello del passo dipende dal livello di astrazione con cui si descrive l'algoritmo. 
+    
+    \item Al termine passi è affiancato il termine \textbf{eseguibile}, perché potremmo anche scrivere delle operazioni che hanno un significato ma che messe insieme chiediamo di fare l'impossibile. 
+    \end{itemize}
+    \item I passi devono essere \textbf{non ambigui}: deve essere tutto completamente specificato; niente deve essere lasciato all'interpretazione dell'esecutore. Quindi non devono essere necessari ulteriori dettagli.
+    \item Il procedimento definito dall'algoritmo deve essere un procedimento che termina: dopo un numero di passi, l'algoritmo termina e risolve il problema.
+\end{itemize}
+
+\noindent In realtà ci sono dei contesti in cui alcuni di questi aspetti vengono rilassati. Quindi permettiamo di uscire da questa definizione. Ad esempio, ci sono alcuni algoritmi in cui non tutto viene scritto e alcune cose vengono lasciate all'esecutore, come gli algoritmi randomizzati, ossia gli algoritmi che si basano sullo scegliere a caso. Esistono inoltre degli algoritmi che sono destinati a girare fino all'infinito, ad esempio gli algoritmi che gestiscono i processi industriali o, nell'ambito domestico, un \textit{router}.
+
+\section{Visione ``matematica'' degli algoritmi}
+Gli algoritmi possono essere visti sotto una lente "matematica", come trasformazione di ingressi in uscite ($input \rightarrow output$). 
+
+Un algoritmo $a$ lo posso vedere in questo ambito come una funzione 
+$$
+    f_a: D_I \rightarrow D_S
+$$
+
+\noindent dove $D_I$ è il \textbf{dominio delle istanze}, ossia i possibili input del problema e $D_S$ è il \textbf{dominio delle soluzioni}.
+
+Anche il problema lo posso vedere come una funzione. Un problema $P$ è formulato come:
+\begin{itemize}
+    \item Un istanza $x \in D_I$
+    \item Una soluzione associata ad $x$, ossia $f(x)\in D_S$
+\end{itemize}
+
+\noindent Tuttavia, vogliamo algoritmi corretti, ossia algoritmi che risolvano il problema. L'algoritmo $a$ risolve il problema $P$ se e solo se $\forall x \in D_I$ 
+$$f_a(x) = f(x)$$
+ossia le funzioni sono le stesse.
+
+
+    Ad esempio, prendiamo in considerazione la moltiplicazione di due numeri naturali. 
+
+    Il dominio delle istante, ossia l'ingresso, è una coppia di numeri:
+    $$
+    D_I = \mathbb{N} \times \mathbb{N}
+    $$
+    Il risultato della moltiplicazione è un numero. Quindi, il dominio delle soluzioni sarà:
+    $$
+    D_S = \mathbb{N}
+    $$
+    Pertanto:
+    \begin{itemize}
+        \item L'istanza del problema è $(x;y)\in \mathbb{N} \times \mathbb{N}$
+        \item La soluzione è $f(x,y) = x \cdot y$
+    \end{itemize}
+
+
+\section{Algoritmi e programmi}
+Talvolta, i termini "algoritmi" e "programmi" vengono confusi. Con algoritmo si intende il procedimento, ma quando questo viene espresso, l'algoritmo diventa un programma.
+
+\begin{definition}[Programma]
+    Un programma è un insieme ordinato e finito di \textit{istruzioni} scritte secondo le regole di uno specifico linguaggio di programmazione.
+\end{definition}
+
+\noindent In generale, il programma è un'espressione di un algoritmo in un linguaggio direttamente comprensibile dall'esecutore. 
+
+\section{Pseudocodice}
+Utilizzeremo delle strutture di controllo standard, chiamate \textit{\textbf{algol-like}} (\textbf{\textit{ALGOrithmic Language}}). Questo ci permette di passare facilmente all'implementazione in uno specifico linguaggio, tenendo conto dei dettagli di quest'ultimo.
+
+Realizziamo uno pseudocodice prendendo come esempio l'algoritmo per la moltiplicazione di due numeri naturali. Il nostro linguaggio \textit{algol-like} sarà fatto così: 
+\medskip 
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplicazione(intero $a$, intero $b$) $\rightarrow$ intero}{
+\SetAlgoVlined
+\Return{$a \cdot b$}
+}
+\caption{Calcolo della moltiplicazione dati due valori interi}
+\end{algorithm}
+
+\medskip
+\noindent Come una funzione, l'algoritmo è costituito da un \textbf{corpo} e da un'\textbf{intestazione}, costituito dal \textit{nome} dell'algoritmo, dal \textit{dominio delle istanze} e dal \textit{dominio della soluzione}.
+
+\section{Procedimento nell'analisi di algoritmi}
+La prima cosa che viene in mente è quella di "far girare" il programma, lo provo. Questa si chiama \textbf{valutazione "a posteriori"}. Quindi, una volta avuta la strategia risolutiva e realizzato l'algoritmo, per provare se è corretto devo codificarlo in un linguaggio di programmazione e successivamente farlo girare. Questa attività prende il nome di \textbf{testing} dei programmi. Il testing è utile per provare la correttezza del programma e valutare il tempo utilizzato.
+
+Questo approccio presenta delle criticità: 
+\begin{itemize}
+    \item Possono esistere \textbf{infiniti ingressi}: per provare che il programma è corretto, devo provare che per ogni possibile ingresso il risultato è quello che mi aspetto. Se gli ingressi sono infiniti, non posso provarli tutti. Nel testing, magari riesco a provare degli ingressi in cui il programma si comporta bene, tralasciando casi rari o critici ed eludendosi che il programma realizzato sia corretto.
+    \item \textbf{Costo della codifica}: passare dall'algoritmo al programma può costare tanto, soprattutto se è un algoritmo corposo e solo in fase di testing scopriamo che l'algoritmo non è corretto. Molte volte la codifica è molto dispendiosa, perché oltre al procedimento è necessario tenere conto di tutta una serie di vincoli dovuti all'implementazione e al linguaggio di programmazione. Inoltre, nel caso in cui avessimo in mente un certo numero di soluzioni diverse dello stesso problema e vogliamo capire quale sia quella migliore, dobbiamo codificare tali soluzioni per poi sceglierne solo una. Quindi dovremmo capire prima della codifica quale sia la soluzione migliore.
+\end{itemize}
+
+Quindi la valutazione a posteriori è un metodo insoddisfacente, perché non riesco ad avere una risposta certa ed esaustiva, in aggiunta a un costo della codifica che occorre fare. 
+
+Infatti, solitamente sull'algoritmo viene effettuata una \textbf{valutazione a "priori"}, ossia una stima in fase di progetto della correttezza e dell'efficienza dell'algoritmo. Questo permette di confrontare tra di loro soluzioni diverse, il cui risultato consente di poter codificare solo quella migliore. Quindi evita tanti costi di codifica. 
+
+Nella valutazione a priori vengono utilizzati degli strumenti matematici, che consentono di dare delle formalizzazioni dell'algoritmo. Essi ci permettono anche di fornirci delle stime delle risorse utilizzate. Quindi, riusciremo a dire come cresce il tempo impiegato dall'algoritmo rispetto alla crescita dell'input, ossia il \textbf{tasso di crescita}.
+
+\section{Esempio: moltiplicazione a interi a più cifre}
+Prendiamo in considerazione il problema della moltiplicazione di interi a più cifre e guardiamo qual è l'algoritmo migliore.
+
+\subsection{Moltiplicazione elementare}
+Immaginiamo di moltiplicare $19 \times 144$. Si parte dalla cifra più a destra e si moltiplica per quello che sta sopra. 
+
+Chiediamoci "Quali conoscenze di base sono richieste?". Innanzitutto, sono richieste le conoscenze delle tabelline e sapere sommare cifre scritte a più cifre. Se volessi fare un'analisi della complessità, andiamo a interrogarci quante operazioni dobbiamo fare durante questo procedimento. 
+
+\medskip
+\noindent Calcoliamo il numero di prodotti elementari a una cifra. Per avere un po' di simboli, $a = 19$ e $b = 144$. Per ogni cifra di $b$ va moltiplicata per ogni cifra di $a$. Per cui:
+$$ \text{\#prodotti a 1 cifra} = \text{lunghezza di b} \times \text{la lunghezza di a}$$
+Quindi, nel nostro esempio, abbiamo fatto 6 prodotti. 
+
+Il numero di somme che facciamo è tanto quanti la lunghezza di $b$, in aggiunta ai riporti. Quindi:
+$$
+\#somme = \text{sommo un numero di numeri pari alla lunghezza di b} + \text{somme varie per i riporti}
+$$
+
+\begin{exercise}
+    Dato un numero intero $n>0$. Da quante cifre è composta la rappresentazione in base $10$ di n? In base $2$?
+\end{exercise}
+
+\subsection{Somme iterate}
+Dati due interi $a,b \geq 0$:
+$$
+a \cdot b = a + a + ... + a
+$$
+ossia sommare $a$ per $b$ volte. 
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplicazione(intero $a$, intero $b$) $\rightarrow$ intero}{
+\SetAlgoVlined
+$prod \leftarrow 0$\;
+\While{$b>0$}{
+    $prod \leftarrow prod+a$\;
+    $b \leftarrow b-1$
+}
+\Return{$prod$}
+}
+\caption{Calcolo della moltiplicazione dati due valori interi, attraverso somme iterative}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Nota bene}: nello pseudocodice, le operazioni di assegnamento vengono realizzate tramite una freccia verso sinistra: calcolo quello che c'è scritto a destra e lo assegno alla variabile a sinistra.
+\end{note}
+    
+\noindent Nel ciclo \texttt{while} ci sono due istruzioni che vengono ripetute. Perché non vengono inserite delle parentesi? Vogliamo lasciare lo pseudocodice semplice. Pertanto utilizziamo l'indentazione per specificare come vengono raggruppati i blocchi ed eventualmente inseriamo anche un segno.
+
+Inoltre, dal momento che vogliamo essere indipendenti dai linguaggi di programmazione, aspetti come la dichiarazione di variabili sono impliciti nel problema. 
+
+\medskip
+\noindent Come per l'altro caso, domandiamoci \textit{"Quali conoscenze sono necessarie all'esecutore per eseguire questo algoritmo?"}
+\begin{itemize}
+    \item Deve sapere fare le somme di numeri interi
+    \item Deve controllare che un numero sia maggiore di 0
+\end{itemize}
+
+\noindent Le tabelline, a differenza dell'altro caso, non devono sapere le tabelline.
+
+Questo algoritmo è corretto? Questo algoritmo fa effettivamente la moltiplicazione? Proviamo a fare una dimostrazione formale.
+Chiamiamo $b_i$ e $prod_i$ i valori di $b$ e $prod$ dopo l'iterazione $i$ (per $i = 0$, all'inizio). 
+
+\begin{lemma}
+    $$
+    b_i = b-i \quad i = 0, ..., b
+    $$
+\end{lemma}
+
+\begin{proof}
+    Procediamo per induzione:
+    \begin{itemize}
+        \item \textbf{Caso base} ($i=0$):
+        \begin{itemize}
+            \item $b_0 = b \quad \quad \quad b_0 = b - 0 = b$
+            \item $prod_0 = 0 \quad prod_0 = a \cdot 0 = 0$
+        \end{itemize}
+        \item \textbf{Caso induttivo} ($i-1 \rightarrow i$):
+        \begin{itemize}
+            \item $b_i = b_{i-1}-1 \quad \stackrel{\text{ipotesi induttiva}}{\rightarrow}\quad b-(i-1)-1 = b - i + 1 - 1 = b - i$ 
+            \item $prod_i = prod_{i-1}+a \quad \stackrel{\text{ipotesi induttiva}}{\rightarrow}\quad a \cdot (i - 1) + a = a \cdot i - a + a = a \cdot i$
+
+        \end{itemize}
+    \end{itemize}
+
+\noindent Quindi l'enunciato è vero.
+
+Se prendo per $i = b$, dopo l'iterazione numero $b$, $b_b = 0$ viene terminato il ciclo. Quindi, all'uscita viene restituito $prob_b = a \cdot b$. Pertanto, l'algoritmo ha fornito la risposta giusta.
+\end{proof}
+
+\subsubsection{Analisi dell'efficienza}
+Andiamo a valutare l'efficienza.
+
+Se parliamo di tempo, inteso come scorrere di secondi o millisecondi, ci riferiamo ad un concetto che è legato al linguaggio di programmazione utilizzato e da come il compilatore traduce il linguaggio di programmazione in linguaggio macchina. Se effettuiamo una misura di tempo effettivo, ossia andare a calcolare i secondi o i millisecondi, siamo legati alla singola tecnologia, al singolo linguaggio di programmazione e al singolo compilatore, concentrandoci unicamente all'analisi dell'implementazione. Se però vogliamo valutare la bontà dell'algoritmo, ad esempio per confrontare algoritmi diversi, possiamo utilizzare delle approssimazioni: possiamo cercare di capire come il tempo di esecuzione dell'algoritmo cresce in funzione della crescita dell'input. 
+
+Tale approssimazione si basa sul fatto che andiamo a contare il numero di linee di codice che vengono eseguite.
+Assumiamo che ciascuna linea di codice abbia un costo unitario e andiamo a contare in funzione dei valori in ingresso, quante linee di codice eseguiamo.
+
+Innanzitutto, prendiamo il caso del calcolo della moltiplicazione attraverso somme iterate e numeriamo le righe:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplicazione(intero $a$, intero $b$) $\rightarrow$ intero}{
+
+\LinesNumbered
+\SetAlgoVlined
+\nl{$prod \leftarrow 0$\;}
+
+
+\nl{}\While{$b>0$}{
+    \nl{$prod \leftarrow prod+a$}\;
+    \nl{$b \leftarrow b-1$}
+}
+\nl{\Return{$prod$}}
+}
+\caption{Calcolo della moltiplicazione dati due valori interi, attraverso somme iterative (righe numerate)}
+\end{algorithm}
+
+\medskip
+\noindent Iniziamo a considerare le varie casistiche:
+\begin{itemize}
+    \item $b=0$, verranno eseguite le linee $1, 2, 5$. Per cui il tempo è pari a $3$.
+    \item $b > 0$:
+    \begin{itemize}
+        \item le linee $1, 5$ una sola volta. Per cui il tempo è pari a $2$
+        \item le linee $3, 4$ vengono eseguite una volta per ogni iterazione. Nella dimostrazione di correttezza è emerso che vengono effettuate $b$ iterazioni. Per cui, vengono eseguite $b$ volte ciascuna e il tempo sarà quindi $2b$.
+        \item la linea $2$, viene eseguita $b+1$ volte, ossia una per ogni esecuzione del corpo del ciclo e un'ulteriore volta per scoprire che la condizione del ciclo è falsa. Quindi il tempo è $b + 1$.
+    \end{itemize}
+    \noindent Facendo la somma dei tempi, il risultato è $3b + 3$ in funzione dell'ingresso.
+\end{itemize}
+\noindent Quindi il tempo $T(a,b)$, in funzione dell'ingresso, è $T(a,b) = 3b + 3$. Da notare come questo tempo sia indipendente da $a$: infatti dipende solo da $b$. Quindi è un tempo che cresce linearmente rispetto a $b$: al crescere di $b$, cresce anche il tempo.
+
+Analizziamo lo spazio utilizzato dall'algoritmo. Utilizza due parametri \texttt{a}, \texttt{b} e la variabile \texttt{prod}. Quindi lo spazio è composto da tre variabili intere. Un'osservazione che possiamo fare è che lo spazio utilizzato è \textbf{costante}, ossia è uno spazio che non dipende dai valori che riceve in ingresso.
+
+\subsection{Moltiplicazione alla "russa"}
+Realizziamo una tabella che ha come colonne il moltiplicando $a$ e il moltiplicatore $b$. Nella tabella del moltiplicando, quando ci muoviamo verso il basso, il valore viene moltiplicato per due, mentre nella tabella del moltiplicatore, il valore viene diviso per due, ricavando la parte intera. Il processo si conclude quando il moltiplicatore è uguale a $1$.
+Successivamente, andiamo a controllare tutte le volte in cui il moltiplicatore è dispari, prendo i corrispettivi moltiplicandi e infine li sommo. In questo modo riusciamo ad ottenere il prodotto tra $a$ e $b$.
+
+\begin{example}
+Ad esempio:
+    \begin{table}[H]
+      \centering
+      \begin{tabular}{cc}
+        \hline
+        Moltiplicando ($a$) & Moltiplicatore ($b$) \\
+        \hline
+        $19$   & $114$ \\
+        $38$   & $57$  \\
+        $76$   & $28$  \\
+        $152$  & $14$  \\
+        $304$  & $7$   \\
+        $608$  & $3$   \\
+        $1216$ & $1$   \\
+        \hline
+      \end{tabular}
+    \end{table}
+I valori prelevati sono: $38, 304, 608, 1216$. Effettuiamo la somma, ossia $38 + 304 + 608 + 1216 = 2166$. Quindi, $19*114 = 2166$.
+
+\end{example}
+
+\noindent Possiamo notare come, ogni volta che notiamo che il valore del moltiplicatore è dispari, possiamo "mettere da parte" tale valore e sommarlo ogni volta che riscontriamo altri moltiplicatori dispari. Questo ci servirà quando scriveremo l'algoritmo. 
+
+Di quali operazioni bisogna saper fare? Dobbiamo sapere moltiplicare e dividere per due e saper fare le somme. Tuttavia, può risultare difficile moltiplicare e dividere per due, ma non così tanto se i numeri sono scritti in binario: per moltiplicare per due un numero scritto in binario, è necessario shiftarlo a sinistra e inserire uno zero in fondo, viceversa con la divisione per due, ossia shiftare a destra il numero in binario ed eliminare il bit che avanza. Quindi, questo tipo di moltiplicazione si implementa bene nei microprocessori, che lavorano in binario.
+
+Se scriviamo $a\cdot b$ possiamo dire che:
+$$
+a \cdot b = 2a \cdot \frac{b}2
+$$
+Però, la divisione tra $b$ e $2$ è una divisione tra numeri reali. Con i numeri interi, posso scrivere che:
+$$
+a \cdot b = \begin{cases}
+2a \cdot \frac b 2 & \text{se b è pari} \\
+2a \cdot \frac {b-1} 2 + a & \text{se b è dispari}\\
+a & \text{se b = 1}\\
+\end{cases}
+$$
+
+Da notare la presenza del $+a$ nella condizione del $b$ dispari. Infatti, nel caso in cui $b$ sia dispari, viene memorizzato il moltiplicando $a$ per la successiva somma, e successivamente vengono effettuate la moltiplicazione e la divisione per due rispettivamente al moltiplicando $a$ e al moltiplicatore $b-1$.
+
+L'algoritmo che otteniamo è il seguente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplicazione(intero $a$, intero $b$) $\rightarrow$ intero}{
+
+\LinesNumbered
+\SetAlgoVlined
+\nl{$prod \leftarrow 0$\;}
+\nl{}\While{$b>0$}{
+    \nl{}\If{$b$ è dispari}{
+        \nl{$prod\leftarrow prod + a$}
+    }
+    \nl{$b\leftarrow \frac b2$}\;
+    \nl{$a \leftarrow a\cdot 2$}
+    
+}
+\nl{\Return{$prod$}}
+}
+\caption{Calcolo della moltiplicazione dati due valori interi, attraverso la moltiplicazione alla "russa"}
+\end{algorithm}
+
+\noindent Proviamo a dimostrare che l'algoritmo risolve il problema.
+
+\begin{proof}
+Chiamiamo $a_i, b_i, prod_i$ i valori di $a, b, prod$ dopo l'iterazione $i$. 
+Dimostriamo per induzione su $i$: che:
+$$a_i b_i + prob_i = a \cdot b$$
+
+\begin{itemize}
+    \item Base $i=0$:
+    
+    $a_0 = a \quad b_0=b \quad prob_0 = 0 \\$
+    $a_0b_0+prob_0 = ab + 0 = ab$
+    \item Induzione $i-1 \rightarrow i$
+
+    $a_i = 2a_{i-1} \\ 
+    b_i = \Big\lfloor \frac {b_{i-1}}2 \Big\rfloor = 
+    \begin{cases} 
+    b_i = \frac {b_{i-1}} 2 & \text{se } b_{i-1} \text{ è pari} \\
+    b_i = \frac {b_{i-1}-1} 2 & \text{se } b_{i-1} \text{ è dispari}
+    \end{cases} \\ 
+    prod_i = \begin{cases} 
+    prod_{i-1} & \text{se } b_{i-1} \text{ è pari} \\
+    prod_{i-1}+a{i-1} & \text{se } b_{i-1} \text{ è dispari}
+    \end{cases}$ 
+
+    Per dimostrare l'espressione, bisogna considerare due casi, ossia:
+    \begin{itemize}
+        \item se $b_{i-1}$ è pari: 
+        $$
+            a_ib_i+prod_i = 2a_{i-1} \frac {b_{i-1}}2+prod_{i-1} = a_{i-1}b_{i-1}+prod_{i-1}
+        $$
+        \item se $b_{i-1}$ è dispari: 
+        $$
+            a_ib_i+prod_i = 2a_{i-1} \frac {b_{i-1}-1}2+prod_{i-1} + a_{i-1} = a_{i-1}b_{i-1}-a_{i-1}+prod_{i-1} + a_{i-1} = a_{i-1}b_{i-1}+prod_{i-1}
+        $$
+    \end{itemize}
+    In entrambi i casi, abbiamo ottenuto che:
+    $$
+    a_ib_i+prod_{i} = a_{i-1}b_{i-1}+prod_{i-1} \stackrel{\text{ipotesi induzione}}{=} a \cdot b
+    $$
+
+    Questo algoritmo termina quando $b = 0$. Sia $u$ il numero dell'iterazione dopo la quale $b$ vale zero, ossia $b_u = 0$.
+    Quindi, per la dimostrazione precedente:
+    $$
+    a_ub_u+prod_u = a \cdot b \stackrel{b_u = 0}{=} prod_u
+    $$
+    Questa uguaglianza indica che, quando l'algoritmo termina, il valore restituito è effettivamente il valore del prodotto.
+\end{itemize}
+\end{proof}
+
+\noindent Calcoliamo adesso il \textbf{tempo} impiegato, sapendo che $u = \#\text{iterazioni}$:
+\begin{itemize}
+    \item Linea $1, 7$ vengono eseguite una sola volta. Quindi il loro contributo al tempo è uguale a $2$
+    \item La linea $2$ viene eseguita $u+1$ volte
+    \item Le linee $3, 5, 6$ vengono ripetute $u$ volte ciascuno. Quindi $3u$
+    \item La linea $4$ dipende dal valore di $b$. Possiamo dire che viene eseguita al più $u$ volte. Quindi $\leq u$
+\end{itemize}
+
+Facendo la somma viene: $\leq 5u + 3$.
+
+
+\medskip
+\noindent Adesso determiniamo $u$. Realizziamo una tabella:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc}
+        \hline
+        $b$ & $u$ \\
+        \hline
+        0 & 0 \\
+        1 & 1 \\
+        2 & 2 \\
+        3 & 2 \\
+        4 & 3 \\
+        5 & 3 \\
+        6 & 3 \\
+        7 & 3 \\
+        8 & 4 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Notiamo come il valore di $u$ altro non è che il numero di divisioni che bisogna fare per arrivare a $0$. Il numero esatto, che consigliamo che verifichiate, è $u = \lfloor\lg_2 b\rfloor + 1$.
+
+Quindi, il tempo $T(a,b)$, in funzione di $a$ e $b$, è:
+$$
+T(a,b) \leq 5(\lfloor \lg_2 b \rfloor+1) + 3 = 5 \lfloor \lg_2 b \rfloor + 8
+$$
+
+\noindent La crescita del tempo è una \textbf{crescita logaritmica}, che si differenzia dalle somme iterate. 
+
+Infatti, nelle somme iterate, il tempo era $T(a,b) = 3b + 3$, in cui la crescita è lineare. C'è un abisso tra queste due crescite. Infatti, se dovessimo prendere un dizionario e volessimo cercare la definizione di una parola, vedremo come possiamo utilizzare una ricerca che utilizza un tempo logaritmico. Generalmente ci vuole 30 secondi. Ma se dovessimo cercare nel dizionario tutte le parole composte da 8 caratteri, ci vorranno numerose ore. L'algoritmo che ricerca una parola in un dizionario ha una crescita logaritmica, rispetto al numero di elementi presenti nel dizionario. Mentre, l'algoritmo che consente di scorrere tutto il dizionario, utilizza una crescita lineare. Il tempo è proporzionale al numero di elementi presenti nel dizionario.
+Una crescita lineare procede in su direttamente, mentre quella logaritmica è decisamente meglio.
+
+Lo spazio, infine, è costante, in quanto vengono utilizzate solo $3$ variabili. Quindi, non dipende né da $a$ né da $b$.
+
+\section{Esempio: calcolo della potenza}
+Dati $x,y$ due numeri interi positivi, ossia $x, y \geq 0$. Il nostro obiettivo è calcolare la potenza $x^y$.
+
+\subsection{Prodotti iterati}
+Sfruttiamo la definizione secondo la quale $x^y = x \cdot x ... \cdot x$, $y$ volte.
+È un algoritmo simile a quello utilizzato nella moltiplicazione.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{potenza(intero $x$, intero $y$) $\rightarrow$ intero}{
+\SetAlgoVlined
+$power \leftarrow 1$\;
+\While{$y>0$}{
+    $power \leftarrow x$\;
+    $y \leftarrow y-1$
+}
+\Return{$power$}
+}
+\caption{Calcolo della potenza dati due valori interi, attraverso prodotti iterati}
+\end{algorithm}
+
+\noindent Riguardo alla correttezza, notiamo che per l'iterazione $i$ abbiamo $y_i = y-i \quad power_i = x^i$.
+Quindi, facendo $y$ iterazioni, il risultato finale è $x^y$.
+
+\begin{exercise}
+    Calcolate la complessità, sapendo che il numero di righe di codice è:
+    $$T(x,y) = 3y+3$$
+\end{exercise}
+
+\noindent L'algoritmo utilizza $3$ variabili. Quindi, lo spazio utilizzato è indipendente dai valori in ingresso.
+
+\subsection{Soluzione ricorsiva}
+L'idea alla base è quella di prendere $x^y = x^{2 \cdot \frac y 2} = \Big(x^{\frac y 2}\Big )^2$, a patto che la divisione sia effettuata tra numeri reali. Introduciamo la seguente equazione:
+$$
+x^y = \begin{cases} 
+    1 & \text{se y = 0}\\
+    \Big(x^{\frac y 2}\Big)^ 2 & \text{se $y > 0$ pari} \\
+    \Big(x^{\frac {y-1}2}\Big)\cdot x & \text{se $y > 0$ dispari}
+    \end{cases} 
+$$
+
+\begin{note}
+    \textbf{Nota bene}: Nel terzo caso, moltiplichiamo per il valore $x$ perché viene recuperato dal $-1$ nel numeratore dell'esponente.
+\end{note}
+
+\noindent Si tratta quindi di un algoritmo ricorsivo, perché $x^y$ è rinviato alla soluzione dello stesso problema su un caso più facile. Per cui, scriviamo un algoritmo che si rifà a quanto abbiamo scritto nell'equazione e che richiama sé stesso attraverso la ricorsione:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{potenza(intero $x$, intero $y$) $\rightarrow$ intero}{
+
+\LinesNumbered
+\SetAlgoVlined
+\nl{}\eIf{$y=0$}{
+\nl{\Return{$1$}}
+}{
+\nl{$power \leftarrow potenza(x,\frac y2)$\tcp*[r]{divisione intera}}
+\nl{$power \leftarrow power \cdot power$}\;
+\nl{}\If{$y$ è dispari}{
+\nl{$power \leftarrow power \cdot x$}
+}
+}
+
+
+\nl{\Return{$power$}}
+}
+\caption{Calcolo della potenza dati due valori interi, attraverso la ricorsione}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Ricorda}: stiamo utilizzando solo variabili intere e operazioni su interi.
+\end{note}
+
+\noindent Proviamo la correttezza dell'algoritmo e successivamente valuteremo la sua complessità. 
+
+Gli algoritmi ricorsivi sono basati sul richiamare sé stessi: risolvere il problema su qualcosa di più piccolo. Molto spesso qua si utilizza una tecnica di una dimostrazione, dove dimostrazione viene ricondotta ad una dimostrazione della stessa cosa ma su altri dati, cioè viene utilizzata spesso l'induzione.
+
+\begin{proof}
+    Dimostriamo pertanto che $\forall x,y \geq 0$ \texttt{potenza(x,y)} restituisce $x^y$. La correzione la facciamo per induzione su $y$:
+    \begin{itemize}
+        \item Base $y=0 \rightarrow x^y = x^0 = 1$
+        \item Induzione: supponiamo sia vera per tutti i valori minori di un certo $ y$ e lo andiamo a dimostrare per $y$:
+        \begin{itemize}
+            \item Caso $y$ pari: l'algoritmo calcola $(x^{\frac y 2})^2$, ossia il risultato di \texttt{potenza(x, y/2)}, per l'ipotesi di induzione. Tale valore è uguale a $x^y$, originando in questo modo il risultato finale.
+            \item Caso $y$ dispari: 
+
+        $$
+            \text{potenza}(x,y/2) \stackrel{\text{ipotesi induttiva}}{=} x^{\lfloor\frac y 2 \rfloor} \stackrel{\text{divisione intera}}{=} x^{\frac {y-1}2}
+        $$
+        Siccome nella riga successiva è presente il quadrato:
+        $$
+        \Big(x^{\frac {y-1}2}\Big)^2 = x^{y-1}
+        $$
+        Essendo dispari, bisogna moltiplicare il risultato per $x$. Quindi:
+        $$
+        x^{y-1} \cdot x = x^y
+        $$
+        \end{itemize}
+    \end{itemize}
+    
+\noindent Abbiamo dimostrato che il valore restituito è quello che ci si aspettava, ovvero $x^y$. Per cui, l'algoritmo è corretto.
+\end{proof}
+
+\noindent Adesso bisogna valutare la complessità dell'algoritmo. Consideriamo il numero di righe di codice che vengono eseguite.
+
+\begin{note}
+    \textbf{Nota bene}: l'\texttt{else} non viene numerato perché è una struttura di controllo.
+\end{note}
+
+Siccome l'algoritmo è diviso in due casi fondamentali, ci conviene trattare questi casi singolarmente 
+\begin{itemize}
+    \item $y = 0$: vengono eseguite le linee $1, 2$ e il tempo è $2$
+    \item $y > 0$: vengono eseguite le linee $1, 3, 4, 5, 7$, ovvero $5$.
+\end{itemize}
+
+Mentre la linea $6$ viene eseguita per gli $y$ dispari e il tempo sarà $\leq 1$. 
+
+Tuttavia, bisogna tenere conto della presenza della chiamata ricorsiva nella riga $3$. In particolare, essendo la funzione chiamata lo stesso algoritmo, ma ricevendo in input $x$, $\lfloor\frac y 2\rfloor$, e sapendo che il tempo su $x,y$ è $T(x,y)$, allora il tempo su $x, \lfloor\frac y 2\rfloor$ sarà $T\Big(x, \lfloor \frac y 2\rfloor\Big)$, ossia il tempo della chiamata ricorsiva a riga $3$. 
+
+    Facendo la somma dei tempi viene:
+    $$
+     \leq 6 + T\Big(x,\Big\lfloor \frac y 2\Big\rfloor\Big)
+    $$
+
+Scriviamo un'equazione riassuntiva:
+$$
+T(x,y) \leq \begin{cases} 
+    2 & \text{se y = 0}\\
+    6 + T\Big(x,\Big\lfloor \frac y 2\Big\rfloor\Big) & \text{altrimenti} 
+    \end{cases} 
+$$
+
+Questo tipo di equazione, in cui esprimiamo una certa funzione in termini di sé stessa, viene chiamata \textbf{equazione di ricorrenza}. 
+
+L'obiettivo è quello di capire come cresce $T(x,y)$ rispetto ai dati in ingresso, ma in questo caso non riusciamo. Come possiamo fare? Risolviamo l'equazione di ricorrenza:
+$$
+T(x,y) \leq 6 + T\Big(x,\Big\lfloor \frac y 2\Big\rfloor\Big)
+$$
+
+Per semplicità, supponiamo sempre $y$ pari, quindi:
+$$
+T(x,y) \leq 6 + T\Big(x, \frac y 2\Big) 
+$$
+Riprendendo l'equazione di ricorrenza, andiamo a calcolare quanto vale $T(x, \frac y 2)$ e lo andiamo a sostituire:
+$$
+= 6 + 6 + T\Big(x, \frac y {2^2}\Big)
+$$
+Ripetendo l'operazione più volte:
+$$
+6 + 6 + 6 + T\Big(x, \frac y {2^3}\Big) \\
+6 + 6 + 6 + 6+ T\Big(x, \frac y {2^4}\Big) \\
+6 + 6 + 6 + 6 + 6 + T\Big(x, \frac y {2^5}\Big)
+$$
+Andando avanti per $k$ volte, otteniamo quindi:
+$$
+6k+ T\Big(x, \frac y {2^k}\Big)
+$$
+Quanto andiamo avanti? Utilizziamo il metodo per sostituzione. 
+Devo riuscire ad arrivare a qualche che conosciamo, ossia il caso base $y = 0$. Dal momento che abbiamo ipotizzato che $y$ sia sempre pari, a forza di dividere sempre per $2$, da una potenza di $2$ riusciamo ad arrivare a $1$. Non possiamo più supporre che $y$ sia pari per arrivare al caso base: bisogna fare $\frac 1 2$, che, nella divisione intera, ossia $\lfloor \frac 1 2\rfloor$ è uguale a $0$.
+
+Per cui, andiamo a calcolare quante divisioni bisogna fare per arrivare a 1, ossia $k = \lg_2y$. Infatti, $y = 2^k \rightarrow \frac y{2^k} = 1$. Supponendo adesso di essere arrivati ad $1$, facciamo un passo in più e se nell'equazione facciamo $\lfloor \frac 1 2\rfloor$, questo torna $0$. Quindi, se scegliamo uno in più di quello che abbiamo posto per $k$, riusciamo ad ottenere $0$.
+$$
+k = 1 + \lg_2y \space : \space \frac y {2^k} = \frac y {x^{1+\lg_2y}} = \Big\lfloor \frac 1 2 \frac y {2^{\lg_2y}} \Big\rfloor = \Big\lfloor\frac 1 2 \Big\rfloor \frac y y = 0
+$$
+
+\begin{note}
+    \textbf{Nota bene}: siccome bisogna fare $\frac 1 2$, non bisogna scordarci che è necessario prendere la parte intera.
+\end{note}
+
+Come avevamo visto nell'algoritmo "alla russa", se abbiamo un algoritmo che continuiamo a dividerlo per $2$, per arrivare a $0$ bisogna dividerlo per $1 +\lg_2$ del numero.
+
+Con questa scelta, andiamo a sostituire e otteniamo:
+$$
+= 6 + (1+\ln_2y) + T(x,0) \\
+= 6 + 6 \lg_2 y + 2 \\
+= 8 + 6 \lg_2 y
+$$
+dove $T(x,0)$ è il caso base.
+
+Quindi, la soluzione è: 
+$$
+T(x,y) \leq 8 + 6 \lg_2 y
+$$
+
+\begin{exercise}
+    Dimostrare che se $y$ è una potenza di $2$, il tempo viene $7 + 5\lg_2y$
+\end{exercise}
+
+\begin{note}
+    \textbf{Osservazione}: se $y$ fosse reale, invece che intero, come possiamo dimostrarlo? Sebbene in natura esistano i numeri reali, sui computer non è così: non possiamo rappresentarli. Infatti, utilizziamo delle approssimazioni dei numeri reali, ossia i numeri a virgola mobile. In questo caso, l'algoritmo è un algoritmo per numeri interi e non possiamo applicarlo ai numeri reali.
+\end{note}
+
+\noindent Quindi, il tempo cresce in maniera logaritmica ed è, pertanto, più efficiente rispetto all'altro algoritmo, dove il tempo cresceva in maniera lineare rispetto a $y$. Inoltre, il tempo è indipendente da $x$.
+
+Per quanto riguarda lo spazio, guardiamo l'algoritmo: ci sono tre variabili, ossia \texttt{x, y, power}. Ma è tutto qua? In realtà, ci sono $3$ variabili per ogni chiamata. La ricorsione, infatti, viene gestita utilizzando una struttura chiamata \textbf{stack della ricorsione}, in cui vengono impilate le chiamate attive. Associata ad ogni chiamata ricorsiva, c'è un record di attivazione, ossia la struttura che contiene i dati della singola chiamata. La dimensione di un record di attivazione, in questo caso, corrisponde a $3$ variabili ed è quindi costante. Quando però chiamo l'algoritmo, man mano sulla pila vengono creati dei record di attivazione per le varie chiamate. Partiamo ad esempio da $y = 5$:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Algoritmo/images/img01.jpg}
+\end{figure}
+
+\noindent Una volta arrivati al caso base, ossia `potenza(x,0)`, questa darà la risposta alla `potenza(x,1)` fino ad arrivare all'ultima chiamata:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Algoritmo/images/img02.jpg}
+\end{figure}
+
+\noindent Per cui, lo spazio utilizzato è dato dall'altezza dello stack moltiplicato con lo spazio utilizzato da ciascun record di attivazione.
+
+Calcoliamo l'equazione di ricorrenza del numero di record di attivazione presenti nello stack.
+$$
+H(x,y) = \begin{cases} 
+    1 & \text{se y = 0}\\
+    1+ H(x, \lfloor \frac y 2\rfloor)& \text{altrimenti} 
+    \end{cases} 
+$$
+dove, il caso generale è dato dalla somma del record di attivazione di partenza e l'altezza che verrà utilizzata dalla parte che verrà risolta $\text{potenza}(x, \lfloor \frac y 2\rfloor)$.
+
+Il metodo risolutivo è uguale a quello usato in precedenza e il risultato che viene fuori è:
+$$
+H(x,y) = 2+\lg_2 y
+$$
+Questa è l'altezza della pila che si ottiene. Quindi, se ogni record di attivazione occupa 3 variabili, potremmo dire che lo spazio, ovvero il numero di variabili, sarà:
+$$
+3 \cdot (2 + \lg_2 y)
+$$
+
+Quindi, questo algoritmo ha un tempo e uno spazio che crescono come $\lg y$.
+
+\medskip
+\noindent L'algoritmo potrebbe essere scritto in un modo differente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{potenza(intero $x$, intero $y$) $\rightarrow$ intero}{
+
+\LinesNumbered
+\SetAlgoVlined
+\nl{$power \leftarrow 1$}\;
+\nl{}\If{$y\ne 0$}{
+\nl{$power \leftarrow potenza(x,\frac y2)$}\;
+\nl{$power \leftarrow power \cdot power$}\;
+\nl{}\If{$y$ è dispari}{
+\nl{$power \leftarrow power \cdot x$}
+}
+}
+
+
+\nl{\Return{$power$}}
+}
+\caption{Calcolo della potenza dati due valori interi, attraverso la ricorsione (versione alternativa)}
+\end{algorithm}
+
+\noindent La strategia risolutiva è la medesima, ma cambia il modo in cui scrivo le cose.
+
+Se vado a fare i conti sulle righe di codice, i conti cambiano. Infatti, otteniamo la seguente equazione di ricorrenza:
+$$
+T(x,y) \leq \begin{cases} 
+    3 & \text{se y = 0}\\
+    7 + T\Big(x,\Big\lfloor \frac y 2\Big\rfloor\Big) & \text{altrimenti} 
+    \end{cases} 
+$$
+Se la risolviamo, otteniamo:
+$$
+T(x,y) \leq 7 \lg_2y + 10
+$$
+
+In sostanza, abbiamo scritto lo stesso algoritmo, ma cambia il risultato dell'equazione di ricorrenza. Tuttavia, la crescita rimane logaritmica. 
+
+Non ci interessa i coefficienti, ma qual è il tasso di crescita del tempo: se lo stesso algoritmo viene espresso in due maniere differenti, cambiano le costanti, ma il tasso di crescita, in questo caso, rimane logaritmico.
+
+C'è un utile strumento che ci permette di confrontare le funzioni e capire quale cresce di più.
+\begin{itemize}
+    \item \textbf{Limitazione superiore}: $f(n)$ è $O$-grande di $g(n)$, ossia $f(n) = O(g(n))$, se:
+    $$
+    \exists \space c > 0, n_0 \in N, \space \text{ t.c. } \space \forall n > n_0 \space : \space f(n)\leq c\cdot g(n)
+    $$
+
+    \begin{example}
+        Ad esempio:
+        $$5n^2+n=O(n^2) = O(n^4)$$
+        $$5n^2+n\ne O(n)$$
+    \end{example}
+
+    \item \textbf{Limitazione inferiore}: $f(n)$ è $\Omega$-grande di $g(n)$, ossia $f(n)=\Omega(g(n))$, se:
+    $$
+    \exists \space c > 0, n_0 \in N, \space \text{ t.c. } \space \forall n > n_0 \space : \space f(n)\geq c\cdot g(n)
+    $$
+
+    \begin{example}
+        Ad esempio:
+        $$5^2+n = \Omega(n^2)$$
+        $$5^2+n = \Omega(n\lg n)$$
+        $$5^2+n \ne \Omega(n^3)$$
+    \end{example}
+
+    \item \textbf{Stesso ordine di grandezza}: $f(n)$ è $\Theta$-grande di $g(n)$, ossia $f(n)=\Theta(g(n))$, se:
+    $$
+    \exists \space c,d > 0, n_0 \in N, \space \text{ t.c. } \space \forall n > n_0 \space : \space c\cdot g(n)\leq f(n)\leq d\cdot g(n)
+    $$
+    ovvero:
+    $$
+    f(x) = \Theta(g(n)) \space \text{ sse } \space f(n) = O(g(n)) \space \text{ e } \space f(n) = \Omega(g(n)) 
+    $$
+
+    \begin{example}
+        Ad esempio:
+        $$5n^2+n = \Theta(n^2)$$
+        $$100n\lg^2n = \Theta(n\lg^2n)$$
+    \end{example}
+\end{itemize}
+
+\noindent Alcune proprietà fondamentali sono:
+\begin{itemize}
+    \item Le costanti non valgono niente: $f(n) = O(g(n)) \space \rightarrow \space \forall k>0 \quad k\cdot f(n) = O(g(n))$
+    \item Proprietà di somma e moltiplicazione:
+
+   \[
+    \begin{aligned}
+        &\begin{rcases}
+            f_1(n) = O(g_1(n)) \\
+            f_2(n) = O(g_2(n))
+        \end{rcases}
+        \quad
+        \begin{aligned}
+            f_1(n) + f_2(n) &= O(g_1(n) + g_2(n)) \\
+            f_1(n) \cdot f_2(n) &= O(g_1(n) \cdot g_2(n))
+        \end{aligned}
+    \end{aligned}
+    \]
+    
+    
+\end{itemize}
+
+Queste proprietà sono analoghe anche per $\Omega$ e $\Theta$.
+
+\begin{note}
+    \textbf{Nota bene}: non è vero che $f_1(n)-f_2(n)= O(g_1(n)-g_2(n))$. Infatti è corretto se facciamo così:
+    $$f_1(n) = 5n^2 = O(n^2)$$
+    $$f_2(n) = n^2 = O(n^2)$$
+    $$f_1(n) - f_2(n) = 5n^2-n^2 = 4n^2 = O(n^2)
+    $$
+\end{note}
+
+\noindent Quindi, quando lavoriamo con le notazioni asintotiche, andiamo a prendere la quantità più grande. Ad esempio, tra $2n^4 + 5n^5 + 7n^2$ prendiamo $5n^5$ perché ha l'esponente più grande. 
+
+\medskip
+\noindent Pertanto, tirando le somme:
+\begin{itemize}
+    \item \textbf{Prodotti iterati}: $T(x,y) = 3y + 4 = \Theta(y)$ , ossia crescita lineare
+    \item \textbf{Potenza ricorsiva}: $T(x,y) \leq 6\lg_2y+8 = O(\lg y)$
+
+    Forma riscritta: $T(x,y) \leq 7\lg_2y+19 = O(\lg y)$
+    
+    Raffinando ulteriormente la nostra analisi, possiamo vedere che in entrambi i casi:
+    $$
+    T(x,y) = \Theta(\lg y)
+    $$
+    togliendo in questo modo i due $\leq$.
+\end{itemize}
+
+\begin{note}
+    \textbf{Ricorda}: perché viene tolta la base del logaritmo naturale? Perché, quando passo da una base ad un'altra, moltiplico per una costante:
+$$
+\lg_an= \frac {\lg_b n}{\lg_ba} = \frac 1{\lg_ba} \lg_bn
+$$
+dove $\frac 1{\lg_ba}$ è una costante.
+Per tale ragione, sfruttando le notazioni asintotiche otteniamo:
+$$
+\lg_an= c \cdot \lg_bn = O(\lg n)  \quad a,b > 1
+$$
+\end{note}
+
+\begin{note}
+    Supponiamo di scrivere un'altra versione dell'algoritmo:
+
+    \begin{algorithm}[H]
+    \SetAlgoNoLine
+    \SetAlgorithmName{Codice}{}
+    
+    \Alg{potenza(intero $x$, intero $y$) $\rightarrow$ intero}{
+    
+    \LinesNumbered
+    \SetAlgoVlined
+    \nl{$power \leftarrow 1$}\;
+    \nl{}\If{$y\ne 0$}{
+    \nl{$power \leftarrow potenza(x,\frac y2) \cdot potenza(x,\frac y2)$}\;
+    \nl{}\If{$y$ è dispari}{
+    \nl{$power \leftarrow power \cdot x$}
+    }
+    }
+    
+    
+    \nl{\Return{$power$}}
+    }
+    \caption{Calcolo della potenza dati due valori interi, attraverso la ricorsione (versione migliorata)}
+    \end{algorithm}
+
+\noindent L'algoritmo è diverso, perché in questo caso vengono fatte due chiamate ricorsive. Infatti, se dovessimo fare l'equazione di ricorrenza, la soluzione è diversa.
+
+\end{note}
+
+\subsection{Potenze "alla russa"}
+L'idea di questo algoritmo è la seguente:
+$$
+x^y = x^{2 \frac y 2} = (x^2)^{\frac y 2}
+$$
+dove $x^y = x^{2 \frac y 2}$ è vero solo se la divisione è tra numeri reali. 
+Questo suggerisce l'idea dell'algoritmo, che ricorda quello "alla russa": 
+$$
+x^y = \begin{cases}
+(x^2)^{\frac y 2} & \text{se y pari} > 0 \\
+(x^2)^{\frac {y-1} 2}\cdot x & \text{se y dispari} \\
+1 & \text{se } y = 0
+\end{cases}
+$$
+
+\noindent Consideriamo il seguente schema, dove:
+\begin{itemize}
+    \item per la base, i valori vengono di volta in volta elevati alla potenza di $2$
+    \item per l'esponente, i valori vengono di volta in volta divisi per $2$. Nel caso in cui l'esponente è dispari, vengono salvate le basi
+\end{itemize}
+
+\noindent Ogni base salvata viene moltiplicata tra di loro. 
+
+Osserviamo qualche esempio
+
+\begin{example}
+    \begin{table}[H]
+        \centering
+        \begin{tabular}{|c|c|c|}
+        \hline
+        Base (x) & Esponente (y) &  \\ \hline
+        3 & 5 & \textbf{3} \\ \hline
+        9 & 2 &  \\ \hline
+        81 & 1 & \textbf{81} \\ \hline
+         &  & \textbf{243} \\ \hline
+        \end{tabular}
+    \end{table}
+\end{example}
+
+\begin{example}
+    % Requires: \usepackage{multirow}
+    \begin{table}[H]
+        \centering
+        \begin{tabular}{|c|c|c|}
+            \hline
+            \textbf{Base (x)} & \textbf{Esponente (y)} & \\ \hline
+            2 & 10 & \\ \hline
+            4 & 5 & \textbf{4} \\ \hline
+            16 & 2 & \\ \hline
+            256 & 1 & \textbf{256} \\ \hline
+            \multicolumn{2}{|c|}{} & \textbf{1024} \\ \hline
+        \end{tabular}
+    \end{table}
+\end{example}
+
+\medskip
+\noindent Formalizziamo questa idea sotto forma di algoritmo:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{potenza(intero $x$, intero $y$) $\rightarrow$ intero}{
+
+\LinesNumbered
+\SetAlgoVlined
+\nl{$power \leftarrow 1$}\;
+\nl{}\While{$y>0$}{
+    \nl{}\If{$y$ è dispari}{
+        \nl{$power \leftarrow power \cdot x$}
+    }
+    \nl{$y \leftarrow \frac y2 $\tcp*[r]{divisione intera}}
+    \nl{$x \leftarrow x \cdot x$}
+}
+
+\nl{\Return{$power$}}
+}
+\caption{Calcolo della potenza dati due valori interi, utilizzando l'approccio dell'algoritmo "alla russa"}
+\end{algorithm}
+
+Se confrontiamo questo algoritmo con quello "alla russa" notiamo come in realtà cambiano poche cose: invece di inizializzare il valore da restituire a $0$, viene inizializzato a $1$ e, invece di sommare, in questo caso, i valori vengono moltiplicati.
+
+Ragioniamo sulla correttezza: $x_i y_i power_i$ sono i valori di $x, y, power$ dopo l'iterazione $i$. Possiamo dimostrare che:
+$$
+x_i^{y_i} \cdot power_i = x^y
+$$ 
+
+\noindent Possiamo dimostrare anche l'efficienza, misurandoci in termini di linee di codice. Sapendo che $u = \# iterazioni$:
+\begin{itemize}
+    \item Linea $1,7$ vengono eseguite 1 volta. Il loro contributo totale  2
+    \item Linea $2$ viene eseguita $u+1$ volte
+    \item Linee $3, 5,6$ vengono eseguite una volta per ogni iterazione, ovvero $u$ volte.
+    \item Linea $4$, viene eseguita $\leq u$
+\end{itemize}
+
+\noindent Sommando otteniamo $2 + u+1 + 3u +u \space \rightarrow \space \leq 5u + 3$.
+Il numero di divisione per arrivare a $0$, già discusso in precedenza, è uguale a $\lfloor \lg_2y\rfloor+1$. Quindi:
+$$
+T(x,y) \leq 5u + 3 = 5(\lfloor \lg_2y\rfloor+1) + 3 = 5 \lfloor \lg_2y\rfloor + 8 = O(\lg y)
+$$
+Tuttavia, potremmo cercare di costruire degli esempi in cui:
+\begin{itemize}
+    \item l'istruzione a riga $4$ non venga mai eseguita
+    \item l'istruzione a riga $4$ venga eseguita sempre. Alcuni valori di $y$ che consentono di far eseguire sempre la riga $4$ sono i precedessori delle potenze di 2, ossia $2^{n}-1$, perché, divisi per $2$, tornano sempre un valore dispari.
+\end{itemize}
+
+In entrambi i casi, viene eliminato il $\leq$. A questo punto, possiamo affermare che:
+$$
+T(x,y) = \Theta(\lg y)
+$$
+
+Per quanto riguarda lo spazio, ho tre variabili, quindi $O(1)$, ossia ha un andamento costante.
+
+\begin{note}
+    \textbf{Nota bene}: La complessità ottenuta è la stessa che abbiamo ottenuta nella moltiplicazione "alla russa". Difatti, si tratta dello stesso schema e ci possiamo aspettare la stessa complessità.
+\end{note}
+
+% Requires: \usepackage{amsmath}
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|c|c|}
+        \hline
+        & \textbf{Tempo T(x,y)} & \textbf{Spazio S(x,y)} \\ \hline
+        \textbf{Prodotti iterati}     & $\Theta(y)$     & $\Theta(1)$     \\ \hline
+        \textbf{Potenze ricorsive}    & $\Theta(\lg y)$ & $\Theta(\lg y)$ \\ \hline
+        \textbf{Potenze "alla russa"} & $\Theta(\lg y)$ & $\Theta(1)$     \\ \hline
+    \end{tabular}
+\end{table}
+
+Guardando questa tabella, se dovessimo considerare qual è l'algoritmo migliore, quello che vince è l'ultimo, se le risorse sono lo spazio e il tempo. Questa è una situazione abbastanza rara: spesso gli algoritmi, per essere efficienti, devono togliere qualcosa. I criteri di efficienza non vanno quasi mai d'accordo: è il creatore dell'algoritmo a stabilire quale risorsa sacrificare, in base a ciò che deve ottimizzare.
+
+\section{Considerazioni matematiche}
+\subsection{Conteggio in binario}
+Come detto precedentemente, i numeri che divisi sempre per $2$ sono sempre dispari sono i numeri di forma $2^{n}-1$.
+In binario, una potenza di $2$ è rappresentata con un $1$ e tanti $0$ quanto è l'esponente. Ad esempio:
+$$
+1000000 = 2^6
+$$
+I numeri predecessori della potenza di $2$ sono fatti da tanti $1$ quanto è l'esponente di $2$:
+$$
+111111 = 2^6 - 1
+$$
+La divisione per $2$ viene effettuata facendo uno shift 
+$$
+111111 \stackrel{/2}{\rightarrow} 11111 \stackrel{/2}{\rightarrow} 1111 \stackrel{/2}{\rightarrow} 111 \stackrel{/2}{\rightarrow} 11 \stackrel{/2}{\rightarrow} 1
+$$
+
+\subsection{Formula di Gauss}
+$$
+\sum_{i=1}^n i = \frac {n(n+1)}2
+$$
+
+Questo è dovuto perché, se procediamo da 1 fino a $n$, e volessimo sommare tali valori otterremo:
+$$1\quad 2 \quad 3 \quad 4 \quad ... \quad n-3\quad n-2 \quad n-1 \quad n $$
+$$(1+n) + (2+n-1) + (3+n-2) + (4+n-3) ... $$
+$$(n+1) + (n+1) + (n+1) + (n+1) ... $$
+$$(n+1) \frac n2$$ 
+
+Questa formula è nota come \textbf{formula di Gauss}.
+
+\subsection{Relazione tra la lunghezza di un numero binario e quella di un numero decimale}
+Quanto equivale $21$ in binario?
+$$
+21 = 10101
+$$
+Vengono utilizzate 5 cifre. Con 5 cifre in binario, quali sono il numero più piccolo e il numero più da scrivere?
+\begin{itemize}
+    \item $10000$ equivale a $16 = 2^4$
+    \item $11111$ equivale a $31 = 2^5-1$
+\end{itemize}
+
+Se prendessimo $k$ cifre binarie, possiamo rappresentare i numeri nell'intervallo $2^{k-1} \le n < 2^k$
+Se volessimo rappresentare un numero $n$, quanti bit servono?
+$$
+n \rightarrow \lfloor\log_2n\rfloor + 1 \space \text{bit} \approx \log_2n
+$$
+che è la lunghezza della rappresentazione binaria.
+
+Se cambiassimo base, passando dalla base $2$ alla base $10$, otterremo:
+$$
+n \rightarrow \lfloor\lg_{10}n\rfloor + 1 \space \text{cifre decimali} \approx \lg_{10}n
+$$
+Quando scriviamo i numeri in binario, ci sembra una stringa lunghissima. Ma che relazione c'è tra la lunghezza di un numero binario e la lunghezza di un numero scritto in base $10$?
+
+Essendo la lunghezza di un numero binario $\lg_2n$, ricordiamo che:
+$$
+\lg_2n = \frac{\lg_{10}n}{\lg_{10}2} = \lg_{10}n \cdot \lg_{2}10 \approx \lg_{10}n \cdot 3.3
+$$
+Quindi la lunghezza di un numero binario è un po' più di $3$ volte lunga rispetto a un numero scritto in decimale. 
+
+Purché sia una base maggiore di $1$, la lunghezza di un numero scritto in una base rispetto a un'altra cambia di un fattore costante. Quindi, in qualunque base $b>1$ ci troviamo, la lunghezza $n$ in base $b$ è $\approx \lg_bn$, cioè $\Theta(\lg_n)$. 
+
+Se consideriamo la base 1, questa viene rappresentata in questo modo:
+$$
+4 = 0000
+5 = 00000
+$$
+La base $1$ è una base non ragionevole, perché occupa tanto spazio e risulta complicato effettuare il calcolo.
+
+\section{Modelli di calcolo}
+Negli esempi precedenti, abbiamo valutato la complessità temporale misurando il numero di linee di codice eseguite, assumendo implicitamente che ogni linea corrisponda a un numero costante di operazioni elementari. Tuttavia, questa semplificazione può risultare imprecisa, poiché alcune istruzioni possono racchiudere operazioni più complesse.
+
+Ad esempio, consideriamo l'assegnazione $a = b \cdot  c$, dove $a$`, $b$ e $c$ sono variabili. Se queste rappresentano numeri interi, l'operazione di moltiplicazione può essere considerata elementare, eseguibile in tempo costante. Tuttavia, se le variabili rappresentano matrici di dimensione $n \times n$, la moltiplicazione matriciale richiede un numero significativamente maggiore di operazioni, tipicamente dell'ordine di $O(n^3)$. Pertanto, non è appropriato trattare questa istruzione come un'operazione a tempo costante.
+
+Sorge quindi la questione: quali operazioni possono essere considerate elementari, ossia eseguibili in tempo costante, e quali richiedono un'analisi più dettagliata? La risposta dipende dalle caratteristiche dell'hardware sottostante. Ad esempio, su un computer convenzionale, operazioni come l'addizione o la sottrazione tra numeri interi possono essere considerate elementari. Tuttavia, operazioni più complesse, come la moltiplicazione di matrici, potrebbero non essere eseguite in tempo costante a meno che non si disponga di hardware specializzato.
+
+Per affrontare queste differenze, introduciamo il concetto di \textbf{modelli di calcolo}. Questi modelli astratti ci permettono di rappresentare le capacità computazionali di un sistema, identificando quali operazioni possono essere considerate elementari e stimando il costo delle operazioni più complesse. Adottando un modello di calcolo appropriato, possiamo analizzare e confrontare in modo più accurato l'efficienza degli algoritmi su diverse piattaforme hardware. 
+
+\subsection{Macchina di Turing}
+Lo studio dei modelli di calcolo ha radici profonde, risalendo a quasi un secolo fa. Uno dei primi e più significativi modelli proposti è la \textbf{Macchina di Turing}, introdotta dal matematico britannico Alan Turing. Questo modello astratto è stato concepito per formalizzare il concetto di calcolo meccanico e per esplorare i limiti di ciò che può essere computato automaticamente.
+
+\medskip
+\noindent La Macchina di Turing utilizza un \textbf{nastro} come principale mezzo di elaborazione e memorizzazione. Questo nastro è teoricamente infinito, estendendosi illimitatamente verso destra, ed è suddiviso in celle. Un \textbf{programma} si muove sequenzialmente lungo il nastro. Esso legge il simbolo presente in una cella, può modificarlo scrivendone uno nuovo e spostarsi a sinistra o a destra di una posizione, secondo le istruzioni definite nel programma. Il nastro funge quindi sia da area di input/output che da memoria di lavoro, permettendo alla macchina di memorizzare e recuperare informazioni durante l'elaborazione.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Algoritmo/images/img03.jpg}
+    \caption{Struttura dalla Macchina di Turing}
+\end{figure}
+
+\noindent Il modello della Macchina di Turing ha rappresentato una pietra miliare nello studio della \textbf{calcolabilità}, ossia nell'analisi di quali problemi possano essere risolti automaticamente mediante procedure algoritmiche. Nonostante la sua apparente semplicità, questo modello è capace di eseguire qualsiasi calcolo che può essere effettuato da linguaggi di programmazione moderni come Java, Go o C, dimostrando così un'equivalenza nella potenza computazionale.
+
+Oltre a ciò, la Macchina di Turing è uno strumento fondamentale nello studio della \textbf{complessità computazionale}, poiché permette di distinguere tra problemi "facili" e "difficili" in termini di risorse necessarie per la loro risoluzione, una distinzione che si riflette anche nell'ambito dei computer convenzionali.
+
+\medskip
+\noindent Tuttavia, implementare algoritmi direttamente su una Macchina di Turing presenta delle sfide significative. Sebbene sia teoricamente possibile tradurre qualsiasi algoritmo eseguibile su un computer tradizionale in termini di operazioni della Macchina di Turing, valutare l'efficienza di tali algoritmi risulta complesso. Questo è dovuto principalmente alla natura a basso livello del modello e al fatto che la sua memoria è organizzata in modo sequenziale: per accedere a una specifica informazione su una determinata cella del nastro, il programma deve attraversare tutte le celle precedenti, spostandosi avanti e indietro fino a raggiungere la posizione desiderata. Di conseguenza, sebbene la Macchina di Turing sia efficace nel distinguere tra algoritmi efficienti e inefficienti, non è lo strumento ideale per fornire stime precise sulle prestazioni degli algoritmi stessi.
+
+\subsection{Macchina d'accesso diretto (RAM)}
+Nel \textbf{modello di macchina ad accesso diretto}, noto anche come modello RAM (\textit{Random Access Machine}), la memoria è organizzata come una sequenza di registri accessibili direttamente. Questo implica che il programma può accedere a qualsiasi cella di memoria in tempo costante, indipendentemente dalla sua posizione. In altre parole, il tempo necessario per leggere o scrivere in una determinata locazione di memoria è uniforme per tutte le celle. Questo rende le operazioni di lettura e scrittura significativamente più rapide ed efficienti rispetto a quanto avveniva nella Macchina di Turing.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Algoritmo/images/img04.jpg}
+    \caption{Struttura dalla RAM}
+\end{figure}
+
+\noindent In un modello ideale di macchina, si assume che la memoria sia infinita, ovvero composta da un numero illimitato di locazioni. Ciò implica che possiamo sempre disporre di tutta la memoria necessaria per le nostre operazioni. Inoltre, si suppone che ogni cella di memoria possa contenere un numero intero di grandezza arbitraria. Queste assunzioni, sebbene utili per scopi teorici, non rispecchiano le limitazioni dei sistemi reali. Ad esempio, nei tipi primitivi dei linguaggi di programmazione la capacità è fissata e riflette la struttura fisica delle celle di memoria del computer. Nei linguaggi di programmazione come Java, il tipo primitivo \texttt{int} rappresenta interi a 32 bit, con un intervallo che va da circa -2 miliardi a +2 miliardi. Se sono necessari interi più grandi, è possibile utilizzare il tipo \texttt{long} a 64 bit. Tuttavia, quando si superano i limiti dei tipi primitivi, è necessario ricorrere a soluzioni alternative, che, sebbene potenti, comportano un costo in termini di efficienza e utilizzo della memoria. Quindi, il modello che prevede celle di dimensione illimitata è \textbf{poco realistico}: introdurre un limite alla dimensione delle celle renderebbe il modello più aderente alla realtà.
+
+\medskip
+\noindent Si considerano \textbf{operazioni elementari} che riflettono quelle eseguite da un computer convenzionale. Queste operazioni, tipiche dei linguaggi assembler, includono:
+
+\begin{itemize}
+    \item \textbf{Accesso alla memoria}: Operazioni di caricamento (\texttt{load}) e memorizzazione (\texttt{store}) dalla e verso la memoria centrale.
+    \item \textbf{Operazioni aritmetiche e logiche di base}: Somma, sottrazione, moltiplicazione, divisione e altre operazioni logiche fondamentali.
+    \item \textbf{Operazioni di confronto}: Verifiche tra dati, come maggiore, minore, uguale, diverso, ecc.
+\end{itemize}
+
+
+
+\section{Criteri di costo}
+
+\subsection{Criterio di costo uniforme}
+\begin{definition}[Criterio di costo uniforme sul tempo]
+Ogni operazione elementare utilizza un'unità di tempo \textit{indipendentemente} dalla grandezza degli operandi. 
+\end{definition}
+
+\begin{definition}[Criterio di costo uniforme sullo spazio]
+Ogni variabile elementare utilizza un'unità di spazio \textit{indipendentemente} dal valore contenuto. 
+\end{definition}
+
+\noindent Possiamo utilizzare il criterio di costo uniforme quando i valori trattati dall'algoritmo sono di grandezza limitata. Tipicamente sono variabili che possiamo rappresentare con i tipi messi a disposizione dai linguaggi di programmazione.
+
+\medskip
+\noindent Consideriamo, ad esempio, un semplice algoritmo per trovare il minimo in una sequenza di dati. Supponiamo di avere una sequenza di \( n \) elementi e di voler determinare il valore minimo. 
+
+\smallskip
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{minimo(Sequenza seq) $\rightarrow$ elemento}{
+\SetAlgoVlined
+  
+$min \leftarrow $ primo elemento di $seq$\;
+\While{$seq$ non è finita}{
+    $x \leftarrow$ prossimo elemento di $seq$\;
+    \lIf{$x<min$}{$min \leftarrow x$}
+}
+
+\Return{$min$}
+
+}
+\caption{Ricerca dell'elemento minimo in una sequenza generica}
+\label{alg: ricercaElementoMinimo}
+\end{algorithm}
+
+\medskip
+
+\noindent Questo algoritmo esegue \( n - 1 \) confronti: uno per ciascuno degli elementi successivi al primo. Per quanto riguarda gli assegnamenti, si effettua un'assegnazione iniziale e, all'interno del ciclo, al massimo due assegnazioni per iterazione, nel caso in cui si trovi un nuovo minimo. Poiché il ciclo si ripete per \( n - 1 \) volte, nel caso peggiore all'interno del ciclo il numero di assegnamenti è al massimo $2\cdot (n-1)$, ossia $2n - 2$, e al minimo $n$. 
+
+\begin{note}
+    \textbf{Nota bene}: quando la sequenza è ordinata in maniera decrescente, il numero di assegnamenti è esattamente $2n-1$. Mentre se la sequenza è ordinata in maniera crescente, il numero di assegnamenti è $n$.
+\end{note}
+
+\noindent Assumendo che le operazioni di confronto e assegnamento abbiano costo costante $O(1)$, il tempo di esecuzione totale dell'algoritmo è proporzionale a \( n \), ossia \( T(n) = \Theta(n) \).
+
+\medskip
+\noindent Tuttavia, se invece di numeri interi si considerano elementi più complessi, come stringhe di lunghezza massima $M$, il costo delle operazioni cambia significativamente. Sebbene lo schema dell'algoritmo per trovare il minimo in una sequenza rimanga invariato, le operazioni al suo interno diventano più onerose: l'assegnamento tra stringhe implica la copia di tutti i caratteri, mentre il confronto richiede una verifica carattere per carattere fino a individuare una differenza o raggiungere la fine delle stringhe. Nel caso peggiore, confrontare due stringhe di lunghezza $M$ può costare $O(M)$. Se la sequenza contiene $n$ stringhe,  il numero di confronti sarà $n - 1$, ognuno con un costo nell'ordine di $O(n)$. Pertanto, il tempo totale per trovare il minimo diventa $O(n \cdot M)$. Se $M$ dovesse essere proporzionale a $n$, il tempo complessivo può crescere fino a $O(n^2)$, rendendo l'algoritmo quadratico.
+
+\medskip
+\noindent Questi esempi evidenziano l'importanza di valutare attentamente il costo delle operazioni in base ai tipi di dati utilizzati, soprattutto quando si progettano algoritmi che devono gestire grandi quantità di dati o dati complessi.
+
+\subsection{Criterio di costo logaritmico}
+Riprendiamo il calcolo delle potenze e consideriamo l'algoritmo del calcolo di $x^x$, con $x$ intero e $x \geq 0$
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{xx(intero x) $\rightarrow$ intero}{
+\SetAlgoVlined
+  
+$p \leftarrow 1$\;
+\For{$i\leftarrow1$ \KwTo $x$}{
+    $p \leftarrow p\cdot x$\;
+}
+
+\Return{$p$}
+
+}
+\caption{Calcolo di $x^x$}
+\label{alg: xx}
+\end{algorithm}
+
+\smallskip
+
+\noindent Analizziamo ora il numero di operazioni eseguite. Il numero di prodotti e assegnamenti è $\Theta(x)$, che coinvolgono le variabili $p$ e $x$. Il numero di confronti ed incrementi è $\Theta(x)$, che coinvolgono le variabili $i$ e $x$. Tuttavia, se consideriamo ogni operazione con un costo costante $O(1)$, il tempo totale dell'algoritmo è $\Theta(x)$, quindi lineare rispetto a $x$. 
+
+\medskip
+\noindent Tuttavia, è realistico supporre che le operazioni abbiano un costo costante in questo caso? Consideriamo $x = 10$. Il risultato di $10^{10}$ è 10 miliardi, un numero che supera il range degli interi a 32 bit. Anche utilizzando interi a 64 bit, valori di $x$ maggiori porterebbero a risultati ancora più grandi. 
+Pertanto, quando l'algoritmo produce numeri molto grandi rispetto all'input, non possiamo più assumere che le operazioni abbiano un costo costante. In questi casi, adottiamo un \textbf{criterio di costo logaritmico}, in cui il costo di un'operazione dipende dalla lunghezza degli operandi. 
+
+\begin{definition}[Criterio di costo logaritmico sul tempo]
+    Il tempo di calcolo di ciascuna operazione è \textit{proporzionale} alla lunghezza dei valori coinvolti
+\end{definition}
+
+
+\begin{definition}[Criterio di costo logaritmico sullo spazio]
+    Lo spazio è \textit{proporzionale} alla lunghezza della rappresentazione del dato
+\end{definition}
+
+\noindent In particolare, per gli interi la lunghezza della loro rappresentazione è il numero di bit che li compone, mentre per le stringhe la lunghezza è il numero di caratteri. Ad esempio, se consideriamo interi arbitrariamente grandi, per sommare due numeri $x$ e $y$, il costo è $O(\lg{x} + \lg{y})$, poiché la rappresentazione di un numero $x$ richiede $\lg{x}$ bit.
+
+\medskip
+\noindent Analizziamo il costo logaritmico dell'algoritmo \ref{alg: xx}. Consideriamo l'operazione \( p \leftarrow p \cdot x \) all'iterazione \( i \). Prima di questa operazione, \( p \) contiene \( x^{i-1} \); dopo l'assegnamento, \( p \) assume il valore \( x^i \).
+
+Il costo dell'operazione di moltiplicazione \( p \cdot x \) può essere stimato considerando la lunghezza in bit degli operandi. Essendo $\lg{p}+\lg{x}$ le quantità coinvolte, il costo è $O(\lg{p}+\lg{x})$. Siccome $p$ contiene $x^{i-1}$:
+$$
+\lg{p} + \lg{x} = \lg{x^{i-1} + \lg{x}} = (i-1)\lg{x} + \lg{x} = i\lg{x}
+$$
+
+Per quanto riguarda il costo dell'assegnamento \( p \leftarrow p \cdot x \), questo dipende dalla lunghezza del numero di bit del risultato da copiare. Quindi, il costo dell'assegnamento è dell'ordine di $O(\lg {(p \cdot x)})$, ossia $O(i\lg{x})$. 
+
+Infine, il costo dell'i-esima iterazione è $$\approx c \cdot i log x + d$$, che cresce come logaritmo di $x$. Calcoliamo adesso il costo totale dell'algoritmo. Indichiamo con $e$ il costo costante dell'operazione di assegnamento iniziale $p\leftarrow1$. Siccome l'algoritmo esegue \( x \) iterazioni, il costo complessivo è dato dalla somma:
+
+$$
+e + \sum_{i = 1}^x(c\cdot i\lg{x}+d) = e + c \sum_{i=1}^x i\lg{x} + \sum_{i=1}^x d
+$$
+
+$$
+= e + c \cdot \lg{x}\cdot\sum_{i=1}^x i + dx
+$$
+
+$$
+= e + c \cdot \lg{x} \frac{x(x+1)}{2} + dx
+$$
+
+Il termine dominante è $c \cdot \lg{x} \cdot \frac{x(x+1)}{2}$. Questo rappresenta una funzione che cresce come $\Theta(x^2 \log x)$. Quindi, il tempo di esecuzione complessivo è $T(x) = \Theta(x^2 \log x)$.
+
+\medskip
+\noindent Per quanto riguarda lo spazio, facendo un'analisi simile, ci si accorge che la variabile più "costosa" in termini di memoria porta a una complessità spaziale pari a $\Theta(x \log x)$. Questo perché il valore più grande che l'algoritmo raggiunge è il risultato $p$, ossia $x^x$. Il numero di bit che utilizza $x^x$ è, come affermato in precedenza, pari al logaritmo della sua lunghezza, ossia $\log x^x$. Per la proprietà dei logaritmi, possiamo scrivere $x\log x$.
+
+\medskip
+\noindent Quindi,in sintesi, se si lavora con grandezze di dimensione costante si può utilizzare il modello a costo uniforme. Al contrario, se le grandezze possono crescere notevolmente (come nel caso del calcolo di $n!$ o dei numeri di Fibonacci), è opportuno adottare un modello che consideri il costo logaritmico, per evitare problemi come l'overflow e per avere una stima più realistica dei costi computazionali.
+
+\section{Complessità di algoritmi}
+La complessità di un algoritmo misura quanto utilizza una certa risorsa (tipicamente il tempo) in funzione dell'input. Consideriamo:
+\begin{itemize}
+    \item Un algoritmo $A$
+    \item Un'istanza $I$, ossia un input dell'algoritmo
+    \item $tempo(I)$, ossia il tempo impiegato da $A$ su input $I$ 
+\end{itemize}
+
+\noindent Per confrontare algoritmi diversi, invece di basarci sui singoli input, si analizza il tempo in funzione della lunghezza dell'input. Si definisce quindi una funzione $T: \mathbb{N} \rightarrow \mathbb{N}$ che associa a ogni lunghezza $n$ dell'input il tempo impiegato. Si distinguono tre casi: caso peggiore, caso migliore e caso medio.
+
+\begin{definition}[Caso peggiore]
+    Il caso peggiore $T_{worst} : \mathbb{N} \rightarrow \mathbb{N}$ è il tempo massimo utilizzato su input di lunghezza $n$:
+
+    $$T_{worst}(n) = max\{tempo(I) | |{I}| = n\}$$
+\end{definition}
+
+\noindent In altre parole, tra le istanze di lunghezza $n$, il caso peggiore considera quella che impiega maggiormente. È la misura più usata, perché garantisce che l'algoritmo funzioni in qualunque situazione.
+
+\begin{definition}[Caso migliore]
+    Il caso migliore $T_{best} : \mathbb{N} \rightarrow \mathbb{N}$ è il tempo minimo utilizzato su input di lunghezza $n$:
+
+    $$T_{best}(n) = min\{tempo(I) | |{I}| = n\}$$
+\end{definition}
+
+\noindent Il caso migliore è generalmente considerato poco significativo, perché può rappresentare casi rari e non riflettere le reali prestazioni dell'algoritmo.
+
+\begin{definition}[Caso medio]
+    Il caso medio $T_{svg} : \mathbb{N} \rightarrow \mathbb{N}$ è la media dei tempi utilizzati su input di lunghezza $n$, pesata con le probabilità:
+
+    $$T_{avg}(n) = \sum_{|{I}|=n} Prob(I) \cdot tempo(I)$$
+\end{definition}
+
+\medskip
+\noindent Fissata una risorsa generica $R$, la complessità di un algoritmo si esprime come una funzione $f:\mathbb{N}\rightarrow \mathbb{N}$, per cui si cercano stime superiori e inferiori. Forniamo le definizioni considerando il caso peggiore.
+
+\begin{definition}[Limitazione superiore (upper bound) della complessità di un algoritmo]
+$A$ ha costo di esecuzione $O(f(n))$ rispetto a $\mathbb{R}$ se la quantità di $\mathbb{R}$ \textit{sufficiente} per eseguire $A$ su \textbf{qualunque istanza di lunghezza $n$} è $O(f(n))$.
+\end{definition}
+
+\noindent Ad esempio, dire che un algoritmo ha tempo $O(n^2)$ significa che ogni input di lunghezza $n$ si risolve entro quel tempo, anche nel caso peggiore.
+
+\begin{definition}[Limitazione inferiore (lower bound) della complessità di un algoritmo]
+$A$ ha costo di esecuzione $\Omega(f(n))$ rispetto a $\mathbb{R}$ se la quantità di $R$ \textit{necessaria} per eseguire $A$ su istanze di lunghezza $n$ è $\Omega(f(n))$.
+\end{definition}
+
+Quindi, in altre parole, l'istanza peggiore utilizza almeno $\Omega(f(n))$ risorsa $\mathbb{R}$.
+
+\begin{note}
+\textbf{Nota bene}: il lower bound non ha senso se considerato nel caso migliore, perché l'obiettivo è stimare davvero quanto tempo serve per ottenere la soluzione. Se, ad esempio, dichiaro un limite inferiore di $n$ ma in realtà il caso peggiore richiede $n^2$, dopo aver atteso solo $n$ non avrò ancora la risposta.
+\end{note}
+
+Quando stimiamo la complessità di un algoritmo, spesso forniamo sia un upper bound sia un lower bound, poiché non sempre è possibile misurare esattamente tutti i costi. L'ideale, però, è che le due stime coincidano: se troviamo la stessa funzione $f(n)$ sia come limite superiore sia come limite inferiore, allora diciamo che l'algoritmo ha complessità $\Theta(f(n))$.
+
+\section{Complessità di problemi}
+Finora abbiamo studiato la complessità degli algoritmi; ora invece ci concentriamo sulla complessità dei \textbf{problemi}. Per un medesimo problema \(P\) possono esistere molti algoritmi diversi: ci interessa capire quale sia il migliore, rispetto a una certa risorsa \(R\) (ad esempio il tempo o lo spazio).  
+
+Poniamoci innanzi tutto la domanda: "Quanto tempo (o quanta risorsa \(R\)) serve, nel caso migliore e in quello peggiore, per risolvere \(P\)?"
+
+Dato un problema $P$, una risorsa $R$  e due funzioni $f, g: \mathbb{N} \rightarrow \mathbb{N}$, definiamo il limite superiore e inferiore della complessità di problemi.
+
+\begin{definition}[Limitazione superiore (upper bound) della complessità di un problema]
+$P$ ha una complessità $O(f(n)$ rispetto a $R$ quando \textbf{esiste un algoritmo} che risolve $P$ il cui costo di esecuzione è $O(f(n))$ rispetto a $R$.
+\end{definition}
+
+In altre parole, trovare un algoritmo in \(O(T(n))\) dimostra che \(T(n)\) è sufficiente per risolvere \(P\). Se poi si scopre un algoritmo in tempo ancora minore (ad es. \(O(n \log n)\) anziché \(O(n^2)\)), si ottiene un limite superiore più stringente.
+
+\begin{definition}[Limitazione inferiore (lower bound) della complessità di un problema]
+$P$ ha una complessità $\Omega(g(n)$ rispetto a $R$ quando \textbf{ogni algoritmo} che risolve $P$ ha un costo di esecuzione $\Omega(g(n))$ rispetto a $R$.
+\end{definition}
+
+Dimostrare un lower bound è tipicamente molto più difficile, perché richiede di argomentare che non esistono algoritmi più veloci del limite indicato. Lo studio dei lower bound è un'area di ricerca avanzata e spesso rimangono aperte domande su quale sia il vero costo intrinseco di molti problemi.
+
+\section{Tempo polinomiale vs Tempo esponenziale}
+In informatica classifichiamo spesso gli algoritmi in base alla loro crescita asintotica: distinguiamo due grandi categorie, gli algoritmi \textbf{polinomiali} e quelli \textbf{esponenziali}, riferendoci in generale al \emph{tempo} di esecuzione.
+
+\begin{definition}[Algoritmi polinomiali]
+Un algoritmo che, in funzione della lunghezza dell'input \(n\), richiede un tempo limitato da un polinomio \(O(n^{k})\) (con \(k\) fissato e non dipendente dall'input) è detto \emph{polinomiale}.  
+Tali algoritmi sono considerati “ragionevoli” o “praticabili” e, nella maggior parte dei casi concreti, si utilizzano polinomi di grado basso (spesso \(k=2\) o \(k=3\)).
+\end{definition}
+
+
+\begin{definition}[Algoritmi esponenziali]
+Un algoritmo che richiede un tempo della forma \(O(R^{n})\) (ad es. \(2^n\), \(n^n\), ecc.) è detto \emph{esponenziale}.  
+Tali algoritmi, pur risolvendo il problema in via teorica, diventano \emph{impraticabili} già per valori moderati di \(n\), a causa della crescita smisurata del tempo di esecuzione.
+\end{definition}
+
+\subsection{Esempio: banca generosa}
+Supponiamo di investire un capitale iniziale \(x=1\) euro in uno dei due conti:
+
+\begin{itemize}
+  \item \textbf{Conto 1 (esponenziale)}: il saldo raddoppia ogni mese,  
+    \(\displaystyle S_1(n) = 1 \cdot 2^n\).
+  \item \textbf{Conto 2 (lineare)}: ogni mese si aggiunge una somma pari a \(10\)euro iniziali,  
+    \(\displaystyle S_2(n) = 1 + 10n\).
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{c|ccccccccccc}
+        mese & 0 & 1 & 2 & 3 & 4 & 5 & $\ldots$ & 10 & $\ldots$ & 20 & n \\
+        \hline
+        Conto 1 & 1 & 2 & 4 & 8 & 16 & 32 & $\ldots$ & 1024 & $\ldots$ & 1 048 576 & $2^n$ \\
+        Conto 2 & 1 & 11 & 21 & 31 & 41 & 51 & $\ldots$ & 101 & $\ldots$ & 201 & $10n+1$ \\
+    \end{tabular}
+    \caption{Evoluzione dei conti nel tempo}
+\end{table}
+
+Nei primi mesi il conto lineare può risultare maggiore, ma ben presto il conto esponenziale prende il sopravvento.
+
+In particolare, se moltiplichiamo il saldo per un fattore \(R\) ogni passo, dopo \(n\) passi avremo
+\[
+  S(n) \;=\; x \cdot R^n.
+\]
+\begin{itemize}
+  \item Se \(R=1\), il saldo rimane costante.
+  \item Se \(R>1\), la crescita è esponenziale verso l'infinito.
+  \item Se \(0 < R<1\), il saldo tende rapidamente a zero.
+\end{itemize}
+
+\subsection{Esempio: Operazioni in un computer}
+Assumiamo un computer che esegue \(10^9\) operazioni al secondo (1 ns per operazione).  
+Con input di lunghezza \(n\), un algoritmo può richiedere \(n\), \(n^2\), \(n^3\) o \(2^n\) operazioni.  
+La tabella seguente mostra, per alcuni valori di \(n\), quante operazioni e quanto tempo sono necessari:
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l|l|l|l|l|l|}
+\cline{2-6}
+                                     & \textbf{$n=10$}                                                        & \textbf{$n=20$}                                                                  & \textbf{$n=50$}                                                                         & \textbf{$n=60$}                                                                     & \textbf{$n=100$}                                                                                     \\ \hline
+\multicolumn{1}{|l|}{\textbf{$n$}}   & \begin{tabular}[c]{@{}l@{}}10 ops \\ (10 ns)\end{tabular}              & \begin{tabular}[c]{@{}l@{}}20 ops \\ (20 ns)\end{tabular}                        & \begin{tabular}[c]{@{}l@{}}50 ops \\ (50 ns)\end{tabular}                               & \begin{tabular}[c]{@{}l@{}}60 ops \\ (60 ns)\end{tabular}                           & \begin{tabular}[c]{@{}l@{}}100 ops \\ (100 ns)\end{tabular}                                          \\ \hline
+\multicolumn{1}{|l|}{\textbf{$n^2$}} & \begin{tabular}[c]{@{}l@{}}100 ops\\ (100 ns)\end{tabular}             & \begin{tabular}[c]{@{}l@{}}400 ops\\ (400 ns)\end{tabular}                       & \begin{tabular}[c]{@{}l@{}}2500 ops \\ (2.5 $\mu$s)\end{tabular}                        & \begin{tabular}[c]{@{}l@{}}3 600 ops \\ (3.6 $\mu$s)\end{tabular}                   & \begin{tabular}[c]{@{}l@{}}10000 ops \\ (10 $\mu$s)\end{tabular}                                     \\ \hline
+\multicolumn{1}{|l|}{\textbf{$n^3$}} & \begin{tabular}[c]{@{}l@{}}1000 ops\\ (10 $\mu$s)\end{tabular}         & \begin{tabular}[c]{@{}l@{}}8000 ops\\ (8 $\mu$s)\end{tabular}                    & \begin{tabular}[c]{@{}l@{}}125000 ops\\ (125 $\mu$s)\end{tabular}                       & \begin{tabular}[c]{@{}l@{}}216000 ops \\ (216 $\mu$s)\end{tabular}                  & \begin{tabular}[c]{@{}l@{}}1000000 ops \\ (1 ms)\end{tabular}                                        \\ \hline
+\multicolumn{1}{|l|}{\textbf{$2^n$}} & \begin{tabular}[c]{@{}l@{}}1024 ops\\ ($\approx$1 $\mu$s)\end{tabular} & \begin{tabular}[c]{@{}l@{}}$\approx$1048576 ops \\ ($\approx $1 ms)\end{tabular} & \begin{tabular}[c]{@{}l@{}}$\approx 10^{15}$ ops \\ ($\approx$11.5 giorni)\end{tabular} & \begin{tabular}[c]{@{}l@{}}$\approx 10^{18}$ ops \\ ($\approx$32 anni)\end{tabular} & \begin{tabular}[c]{@{}l@{}}$\approx10^{30}$ ops \\ ($\approx$3$\times10^{10}$ millenni)\end{tabular} \\ \hline
+\end{tabular}
+\caption{Tempo di esecuzione di algoritmi di complessità diversa}
+\end{table}
+
+Gli algoritmi esponenziali diventano rapidamente inutilizzabili, anche se adottiamo miglioramenti hardware, come viene mostrato nella seguente tabella:
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|
+      >{\centering\arraybackslash}p{3cm}
+    | >{\centering\arraybackslash}p{4cm}
+    | >{\centering\arraybackslash}p{4cm}
+    | >{\centering\arraybackslash}p{4cm}
+  |}
+  \hline
+  \makecell{\textbf{Tempo utilizzato}\\\textbf{da un dato}\\\textbf{algoritmo}}
+    & \multicolumn{3}{c|}{\textbf{Massima lunghezza di un'istanza risolvibile in un tempo fissato $t$}} \\
+  \cline{2-4}
+    & \textbf{da un computer attuale}
+    & \textbf{da un computer 100 volte più veloce}
+    & \textbf{da un computer 1000 volte più veloce} \\
+  \hline
+  $n$    & $N_1$         & $100N_1$        & $1000N_1$      \\
+  \hline
+  $n^2$  & $N_2$         & $10N_2$         & $31{,}6N_2$    \\
+  \hline
+  $n^3$  & $N_3$         & $4{,}64N_3$     & $10N_3$        \\
+  \hline
+  $2^n$  & $N_4$         & $N_4 + 6{,}64$  & $N_4 + 9{,}97$ \\
+  \hline
+  \end{tabular}
+  \caption{Effetto della potenza di calcolo sulla risolvibilità di problemi con complessità diverse}
+\end{table}
+
+Se aumentiamo la velocità del processore di un fattore costante \(c\), per algoritmi polinomiali la dimensione massima dell'input risolvibile cresce di un fattore, mentre per complessità esponenziali \(2^n\) l'incremento è solo additivo. Di conseguenza, l'hardware più veloce beneficia poco gli algoritmi esponenziali.
+
+
+\begin{comment}
+
+\end{comment}

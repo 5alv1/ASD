@@ -1,0 +1,2614 @@
+\chapter{Alberi (con radice)}
+
+Le strutture ad albero sono ampiamente utilizzate, non solo in ambito informatico. Infatti, gli alberi si prestano bene a rappresentare strutture gerarchiche di vario tipo. Un esempio classico è l'indice di un libro: il libro rappresenta la radice, i capitoli ne costituiscono i figli, e ogni capitolo può a sua volta essere suddiviso in paragrafi e sottoparagrafi. Analogamente, nella biologia, la classificazione tassonomica degli animali segue una struttura ad albero, in cui si parte da una categoria generale (ad esempio, vertebrati e invertebrati) e si scende progressivamente verso suddivisioni più specifiche.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img124.png}
+        \caption{Rappresentazione ad albero dell'indice di un libro}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img121.png}
+        \caption{Classificazione gerarchica nel regno animale}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img122.png}
+        \caption{Ricorsione di \texttt{mergeSort}}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img123.png}
+        \caption{Esempio di gerarchia di classi in Java}
+    \end{subfigure}
+    \caption{Esempi di alberi}
+\end{figure}
+
+In ambito informatico, un altro esempio significativo è dato dalla gerarchia delle classi nei linguaggi orientati agli oggetti, come Java, in cui la classe \texttt{Object} costituisce la radice da cui derivano tutte le altre classi. Anche gli alberi sintattici utilizzati per rappresentare espressioni aritmetiche o logiche, eventualmente composte da operatori non binari, assumono strutture ad albero, così come gli alberi di ricorsione, impiegati per descrivere l'evoluzione delle chiamate ricorsive in un algoritmo, come nel caso del noto algoritmo di ordinamento \texttt{mergeSort}. Nel nostro caso, impiegheremo gli alberi per implementare il \textit{tipo dizionario}.
+
+\medskip
+\noindent In questa sezione ci concentriamo sugli \textbf{alberi con radice}, ovvero strutture derivate dai grafi (si veda la Sezione ~\ref{sec: Albero(Grafo)}), in cui viene scelto un nodo particolare come radice. Tale scelta introduce una gerarchia tra i nodi e consente di definire concetti fondamentali come le relazioni di padre e figlio, i livelli di profondità e la struttura dell'albero stesso.
+
+\section{Definizione}
+
+Un \textbf{albero con radice} è un albero in cui un nodo è stato selezionato come \emph{radice}. La scelta della radice induce le relazioni tra i nodi, come quella di \textit{padre} e \textit{figlio}.
+La \textbf{radice} rappresenta il punto di partenza della struttura ed è convenzionalmente disegnata in alto. Ogni nodo ha esattamente un padre, ad eccezione della radice che non ne ha.
+
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img125.png}
+        \caption{Albero con radice}
+    \end{figure}
+
+\noindent Negli esempi, rappresenteremo i nodi come contenenti numeri. Tuttavia, in generale, un nodo può contenere qualsiasi tipo di informazione, inclusi dati complessi come record. In alcuni contesti, come negli alberi di ricerca, si identifica nei dati una \emph{chiave} per facilitare le operazioni di ricerca. In questa fase introduttiva, ci concentriamo sugli aspetti strutturali degli alberi binari.
+
+\section{Terminologia e proprietà}
+
+Nella descrizione degli alberi utilizzeremo la seguente terminologia:
+
+\begin{itemize}
+  \item \textbf{Radice}: il nodo iniziale dell'albero, da cui si sviluppano tutti gli altri.
+  \item \textbf{Figlio sinistro / destro}: i nodi direttamente connessi a un nodo, rispettivamente sul lato sinistro e destro.
+  \item \textbf{Sottoalbero}: la porzione di albero che parte da un nodo e comprende tutti i suoi discendenti.
+  \item \textbf{Nodo interno}: un nodo che ha almeno un figlio.
+  \item \textbf{Foglia}: un nodo che non ha figli.
+  \item \textbf{Arco (o collegamento)}: la connessione tra un nodo e ciascuno dei suoi figli.
+  \item \textbf{Padre}: il nodo immediatamente sopra un dato nodo.
+  \item \textbf{Fratelli}: due nodi che condividono lo stesso padre.
+  \item La \textbf{profondità (o livello)} di un nodo è il numero di archi che separano quel nodo dalla radice. La radice ha profondità 0; i figli della radice hanno profondità 1, e così via. In altre parole, i figli di un nodo di profondità $k$ hanno profondità $k+1$
+  \item L'\textbf{altezza} dell'albero è la massima profondità tra tutte le foglie.
+  \item Il \textbf{cammino} è una sequenza di archi che collega un nodo ad un suo discendente. Il numero di archi in un cammino dalla radice a una foglia coincide con la profondità della foglia.
+  \item Il \textbf{grado di un nodo} è il numero dei suoi figli 
+  \item Il \textbf{grado di un albero} è il massimo grado tra tutti i suoi nodi
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=12cm]{Capitoli/Alberi/images/img30.png}
+\caption{Profondità dei nodi e altezza dell'albero}
+\end{figure}
+
+\section{Rappresentazione degli alberi}
+Gli alberi possono essere rappresentati attraverso diverse strutture dati, a seconda delle esigenze operative e delle caratteristiche dell'albero.
+
+\subsection{Rappresentazioni tramite array}
+\paragraph{Vettore dei padri}
+Questa rappresentazione utilizza due array: uno per i contenuti (informazioni) dei nodi e uno, detto \emph{vettore dei padri}, per memorizzare l'indice del padre di ciascun nodo. Se un nodo è la radice, si assegna un valore speciale, ad esempio \texttt{-1}, per indicare l'assenza di un padre.
+
+Ogni nodo può così risalire al proprio genitore, rendendo questa rappresentazione compatta e utile nei casi in cui è necessario passare dai figli ai padri (dal basso verso l'alto). Tuttavia, non è efficiente quando si vogliono individuare i figli di un dato nodo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img126.png}
+\caption{Esempio di albero rappresentato tramite vettore dei padri}
+\end{figure}
+
+\paragraph{Vettore dei figli}
+In alternativa, si può utilizzare un array per ogni possibile figlio, ovvero un \emph{vettore dei figli}, associato a ciascun nodo. Questa rappresentazione consente di passare rapidamente da un nodo ai suoi figli, ma è inefficiente in termini di memoria se il grado massimo dell'albero (numero di figli per nodo) è elevato o variabile.
+
+Infatti, per un albero di grado massimo \( d \), occorrono \( d \) array separati, anche se la maggior parte dei nodi ha un grado inferiore. Inoltre, l'aggiunta dinamica di figli può richiedere il ridimensionamento della struttura.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img127.png}
+\caption{Esempio di albero rappresentato tramite vettore dei figli}
+\end{figure}
+
+\subsection{Rappresentazione tramite strutture collegate}
+Per una maggiore flessibilità si ricorre spesso a strutture dinamiche basate su puntatori. Esistono principalmente due approcci:
+
+\paragraph{Puntatori fissi ai figli}
+
+Ogni nodo contiene un numero fisso di puntatori ai propri figli, pari al grado massimo dell'albero. Questa soluzione è efficiente solo se il grado è noto e fisso. In caso contrario, può comportare uno spreco di memoria o difficoltà nella gestione dinamica della struttura.
+
+\paragraph{Lista dei fratelli (first child / next sibling)}
+
+In questo schema ogni nodo ha due puntatori: uno al suo primo figlio e uno al fratello successivo. Questa rappresentazione consente di attraversare tutti i figli di un nodo come se fossero in una lista concatenata. Per accedere ai figli si scende a sinistra, per passare ai fratelli ci si sposta a destra. È una tecnica molto usata per rappresentare alberi generici in modo compatto e dinamico.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{Capitoli/Alberi/images/img128.png}
+\caption{Rappresentazione ad albero tramite strutture collegate}
+\end{figure}
+
+\begin{note}
+\textbf{Nota bene:} l'aggiunta di troppi puntatori (ad esempio sia verso i figli che verso i padri) può aumentare la complessità e il costo in memoria della struttura. In generale, prima di introdurre puntatori aggiuntivi, è bene valutare se siano effettivamente necessari. Vedremo negli alberi binari di ricerca che, ad esempio, bastano solo i puntatori verso il basso.
+\end{note}
+
+\section{Alberi binari}
+Gli alberi binari trovano applicazione anche in ambiti diversi dalla gestione di collezioni di dati. Ad esempio, gli \textbf{alberi sintattici} rappresentano espressioni di linguaggi formali o linguaggi di programmazione. In questi alberi, i nodi interni rappresentano operazioni, mentre i nodi foglia rappresentano operandi. La struttura dell'albero riflette sia la sintassi che il significato dell'espressione rappresentata.
+
+\begin{definition}[Albero binario]
+Un \emph{albero binario} è una struttura dati composta da nodi, in cui ogni nodo può avere al massimo due figli: uno sinistro e uno destro.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=10cm]{Capitoli/Alberi/images/img29.png}
+\caption{Esempio di albero binario}
+\end{figure}
+
+\end{definition}
+
+\subsection{Rappresentazione di un albero binario}
+
+Una rappresentazione comune per i nodi di un albero binario è simile a quella delle liste:
+
+\begin{itemize}
+  \item Una parte dati, che contiene le informazioni associate al nodo.
+  \item Due puntatori: uno al figlio sinistro e uno al figlio destro.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=5cm]{Capitoli/Alberi/images/img31.png}
+\caption{Rappresentazione di un nodo in un albero binario}
+\end{figure}
+
+Questa rappresentazione consente una navigazione dall'alto verso il basso, tipica nelle operazioni sugli alberi. In alcuni casi, può essere utile aggiungere anche un puntatore al padre, per navigare anche dal basso verso l'alto. Tuttavia, nella maggior parte delle situazioni la rappresentazione con puntatori ai figli è quella preferita, e sarà quella che useremo prevalentemente.
+
+\subsection{Albero binario come struttura ricorsiva}
+Un albero binario può essere definito in modo ricorsivo come segue:
+\begin{itemize}
+  \item \textbf{Caso base}: l'albero vuoto.
+  \item \textbf{Caso ricorsivo}: un nodo, detto \emph{radice}, associato a due sottoalberi binari, chiamati \emph{sottoalbero sinistro} e \emph{sottoalbero destro}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\linewidth]{Capitoli/Alberi/images/img33.png}
+\caption{Un albero binario con radice e due sottoalberi}
+\end{figure}
+
+Ad esempio, consideriamo lo stesso albero ritratto ricorsivamente. Il sottoalbero di destra è a sua volta un albero binario, e applicando la stessa definizione, possiamo espandere ulteriormente:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img34.png}
+\caption{Espansione ricorsiva di un sottoalbero}
+\end{figure}
+
+Notiamo che quando incontriamo un sottoalbero vuoto, raggiungiamo il caso base della ricorsione. Questa definizione è fondamentale per scrivere algoritmi ricorsivi sulle strutture ad albero, in particolare per le visite in profondità.
+
+\begin{note}
+    \textbf{Nota bene:} sebbene qui ci si riferisca in particolare agli alberi binari, la stessa logica ricorsiva può essere estesa agli \emph{alberi generici}. In questo caso, la definizione ricorsiva si formula considerando che un albero con radice è costituito dalla struttura vuota, oppure da un nodo (la radice) associato a \( k \) sottoalberi, dove \( k \) è un numero qualunque.
+\end{note}
+
+\subsection{Visita dei nodi}
+
+Visitare tutti i nodi di un albero significa percorrere sistematicamente la struttura, seguendo un criterio preciso, per eseguire operazioni su ciascun nodo, come visualizzare il contenuto o calcolare aggregati (es. somma dei valori nei nodi). Ogni strategia ha in comune la partenza dalla radice. 
+
+Definiamo dunque una strategia generica che prevede:
+\begin{itemize}
+    \item Visita della radice
+    \item  Ogni volta che visito un nodo, memorizzo in un insieme $S$ i suoi figli, se presenti. La visita di un ulteriore nodo avviene prelevando da $S$. 
+\end{itemize}
+
+Questo processo continua fino a quando l'insieme $S$ non è vuoto.
+
+Indicando con $r$ il riferimento all'informazione che consente di raggiungere la radice dell'albero, otteniamo:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaGenerica(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+$S\leftarrow{r}$\;
+\While{$S\ne \emptyset$}{
+    preleva un nodo $v$ da $S$\;
+    visita $v$\;
+    $S\leftarrow S\cup \{\text{figli di }v\}$
+}
+
+}
+\caption{Visita generica nei nodi dell'albero}
+\end{algorithm}
+\smallskip
+
+\noindent Questa visita è generica nel senso che non viene specificata una politica precisa per il prelievo dei nodi dall'insieme \(S\): potremmo infatti estrarre un nodo da \(S\) in vari modi. Nei paragrafi successivi vedremo come gestire \(S\) come:
+\begin{itemize}
+    \item una \textbf{coda} (FIFO), ottenendo una \textbf{visita in ampiezza} (\emph{Breadth-First Search}).
+    \item una \textbf{pila} (LIFO), ottenendo una \textbf{visita in profondità} (\emph{Depth-First Search});
+\end{itemize}
+
+\subsubsection{Visita in ampiezza (BFS)}
+
+La \emph{visita in ampiezza} (Breadth-First Search) si ottiene gestendo l'insieme \(S\) come una coda. In questo modo i nodi vengono esplorati livello per livello, a partire dalla radice.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInAmpiezza(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+$C\leftarrow$ coda vuota\;
+$C.enqueue(r)$\;
+\WhileNot{$C.isEmpty()$}{
+    $n\leftarrow C.dequeue()$\;
+    \If{$n \ne null$}{
+        visita nodo associato a $n$\;
+        $C.enqueue(n.sx)$\;
+        $C.enqueue(n.dx)$
+    }
+}
+
+}
+\caption{Visita in ampiezza}
+\end{algorithm}
+\smallskip
+
+\begin{note}
+    \textbf{Nota bene:} nella pratica, le code memorizzano i riferimenti ai nodi: se un nodo non ha un figlio, il puntatore corrispondente vale \texttt{null}. Dunque, prima di visitare un nodo, verifichiamo sempre che il riferimento non sia \texttt{null}.
+\end{note}
+
+\begin{example}
+Consideriamo il seguente albero:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img32.png}
+\end{figure}
+
+Applicando l'algoritmo all'albero di esempio, l'ordine di visita sarà:
+\[
+8,\; 14,\; 1,\; 22,\; 12,\; 5,\; 1,\; 3
+\]
+che corrisponde all'esplorazione per livelli: prima la radice (8), poi i suoi figli (14, 1), poi i loro figli (22, 12, 5), e infine le foglie (1, 3).
+\end{example}
+
+\subsubsection{Visita in profondità (DFS)}
+
+La \emph{visita in profondità} (Depth-First Search) esplora un ramo dell'albero il più in profondità possibile prima di retrocedere e riprendere dai rami abbandonati. Si ottiene gestendo l'insieme \(S\) come una pila.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInProfonfità(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+$P\leftarrow$ pila vuota\;
+$P.push(r)$\;
+\WhileNot{$P.isEmpty()$}{
+    $n\leftarrow P.pop()$\;
+    \If{$n\ne null$}{
+        visita nodo associato a $n$\;
+        $P.push(n.dx)$\;
+        $P.push(n.sx)$
+    }
+}
+
+}
+\caption{Visita in profondità}
+\end{algorithm}
+\smallskip
+
+\begin{note}
+\textbf{Nota bene:} Per garantire che il sottoalbero sinistro venga esplorato prima di quello destro, è necessario \emph{pushare} prima il figlio destro e poi il sinistro: la pila, essendo LIFO, processerà per prima il nodo più recente (il figlio sinistro).
+\end{note}
+
+\begin{example}
+Consideriamo il seguente albero:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img32.png}
+\end{figure}
+
+Applicando l'algoritmo all'albero di esempio si ottiene l'ordine di visita:
+\[
+8,\;14,\;22,\;12,\;1,\;3,\;1,\;5
+\]
+che corrisponde a: radice, poi scendere a sinistra fino alla foglia più profonda, quindi risalire e percorrere sistematicamente tutti i nodi “in sospeso” sulla pila.
+\end{example}
+
+È importante ricordare che anche la ricorsione utilizza internamente una pila (lo \textit{call stack}). Spesso ogni algoritmo che si basa su una pila per l'implementazione può essere riscritto in \textbf{forma ricorsiva}, e viceversa: un algoritmo ricorsivo che non sia in tail-recursion può essere trasformato in un algoritmo iterativo usando una pila esplicita per simulare lo stack delle chiamate.
+
+\medskip
+\noindent Adesso riscriviamo la visita in profondità in forma ricorsiva, sfruttando la definizione ricorsiva dell'albero.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInProfonfità(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+\If{$n\ne null$}{
+    visita nodo associato a $n$\;
+    visitaInProfondità($r.sx$)\;
+    visitaInProfondità($r.dx$)
+}
+
+}
+\caption{Visita in profondità in ordine anticipato (pre-ordine)}
+\end{algorithm}
+
+Questa forma di visita in profondità è chiamata \textbf{visita in ordine anticipato} (o \emph{pre-ordine}), perché la radice viene elaborata \emph{prima} dei due sottoalberi.
+
+\begin{example}
+Consideriamo ora un esempio pratico di visita in profondità in \emph{pre-ordine} su un albero binario. Supponiamo di avere il seguente albero:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img32.png}
+\end{figure}
+
+Iniziamo visitando la \textbf{radice} $8$, quindi ci spostiamo nel \textbf{sottoalbero sinistro}. 
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{Capitoli/Alberi/images/img35.png}
+    \end{minipage}
+    \hfill
+    $\Rightarrow$
+    \begin{minipage}{0.45\linewidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img36.png}
+    \end{minipage}
+\end{figure}
+
+
+Qui visitiamo la radice $14$, e proseguiamo ancora a sinistra visitando il nodo $22$. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.2\linewidth]{Capitoli/Alberi/images/img37.png}
+\end{figure}
+
+Poiché sia il sottoalbero sinistro che quello destro di $22$ sono vuoti, risaliamo e consideriamo il \textbf{sottoalbero destro} di $14$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.2\linewidth]{Capitoli/Alberi/images/img38.png}
+\end{figure}
+
+Visitiamo quindi il nodo $12$; e consideriamo il suo sottoalbero sinistro. Visitiamo $1$, ma non avendo figli, risaliamo e consideriamo il sottoalbero destro di $12$. Visitiamo $3$, anch'esso foglia, quindi risaliamo fino alla radice $8$, avendo completato la visita del suo sottoalbero sinistro.
+
+A questo punto, passiamo al \textbf{sottoalbero destro} di $8$, proseguendo con lo stesso schema.
+
+La visita in profondità in ordine anticipato (pre-ordine) segue dunque il seguente percorso:
+
+\[
+\boxed{8, 14, 22, 12, 1, 3, 1, 5}
+\]
+
+\medskip
+
+Un metodo utile per visualizzare l'ordine di visita pre-ordine consiste nell'immaginare una linea che gira attorno all'albero: ogni volta che si incontra un nodo \textbf{per la prima volta}, si stampa il suo valore. Questo approccio aiuta a determinare in modo semplice l'ordine in cui i nodi vengono visitati.
+\end{example}
+
+\medskip
+\noindent Dopo aver visto l'ordine anticipato, introduciamo ora gli altri due tipi di visita in profondità: l'\textbf{ordine simmetrico} e l'\textbf{ordine posticipato}.
+
+\medskip
+\noindent Nella visita in profondità in \textbf{ordine simmetrico}, detto anche \emph{in-ordine}, la radice viene elaborata tra i due sottoalberi. In altre parole:
+
+\begin{itemize}
+    \item Si visita ricorsivamente il sottoalbero sinistro;
+    \item Si visita la radice;
+    \item Si visita ricorsivamente il sottoalbero destro.
+\end{itemize}
+
+Questo tipo di visita è chiamato "simmetrico" proprio perché la radice è posta in mezzo, in simmetria tra i due sottoalberi.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInProfonfità(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+\If{$n\ne null$}{
+    visitaInProfondità($r.sx$)\;
+    visita nodo associato a $n$\;
+    visitaInProfondità($r.dx$)
+}
+
+}
+\caption{Visita in ordine simmetrico (in-ordine)}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Consideriamo di nuovo l'albero binario già visto.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img32.png}
+\end{figure}
+
+Seguiamo passo passo la visita in ordine simmetrico. Partiamo dalla radice $8$ e ci dirigiamo verso il sottoalbero sinistro. In questo sottoalbero, andiamo ulteriormente a sinistra verso il nodo $14$.
+Proseguiamo ancora a sinistra fino al nodo $22$, che non ha figli sinistri: lo visitiamo. Risaliamo a $14$, lo visitiamo, poi scendiamo nel sottoalbero destro.
+Raggiungiamo il nodo $12$, andiamo a sinistra fino al nodo $1$ (foglia): lo visitiamo.
+Torniamo su $12$, lo visitiamo, poi passiamo al figlio destro $3$, che visitiamo.
+Abbiamo così completato il sottoalbero sinistro della radice $8$.
+Ora visitiamo la radice $8$.
+Passiamo al sottoalbero destro: visitiamo prima $1$ (figlio sinistro nullo), poi risaliamo e visitiamo $5$.
+    
+
+\medskip
+
+La sequenza risultante della visita in ordine simmetrico sarà quindi:
+
+\[
+\boxed{22, 14, 1, 12, 3, 8, 1, 5}
+\]
+
+\medskip
+
+Un modo utile per comprendere l'ordine in-ordine è immaginare di percorrere il perimetro dell'albero: si visita un nodo \textbf{quando si risale dal figlio sinistro e si sta per scendere verso il figlio destro}. Questa tecnica aiuta a visualizzare chiaramente quando ogni nodo viene visitato.
+\end{example}
+
+\medskip
+\noindent L'ultima strategia di visita in profondità che analizziamo è la \textbf{visita in ordine posticipato}, anche detta \emph{post-ordine}. In questo caso la radice viene visitata per ultima, dopo i due sottoalberi. L'ordine delle operazioni è il seguente:
+
+\begin{itemize}
+    \item Visita ricorsiva del sottoalbero sinistro;
+    \item Visita ricorsiva del sottoalbero destro;
+    \item Visita della radice.
+\end{itemize}
+
+Il nome "posticipato" deriva proprio dal fatto che la visita del nodo avviene alla fine, dopo aver elaborato entrambi i suoi sottoalberi.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{visitaInProfonfità(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+\If{$n\ne null$}{
+    visitaInProfondità($r.sx$)\;
+    visitaInProfondità($r.dx$)\;
+    visita nodo associato a $n$
+}
+
+}
+\caption{Visita in ordine posticipato (post-order)}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Consideriamo l'albero binario seguendo la visita in ordine posticipato.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img32.png}
+\end{figure}
+
+Applichiamo la visita ricorsivamente. Iniziamo dal nodo radice $8$ e ci concentriamo sul suo sottoalbero sinistro. Da $8$ scendiamo al nodo $14$ e da lì a $22$. I figli di $22$ sono entrambi nulli, quindi visitiamo $22$. Torniamo a $14$ e analizziamo il suo sottoalbero destro: nodo $12$. Dal nodo $12$ scendiamo a sinistra fino al nodo $1$, che è una foglia: lo visitiamo. Torniamo su $12$, poi scendiamo a destra e visitiamo $3$. Ora che entrambi i figli di $12$ sono stati visitati, visitiamo $12$.
+Ora anche i sottoalberi di $14$ sono stati elaborati, quindi visitiamo $14$.
+Abbiamo terminato il sottoalbero sinistro di $8$, ora ci concentriamo sul destro.
+Dal nodo $8$ passiamo al nodo $1$ a destra. Il suo sottoalbero sinistro è nullo, quindi passiamo al destro: nodo $5$.
+$5$ è una foglia, quindi lo visitiamo. Poi torniamo a $1$ e lo visitiamo.
+Infine, torniamo alla radice $8$ e la visitiamo.
+
+\medskip
+
+La sequenza risultante della visita in ordine posticipato sarà:
+
+\[
+\boxed{22, 1, 3, 12, 14, 5, 1, 8}
+\]
+
+\medskip
+
+\noindent
+Un modo intuitivo per comprendere l'ordine posticipato è immaginare di \textbf{percorrere il perimetro dell'albero} e visitare un nodo \textbf{quando ci si risale per l'ultima volta da destra}. In questo modo, si scende il più possibile a sinistra, e man mano che si risale dopo aver visitato i sottoalberi, si esegue l'operazione sul nodo corrente.
+
+\end{example}
+
+\begin{example}
+Consideriamo un'espressione aritmetica rappresentata sotto forma di albero binario. Questo tipo di struttura è molto comune in ambito informatico, in particolare nella rappresentazione delle strutture sintattiche nei compilatori. I nodi interni dell'albero rappresentano operatori (come \texttt{+}, \texttt{*}), mentre le foglie rappresentano i valori o operandi (come numeri o variabili).
+
+\begin{center}
+\includegraphics[width=0.5\textwidth]{Capitoli/Alberi/images/img39.png} 
+\end{center}
+
+Attraversiamo l'albero nei tre ordini visti:
+\begin{enumerate}
+    \item \textbf{Visita anticipata (pre-order)}
+    \[
+    \texttt{* + 3 4 * + 2 3 5}
+    \]
+    \item \textbf{Visita simmetrica (in-order)}
+    \[
+    \texttt{3 + 4 * 2 + 3 * 5}
+    \]
+    \item \textbf{Visita posticipata (post-order)}:
+    \[
+    \texttt{3 4 + 2 3 + 5 * *}
+    \]
+\end{enumerate}
+\end{example}
+
+\begin{sectionBox}[Notazione polacca inversa]
+In questa sezione vogliamo fare una breve digressione su un argomento interessante: la rappresentazione delle espressioni aritmetiche, in particolare attraverso l'\textbf{ordine posticipato} (o \emph{post-ordine}), noto anche come \textbf{notazione polacca inversa} (Reverse Polish Notation, RPN).
+\medskip
+Come già accennato, gli alberi binari sono strumenti molto utili per rappresentare strutture sintattiche nei linguaggi di programmazione. In particolare, le espressioni aritmetiche possono essere rappresentate con alberi in cui i nodi interni sono operatori e le foglie sono operandi (numeri o variabili). Questo tipo di rappresentazione è ampiamente utilizzato nei compilatori, poiché consente una facile traduzione in linguaggio macchina.
+
+Consideriamo l'espressione rappresentata dall'albero binario dell'esercizio precedente:
+
+\[
+((3 + 4) \times ((2 + 3) \times 5))
+\]
+
+Nel corrispondente albero:
+\begin{itemize}
+  \item Il nodo \texttt{+} applica l'operazione ai valori $3$ e $4$;
+  \item Il nodo radice \texttt{$\times$} applica l'operazione al risultato del primo \texttt{+} e al risultato del secondo sottoalbero;
+  \item Il secondo sottoalbero contiene un altro \texttt{$\times$} che applica l'operazione al risultato di $2 + 3$ e a $5$.
+\end{itemize}
+
+Se si visita questo albero in \textbf{ordine simmetrico} (in-order), otteniamo:
+
+\[
+3 + 4 \times 2 + 3 \times 5
+\]
+
+Tuttavia, questo ordine perde l'informazione relativa alla \emph{precedenza} degli operatori: non è chiaro in che modo devono essere valutate le operazioni senza l'uso esplicito delle parentesi.
+
+Al contrario, la \textbf{notazione postfissa} (post-ordine) ha il vantaggio di essere \textbf{non ambigua} e \textbf{non necessita di parentesi}. Essa riflette esattamente la struttura dell'albero e può essere facilmente valutata usando una \textbf{pila} (stack). Il processo di valutazione di un'espressione postfissa avviene come segue:
+\begin{enumerate}
+  \item Leggo un numero $\rightarrow$ lo inserisco nella pila.
+  \item Leggo un operatore $\rightarrow$ estraggo (pop) i due elementi in cima alla pila, eseguo l'operazione e inserisco (push) il risultato.
+\end{enumerate}
+
+Ad esempio, consideriamo la seguente espressione in notazione postfissa:
+\begin{center}
+\texttt{3 4 + 2 3 + 5 * *}
+\end{center}
+
+\noindent Vediamo passo dopo passo come questa viene valutata tramite una \textbf{pila}:
+
+\begin{flushleft}
+\begin{tabular}{l}
+$\boxed{3}\ 4\ +\ 2\ 3\ +\ 5\ *\ * 
+\longrightarrow\ \boxed{3\ 4}\ +\ 2\ 3\ +\ 5\ *\ * 
+\longrightarrow\ \boxed{\textcolor{red}{3\ 4}}\ \textcolor{red}{+}\ 2\ 3\ +\ 5\ *\ *$ \\
+\text{Calcolo: } $3 + 4 = 7$ \\
+\\
+$\boxed{7}\ 2\ 3\ +\ 5\ *\ *
+\longrightarrow\ \boxed{7\ 2}\ 3\ +\ 5\ *\ *
+\longrightarrow\ \boxed{7\ 2\ 3}\ +\ 5\ *\ *
+\longrightarrow\ \boxed{7\ \textcolor{red}{2\ 3}}\ \textcolor{red}{+}\ 5\ *\ *$ \\
+\text{Calcolo: } $2 + 3 = 5$ \\
+\\
+$\boxed{7\ 5}\ 5\ *\ *
+\longrightarrow\ \boxed{7\ 5\ 5}\ *\ *
+\longrightarrow\ \boxed{7\ \textcolor{red}{5\ 5}}\ \textcolor{red}{*}\ *$ \\
+\text{Calcolo: } $5 \times 5 = 25$ \\
+\\
+$\boxed{\textcolor{red}{7\ 25}}\ \textcolor{red}{*}$ \\
+\text{Calcolo finale: } $7 \times 25 = \boxed{\textbf{175}}$
+\end{tabular}
+\end{flushleft}
+
+
+\noindent
+Quindi, il risultato finale dell'espressione è: \textbf{175}.
+
+
+Questa notazione è ampiamente utilizzata nei compilatori, poiché è adatta per essere tradotta direttamente in istruzioni macchina. Ogni macchina ha bisogno di sapere prima gli operandi e poi l'operazione da eseguire. Inoltre, negli anni ‘70, l'azienda HP introdusse calcolatrici scientifiche basate su questa notazione per evitare l'uso delle parentesi. 
+
+\medskip
+\textbf{In sintesi}, la \textbf{notazione polacca inversa} (Reverse Polish Notation) corrisponde alla visita in post-ordine di un albero binario e permette una valutazione semplice ed efficiente, specialmente per le macchine.
+
+\end{sectionBox}
+
+\medskip
+\noindent Possiamo sfruttare lo schema ricorsivo delle visite per scrivere funzioni utili su alberi binari. Ad esempio, per calcolare il numero totale di nodi:
+
+\begin{itemize}
+    \item Se l'albero è vuoto $\Rightarrow$ $0$ nodi.
+    \item Se l'albero ha radice $r$ con due sottoalberi $\Rightarrow$ $1 + \#\text{nodi}(sx) + \#\text{nodi}(dx)$
+\end{itemize}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{nnodi(AlberoBinario $r$)}{
+\SetAlgoVlined
+
+\lIf{$r = null$}{\Return{$0$}}
+\Else{
+    $nsx \leftarrow nnodi(r.sx)$\;
+    $ndx \leftarrow nnodi(r.dx)$\;
+    \Return{$1+nsx+ndx$}
+}
+
+}
+\caption{Calcolo del numero di nodi nell'albero}
+\end{algorithm}
+
+\begin{note}
+\textbf{Nota bene:} In generale, si possono effettuare visite in ampiezza e in profondità in qualsiasi albero (non necessariamente binario), analogamente a quanto visto per gli alberi binari. Tuttavia, l'ordine simmetrico non ha un significato ben definito in alberi con più di due figli.
+\end{note}
+
+\begin{exercise}
+Scrivete una funzione ricorsiva per calcolare:
+\begin{itemize}
+    \item Il numero di foglie dell'albero.
+    \item La somma dei valori contenuti nei nodi.
+    \item La somma dei valori contenuti solo nelle foglie (supponendo che i valori siano interi).
+\end{itemize}
+\end{exercise}
+
+
+
+
+\section{Alberi binari di ricerca}
+
+Come accennato in precedenza, utilizzeremo gli \emph{alberi binari} non solo per rappresentare espressioni (come visto negli esempi), ma soprattutto per realizzare strutture dati più complesse e utili, come i \textbf{dizionari}. Per implementare i dizionari in modo efficiente, sfrutteremo una particolare categoria di alberi binari, chiamati \textbf{alberi binari di ricerca} (\textit{Binary Search Trees}, o BST).
+
+\medskip
+\noindent Fino a questo punto, gli alberi che abbiamo visto non contenevano dati veri e propri nei nodi. D'ora in avanti, invece, assoceremo a ciascun nodo un elemento dotato di un campo chiamato \textbf{chiave}. Proprio come nelle liste ordinate, questo campo chiave sarà utilizzato per effettuare confronti, ad esempio per verificare se una chiave sia uguale, minore o maggiore rispetto a un'altra.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Alberi/images/img42.png}
+    \caption{Rappresentazione del nodo dell'albero di ricerca binario}
+\end{figure}
+
+L'obiettivo è quello di costruire una struttura che ci consenta di:
+\begin{itemize}
+    \item inserire nuovi elementi,
+    \item cercare elementi esistenti,
+    \item eliminare elementi,
+\end{itemize}
+in modo efficiente.
+
+\medskip
+\noindent Iniziamo dunque a definire formalmente cosa si intende per albero binario di ricerca.
+
+\begin{definition}[Albero binario di ricerca]
+Un \textbf{albero binario di ricerca} è un albero binario in cui \textit{per ogni nodo $n$}:
+\begin{itemize}
+    \item il valore di ogni chiave contenuta nel \textbf{sottoalbero sinistro} di $n$ è minore della chiave contenuta in $n$
+    \item il valore di ogni chiave contenuta nel \textbf{sottoalbero destro} di $n$ è maggiore o uguale della chiave contenuta in $n$
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Alberi/images/img40.png}
+\end{figure}
+\end{definition}
+
+\begin{example}
+Consideriamo ora due alberi:
+
+Vogliamo stabilire se entrambi soddisfano la definizione di albero binario di ricerca.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Alberi/images/img41.png}
+\end{figure}
+
+\medskip
+
+Controlliamo nei due alberi se per ogni nodo vale la proprietà che \textit{tutti i nodi del sottoalbero sinistro contengano chiavi minori della chiave nel nodo}, e \textit{tutti i nodi del sottoalbero destro contengano chiavi maggiori o uguali}:
+
+\begin{itemize}
+    \item L'\textbf{albero a sinistra} rispetta questa proprietà in tutti i nodi. È quindi \textbf{un albero binario di ricerca}.
+    
+    \item L'\textbf{albero a destra}, invece, presenta un'anomalia: il nodo contenente il valore \texttt{14} si trova in una posizione incompatibile con la definizione. Infatti, non rispetta la relazione con la chiave della radice. Dunque, \textbf{non è un albero binario di ricerca}.
+
+    Per correggere l'albero di destra, il nodo \texttt{14} avrebbe dovuto trovarsi nel \textit{sottoalbero destro del nodo 8}.
+\end{itemize}
+\end{example}
+
+\begin{example}
+    Consideriamo il seguente albero binario e cerchiamo di determinare se si tratta di un albero binario di ricerca:
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Alberi/images/img43.png}
+    \end{figure}
+
+    Osservando l'albero, notiamo che il \textbf{sottoalbero destro} non rispetta le proprietà di un albero di ricerca. In particolare, tutti i nodi alla \textit{sinistra di $25$} contengono chiavi che non soddisfano la condizione di essere maggiori o uguali a $25$. Ne basterebbe anche solo una per invalidare la proprietà, ma in questo caso \textbf{tutte} le chiavi violano tale regola.
+
+    A livello della radice, invece, la condizione è rispettata: tutte le chiavi nel sottoalbero destro sono effettivamente maggiori. Tuttavia, considerando l'intero albero, la proprietà non è globalmente mantenuta.
+    
+    Dunque, l'albero binario in questione non è un albero binario di ricerca.
+
+\end{example}
+
+\noindent Consideriamo cosa accade quando eseguiamo un \textbf{attraversamento} su un albero binario di ricerca.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img44.png}
+    \caption{Esempio di albero binario di ricerca}
+\end{figure}
+
+Possiamo effettuare i diversi tipi di attraversamento visti precedentemente. Ad esempio, con l'\textbf{attraversamento in ampiezza}, visitiamo i nodi livello per livello da sinistra a destra. Seguendo questo metodo sull'albero in figura, otteniamo la seguente sequenza di visite:
+\[
+15,\ 12,\ 25,\ 8,\ 14,\ 22,\ 33,\ 1,\ 10,\ 13,\ 28
+\]
+
+Tuttavia, questo tipo di attraversamento non rivela proprietà particolarmente significative dell'albero in sé.
+La situazione diventa più interessante se utilizziamo la \textbf{visita in profondità in ordine simmetrico} (in-order traversal). Applicando questa visita all'albero della figura, otterremo, ad esempio, la seguente sequenza ordinata di chiavi:
+\[
+1,\ 8,\ 10,\ 12,\ 13,\ 14,\ 15,\ 22,\ 25,\ 28,\ 33
+\]
+
+\medskip
+
+\noindent Notiamo come, visitando prima il sottoalbero sinistro (tutte le chiavi minori), poi la radice, e infine il sottoalbero destro (tutte le chiavi maggiori o uguali), si ottiene una sequenza ordinata. Questo vale ricorsivamente per ogni sottoalbero.
+
+\begin{property}
+In un albero binario di ricerca, la visita in profondità \textbf{in ordine simmetrico} restituisce la sequenza ordinata delle chiavi in ordine crescente.
+\end{property}
+
+\noindent Questa proprietà è particolarmente utile: se un dizionario è rappresentato mediante un albero binario di ricerca, possiamo ottenere facilmente un elenco ordinato di tutte le chiavi semplicemente eseguendo una visita in profondità in ordine simmetrico. Si tratta quindi di una prima, importante caratteristica degli alberi binari di ricerca.
+
+
+\subsection{Trovare il nodo con chiave massima (o minima)}
+
+Supponiamo di voler trovare il nodo con la \textbf{chiave massima} (oppure \textbf{minima}) in un albero binario di ricerca. 
+
+Un'idea semplice potrebbe essere quella di eseguire una \textbf{visita in ordine simmetrico}, che restituisce le chiavi in ordine crescente, e selezionare l'ultimo nodo visitato (per il massimo) o il primo (per il minimo). Tuttavia, esiste un modo molto più efficiente, che non richiede di visitare tutto l'albero.
+
+\medskip
+
+\noindent Osserviamo che:
+\begin{itemize}
+    \item Per trovare il \textbf{minimo}, è sufficiente spostarsi verso sinistra finché possibile.
+    \item Per trovare il \textbf{massimo}, è sufficiente spostarsi verso destra finché possibile.
+\end{itemize}
+
+\medskip
+
+Supponiamo di voler trovare il massimo. Partiamo dalla radice dell'albero e seguiamo i figli destri finché non troviamo un nodo che non ha un figlio destro. Quel nodo conterrà la chiave massima dell'albero.
+
+\medskip
+\noindent Dunque, scriviamo la funzione, che riceve un puntatore $r$ all'albero binario di ricerca e restituisce il puntatore $n$ al nodo. 
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{massimo(AlberoRicerca $r$)$\rightarrow Nodo$}{
+\SetAlgoVlined
+
+\lIf{$r = null$}{\Return{$null$}}
+\Else{
+    $n \leftarrow r$\;
+    \While{$n.dx \ne null$}{
+        $n \leftarrow n.dx$\;
+    }
+    \Return{$n$}
+}
+}
+\caption{Trovare il nodo con chiave massima in un albero binario di ricerca}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img44.png}
+\end{figure}
+
+Nel nostro esempio, il puntatore ausiliario $n$ parte dalla radice $r$. Finché $n$ ha un figlio destro, viene spostato in quella direzione. 
+
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img45.png}
+    \caption{Esempio di albero binario di ricerca}
+\end{figure}
+
+Una volta che $n.dx = null$, il nodo corrente è quello con chiave massima. 
+
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img46.png}
+    \caption{Esempio di albero binario di ricerca}
+\end{figure}
+
+Non ha senso andare a sinistra, perché si incontrerebbero solo nodi con chiavi più piccole.
+\end{example}
+
+\medskip
+
+\noindent Un aspetto importante da notare è che non è necessario \textbf{confrontare le chiavi} tra loro. La correttezza di questo algoritmo è garantita dalla proprietà fondamentale degli alberi binari di ricerca: ogni nodo nel sottoalbero destro ha una chiave maggiore o uguale a quella della radice. Pertanto, il nodo più a destra rappresenta il massimo.
+
+\medskip
+
+\noindent In maniera simmetrica, per trovare il \textbf{minimo}, si segue lo stesso procedimento ma spostandosi verso sinistra:
+
+\subsection{Ricerca di un nodo}
+
+Dopo aver visto come trovare il nodo con chiave massima (o minima), passiamo ora all'operazione più fondamentale per un \textbf{albero di ricerca}: la \textbf{ricerca} vera e propria.
+
+Dato un albero binario di ricerca e una chiave $k$, vogliamo determinare se esiste un nodo nell'albero che contiene quella chiave e, in caso positivo, restituirne un riferimento. In caso contrario, restituiremo \texttt{null}.
+
+\medskip
+
+\noindent Supponiamo, ad esempio, di avere il seguente albero:
+
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img44.png}
+    \caption{Esempio di albero binario di ricerca}
+\end{figure}
+
+\noindent Se cerchiamo la chiave \texttt{14}, la funzione dovrebbe restituire un riferimento al nodo corrispondente. Se invece cerchiamo una chiave come \texttt{26}, che non è presente nell'albero, allora la funzione dovrebbe restituire \texttt{null}.
+
+\medskip
+
+\noindent Vediamo ora due implementazioni della funzione di ricerca: una \textbf{ricorsiva} e una \textbf{iterativa}.
+
+\subsubsection{Versione ricorsiva}
+
+L'implementazione ricorsiva della ricerca si basa direttamente sulla definizione ricorsiva di albero binario di ricerca. 
+
+\begin{itemize}
+    \item Se l'albero è vuoto ($r = null$), la chiave sicuramente non è presente e si restituisce \texttt{null}.
+    \item Se l'albero non è vuoto:
+    \begin{itemize}
+        \item Se la chiave cercata $k$ è minore della chiave nella radice, si continua la ricerca nel sottoalbero sinistro.
+        \item Se la chiave cercata $k$ è maggiore della chiave nella radice, si continua nel sottoalbero destro.
+        \item Se la chiave è uguale, si è trovato il nodo cercato.
+    \end{itemize}
+\end{itemize}
+
+\noindent
+Nel caso in cui ci siano più nodi con la stessa chiave, l'algoritmo restituirà quello ``più in alto" nell'albero, ovvero il primo trovato lungo il cammino.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{trova(AlberoRicerca $r$, tipoChiave $k$)$\rightarrow Nodo$}{
+\SetAlgoVlined
+
+\lIf{$r = null$}{\Return{$null$}}
+\ElseIf{$k<r.chiave$}{
+    \Return{$trova(r.sx, k)$}
+}
+\ElseIf{$k>r.chiave$}{
+    \Return{$trova(r.dx, k)$}
+}
+\Else{
+    \Return{$r$}
+}
+
+}
+\caption{Ricerca ricorsiva in un albero binario di ricerca}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Supponiamo di voler cercare il valore $k = 14$ in un albero binario di ricerca.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img44.png}
+\end{figure}
+
+La chiamata iniziale è \texttt{trova(r, 14)}, dove $r$ è la radice dell'albero (ad esempio, con chiave 15). Poiché $14 < 15$, si effettua una chiamata ricorsiva sul sottoalbero sinistro.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img47.png}
+\end{figure}
+
+Ora $r$ punta a un nodo con chiave 12. Poiché $14 > 12$, si effettua una nuova chiamata ricorsiva sul sottoalbero destro. 
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img48.png}
+\end{figure}
+
+Ora $r$ punta a un nodo con chiave 14. Poiché $k = r.chiave$, la funzione restituisce questo nodo. Il puntatore viene poi propagato all'indietro attraverso le chiamate sospese, fino a essere restituito al chiamante originario.
+
+\medskip
+\noindent Se invece si cerca un valore non presente, come ad esempio $k = 21$, l'algoritmo procederà ricorsivamente come sopra, fino ad arrivare a un nodo nullo. A quel punto restituirà \texttt{null}, che verrà propagato all'indietro fino al chiamante iniziale.
+\end{example}
+
+\begin{note}
+\textbf{Ricorda:} Ad ogni passo la funzione suddivide l'albero in due sottoinsiemi (non necessariamente uguali), basandosi sul confronto con la chiave della radice. Questo riduce lo spazio di ricerca ad ogni chiamata, rendendo l'algoritmo molto efficiente su alberi bilanciati.
+\end{note}
+
+\subsubsection{Versione iterativa}
+
+Le chiamate ricorsive nella versione precedente sono ricorsioni in coda (o terminali), e possono quindi essere facilmente trasformate in un ciclo iterativo. L'idea è semplice: si utilizza un puntatore ausiliario che si muove lungo l'albero, verso sinistra o verso destra, in base al confronto tra la chiave cercata e la chiave del nodo corrente.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{trova(AlberoRicerca $r$, tipoChiave $k$)$\rightarrow Nodo$}{
+\SetAlgoVlined
+
+$n \leftarrow r$\;
+\While{$n \ne null$ {\bf and} $n.chiave \ne k$}{
+    \If{$k<n.chiave$}{
+        $n\leftarrow n.sx$
+    }
+    \Else{
+        $n\leftarrow n.dx$
+    }
+
+}
+
+\Return{$n$}
+
+}
+\caption{Ricerca iterativa in un albero binario di ricerca}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Supponiamo di voler cercare la chiave $k = 14$.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img44.png}
+\end{figure}
+
+Si inizializza un puntatore $n$ alla radice $r$ (es. nodo con chiave 15).
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img49.png}
+\end{figure}
+
+Poiché $14 \ne 15$ e $14 < 15$, ci si sposta nel sottoalbero sinistro (nodo con chiave 12). 
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img50.png}
+\end{figure}
+
+Si confronta nuovamente: $14 \ne 12$ e $14 > 12$, quindi ci si sposta a destra (nodo con chiave 14).
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img51.png}
+\end{figure}
+
+A questo punto $n.chiave = k$, quindi il ciclo termina e si restituisce il puntatore al nodo con chiave 14.
+
+\medskip
+Se invece si cerca una chiave non presente (es. $k = 21$), il ciclo terminerà quando il puntatore $n$ diventa \texttt{null}, indicando che l'elemento non è presente nell'albero.
+\end{example}
+
+\begin{note}
+\textbf{Nota bene}: Assumiamo che i parametri (inclusi i puntatori) vengano passati per valore. Pertanto, l'uso di una variabile ausiliaria $n$ è solo per chiarezza: si potrebbe usare direttamente la variabile $r$ all'interno della funzione, senza modificare l'albero originale. In linguaggi come il C, è importante tenere presente che i cambiamenti alla variabile locale non si riflettono sul parametro esterno se si passa per valore.
+\end{note}
+
+
+\noindent Un aspetto fondamentale da valutare è il \textbf{numero di confronti} effettuato nel caso peggiore. Osserviamo che, durante la ricerca, non è necessario visitare l'intero albero: ci si muove dalla radice lungo un percorso determinato dai confronti tra la chiave cercata e le chiavi dei nodi incontrati. Questo percorso procede sempre in direzione delle foglie, scegliendo di volta in volta il sottoalbero sinistro o destro.
+
+Il \textbf{numero massimo di confronti} è quindi $h+1$, dove $h$ è l'altezza dell'albero. Questo dato è cruciale per l'analisi dell'efficienza: esistono alberi ben bilanciati, in cui l'altezza è contenuta, e alberi sbilanciati, nei quali la ricerca può degenerare in un comportamento lineare. Pertanto, il numero di confronti in entrambi gli algoritmi (sia ricorsivo sia iterativo) è \textbf{proporzionale all'altezza} dell'albero, cioè è $O(h)$.
+
+\begin{note}
+\textbf{Nota bene:} In realtà, considerando il codice presentato, si possono contare fino a due confronti per iterazione del ciclo (\texttt{while} e confronto tra chiavi), ma ciò che rileva dal punto di vista asintotico è che il numero totale di confronti è comunque proporzionale all'altezza $h$. 
+\end{note}
+
+\subsection{Inserimento di un nodo}
+
+Vediamo ora come si esegue l'operazione di aggiornamento di un albero binario di ricerca tramite l'inserimento di un nuovo nodo.
+
+\medskip
+\noindent L'inserimento avviene una chiave alla volta. Per ciascuna chiave, si parte dalla radice dell'albero e, sulla base di confronti successivi, si scende lungo il ramo sinistro o destro fino a trovare un nodo foglia con un figlio nullo (cioè un posto libero) dove poter effettuare l'inserimento.
+
+\medskip
+\noindent Supponiamo di partire da un albero inizialmente vuoto e di dover inserire una sequenza di chiavi nell'ordine seguente:
+
+\[
+15,\ 10,\ 5,\ 18,\ 12,\ 7,\ 16,\ 22
+\]
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img52.png}
+        \caption{Inserimento di 15}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img53.png}
+        \caption{Inserimento di 10}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img54.png}
+        \caption{Inserimento di 5}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img55.png}
+        \caption{Inserimento di 18}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img56.png}
+        \caption{Inserimento di 12}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img57.png}
+        \caption{Inserimento di 7}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img58.png}
+        \caption{Inserimento di 16}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img59.png}
+        \caption{Inserimento di 22}
+    \end{subfigure}
+
+    \caption{Costruzione dell'albero binario di ricerca passo dopo passo}
+\end{figure}
+
+\begin{note}
+    \textbf{Osservazione}: l'ordine con cui le chiavi vengono inserite è determinante nella costruzione dell'albero. Inserendo le stesse chiavi in un ordine diverso si otterrebbe una struttura dell'albero diversa, con implicazioni importanti sull'efficienza delle operazioni di ricerca e aggiornamento.
+\end{note}
+
+\subsubsection{Versione ricorsiva}
+Possiamo sfruttare la struttura ricorsiva dell'albero per scrivere una funzione chiara ed elegante.
+
+\begin{itemize}
+    \item \textbf{Caso base:} se l'albero è vuoto, si inserisce un nuovo nodo in quella posizione.
+    \item \textbf{Caso ricorsivo:} si confronta la chiave da inserire con quella del nodo corrente:
+    \begin{itemize}
+        \item Se la nuova chiave è minore, si procede con l'inserimento nel sottoalbero sinistro.
+        \item Se maggiore o uguale, si inserisce nel sottoalbero destro.
+    \end{itemize}
+\end{itemize}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{inserisci(AlberoRicerca $r$, elemento $d$)$\rightarrow AlberoRicerca$}{
+\SetAlgoVlined
+
+$k \leftarrow d.chiave$\;
+\If{$r=null$}{
+    $r \leftarrow$ riferimento a un nuovo nodo\;
+    $r.chiave \leftarrow k$\;
+    $r.altriCampi \leftarrow d.altriCampi$\;
+    $r.sx \leftarrow null$\;
+    $r.dx \leftarrow null$
+}
+\ElseIf{$k<r.chiave$}{
+    $r.sx \leftarrow inserisci(r.sx, d)$
+}
+\Else{
+    $r.dx \leftarrow inserisci(r.dx, d)$
+}
+
+\Return{$r$}
+
+}
+\caption{Inserimento ricorsivo in un albero binario di ricerca}
+\end{algorithm}
+
+\begin{example}
+Si consideri l'inserimento della chiave 21 in un albero già esistente:
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img60.png}
+\end{figure}
+
+Partendo dalla radice, poiché $21 > 15$, si considera il sottoalbero destro.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img61.png}
+\end{figure}
+
+Il nodo a destra ha chiave 25. Poiché $21 < 25$, si considera il sottoalbero sinistro.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img62.png}
+\end{figure}
+
+Il nodo a sinistra è 22. Poiché $21 < 22$, si considera il sottoalbero sinistro. Essendo il figlio sinistro di $22$ nullo, si crea un nuovo nodo contenente 21 e lo leghiamo come figlio sinistro al nodo $22$.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img63.png}
+\end{figure}
+
+Dopo l'inserimento, i riferimenti vengono propagati verso l'alto nel ritorno delle chiamate ricorsive.
+\end{example}
+
+\begin{sectionBox}[Puntatori funzioni e procedure]
+La scelta di implementare l'inserimento come \textbf{funzione} piuttosto che come \textbf{procedura} non è casuale, ma ha delle implicazioni pratiche importanti.
+
+\medskip
+Infatti, se si sceglie di implementarlo come procedura, il riferimento al nodo (ad esempio la variabile \texttt{r}) deve essere passato \emph{per riferimento}. In questo modo è possibile modificare effettivamente la struttura dell'albero, evitando assegnamenti espliciti nel codice che gestisce il ritorno della funzione.
+Tuttavia, bisogna fare attenzione: non basta passare l'oggetto per riferimento, ma è necessario passare \emph{il riferimento stesso per riferimento}. Questo perché, ad esempio, nel momento in cui si vuole inserire un nuovo nodo in una posizione in cui \texttt{r} è \texttt{null}, se si passa \texttt{r} per valore, si crea solo una copia del riferimento. Di conseguenza, modificando quella copia, il nodo non verrà effettivamente collegato all'albero originale. Questo è il motivo per cui nella nostra implementazione preferiamo usare una funzione che restituisce il riferimento aggiornato, così da poterlo ricollegare correttamente al nodo padre. Se invece \texttt{r} fosse passato per riferimento (cioè un doppio riferimento), allora modificare quel valore modificherebbe direttamente l'albero originario.
+
+\medskip
+Questa distinzione è particolarmente rilevante in linguaggi come \texttt{C}, dove il passaggio di parametri per riferimento richiede attenzione (ad esempio, tramite l'uso di puntatori a puntatori).
+\end{sectionBox}
+
+\subsubsection{Versione iterativa}
+
+Realizziamo l'inserimento in un albero binario di ricerca in maniera \textbf{iterativa}, evitando la ricorsione. 
+
+\medskip
+\noindent Le chiamate viste precedentemente non sono ricorsioni in coda nel senso stretto, ma si prestano ad essere convertite in un approccio iterativo. L'idea di base è simile alla ricerca iterativa: partiamo dalla radice, e ci muoviamo verso il basso (a sinistra o a destra) in base al confronto tra la chiave da inserire e le chiavi dei nodi. Quando troviamo una posizione vuota (cioè un riferimento \texttt{null}), inseriamo lì il nuovo nodo.
+
+Come già fatto nelle liste ordinate, consideriamo un \emph{puntatore ausiliario} che ci consenta di individuare la posizione corretta per l'inserimento. Tuttavia, qui abbiamo bisogno di un secondo puntatore, chiamato \texttt{padre}, che rappresenta il nodo immediatamente precedente a quello dove inseriremo il nuovo. Questo è necessario perché, per collegare il nuovo nodo, dobbiamo aggiornare il figlio sinistro o destro del nodo padre. In altre parole, il puntatore \texttt{padre} funge da segugio.
+
+Nel codice che segue, il puntatore \texttt{n} scende lungo l'albero, mentre \texttt{padre} lo segue rimanendo un passo indietro. Quando troviamo la posizione vuota, utilizziamo \texttt{padre} per effettuare l'aggancio.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{inserisci(AlberoRicerca $r$, elemento $d$)$\rightarrow AlberoRicerca$}{
+\SetAlgoVlined
+
+\tcc{Creazione del nuovo nodo}
+$k \leftarrow d.chiave$\;
+$t \leftarrow$ nuovo nodo\;
+$t.chiave \leftarrow k$\;
+$t.altriCampi \leftarrow d.altriCampi$\;
+$t.sx \leftarrow null$\;
+$t.dx \leftarrow null$\;
+\;
+
+\tcc{Ricerca della posizione di inserimento}
+$padre \leftarrow null$\;
+$n \leftarrow r$\;
+\While{$n \neq null$}{
+    $padre \leftarrow n$\;
+    \lIf{$k < n.chiave$}{$n \leftarrow n.sx$}
+    \lElse{$n \leftarrow n.dx$}
+}
+\;
+\tcc{Inserimento}
+\lIf{$padre = null$}{$r \leftarrow t$}
+\lElseIf{$k < padre.chiave$}{$padre.sx \leftarrow t$}
+\Else{$padre.dx \leftarrow t$}
+
+\Return{$r$}
+}
+\caption{Inserimento iterativo in un albero binario di ricerca}
+\end{algorithm}
+
+\begin{note}
+\textbf{Nota:} Il caso particolare da considerare è l'inserimento nel caso di \textbf{albero vuoto}. In questo caso, il puntatore \texttt{padre} rimane \texttt{null}, quindi il nuovo nodo \texttt{t} diventa la nuova radice dell'albero. Questa situazione è gestita con il controllo iniziale:
+\begin{quote}
+\texttt{if padre == null then r = t}
+\end{quote}
+\end{note}
+
+\begin{example}
+Supponiamo di voler inserire la chiave \texttt{21} in un albero già contenente i nodi:
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img64.png}
+\end{figure}
+
+
+Aggiorniamo $padre$ alla radice e confrontiamo $15$ con $21$. Siccome $15<21$, aggiorniamo il puntatore $n$ al figlio destro di 15, ossia $25$.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img65.png}
+\end{figure}
+
+Il puntatore $padre$ si riferirà al nodo di chiave $25$. Siccome $25>21$, aggiorniamo il puntatore $n$ al figlio sinistro $22$:
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img67.png}
+\end{figure}
+
+Aggiorniamo il puntatore $padre$ e confrontiamo $22$ con $21$. Siccome $22 > 21$, aggiorniamo il puntatore $n$ al figlio sinistro $22$.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img68.png}
+\end{figure}
+
+Siccome $n=null$, inseriamo il nodo come figlio del nodo $22$. La posizione (sinistra o destra) del figlio viene ricavata dal confronto tra $22$ e $21$.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img69.png}
+\end{figure}
+\end{example}
+
+Analizziamo il \textbf{numero di confronti}, osservando il comportamento dell'algoritmo. La creazione di un nuovo nodo, così come l'aggancio alla posizione corretta, comporta un numero di operazioni costante. Tuttavia, la parte dell'algoritmo che incide maggiormente sul tempo di esecuzione è quella che determina la posizione in cui il nuovo nodo deve essere inserito. Questa è la parte iterativa (o ricorsiva), in cui si scorre lungo un cammino dell'albero per trovare il punto corretto.
+
+Il numero di confronti (e quindi di passi) necessari per trovare questa posizione dipende dall'\textbf{altezza dell'albero}, indicata con $h$. Dunque, \textbf{il costo dell'inserimento è $O(h)$}, ovvero ha lo stesso ordine di grandezza della ricerca. Questo evidenzia ancora una volta come l'altezza (o profondità) dell'albero sia un parametro fondamentale per valutare le prestazioni degli algoritmi sugli alberi binari di ricerca.
+
+
+\subsection{Cancellazione di un nodo}
+
+Passiamo ora alla cancellazione di un nodo in un albero di ricerca binario. Non tratteremo l'intero pseudocodice, ma analizzeremo le principali problematiche e strategie. La cancellazione in un albero è un'operazione più complessa rispetto, ad esempio, alla cancellazione in una lista.
+
+Nelle liste, anche se il nodo da rimuovere si trova all'interno, possiamo semplicemente modificare il puntatore del nodo precedente per "saltare" quello da cancellare. Negli alberi, invece, la situazione è più articolata: un nodo può avere due sottoalberi figli, e cancellandolo ci ritroveremmo con due rami da gestire, mentre lo spazio per inserirli è solo uno. La cancellazione di un nodo interno lascia quindi due puntatori pendenti, e bisogna trovare un modo efficace per riattaccarli.
+
+\medskip
+\noindent Innanzitutto, per individuare il nodo da cancellare, si utilizza la stessa strategia della ricerca, partendo dalla radice e scendendo a sinistra o destra, a seconda dei confronti tra chiavi. A questo punto possono verificarsi tre casistiche:
+
+\begin{itemize}
+    \item \textbf{Caso 1: Il nodo da cancellare è una foglia}
+
+    Supponiamo di dover cancellare il nodo con chiave \texttt{11}:
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img70.png}
+    \end{figure}
+
+    Effettuiamo la ricerca, partendo dalla radice \texttt{7}. 
+    Una volta trovato il nodo di chiave $11$, la rimozione è semplice: essendo una foglia, si aggiorna il puntatore del padre e si rilascia la memoria.
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img71.png}
+    \end{figure}
+
+    Un caso particolare avviene se il nodo da cancellare è la radice (ed è anche una foglia), l'albero diventa vuoto. Anche questo caso è semplice da gestire: basta aggiornare opportunamente il puntatore alla radice.
+
+    \item \textbf{Caso 2: Il nodo da cancellare ha un unico figlio}
+
+    Supponiamo ora di voler cancellare il nodo con chiave \texttt{1}:
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img72.png}
+    \end{figure}
+
+    Rintracciando il nodo da eliminare, ci accorgiamo che il nodo ha un solo figlio. In questo caso, possiamo "spostare" il figlio al posto del nodo da cancellare, aggiornando il puntatore nel padre. 
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img73.png}
+    \end{figure}
+    Questa operazione mantiene valida la proprietà dell'albero di ricerca binario: ad esempio, tutti i nodi nel sottoalbero sinistro rimangono minori della radice.
+    
+    Supponiamo di voler cancellare il nodo \texttt{27}. Anche in questo caso ha un solo figlio, che verrà collegato direttamente al padre:
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img74.png}
+    \end{figure}
+
+    Il caso particolare avviene se il nodo da eliminare è la radice, perché non esiste un padre a cui collegare direttamente il figlio.
+
+    \item \textbf{Caso 3: Il nodo da cancellare ha due figli}
+
+    Supponiamo di dover cancellare il nodo con chiave \texttt{21}:
+
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img75.png}
+    \end{figure}
+
+    Una volta trovato, la strategia comune è:
+    \begin{itemize}
+        \item Si sostituisce il nodo da cancellare con il nodo avente la chiave più grande del sottoalbero sinistro (massimo sinistro).
+        \item Si rimuove quel nodo massimo, che sarà necessariamente o una foglia o avrà un solo figlio, quindi ricadremo nei casi precedenti.
+    \end{itemize}
+
+    Ciò funziona perché il nodo massimo del sottoalbero sinistro è maggiore di tutti i nodi nel sottoalbero sinisro e minore di qualsiasi nodo nel sottoalbero destro. Quindi, sostituendolo al nodo da cancellare, l'ordinamento viene mantenuto.
+
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img76.png}
+    \end{figure}
+
+    \begin{note}
+        \textbf{Nota bene:} il nodo massimo viene trovato scendendo sempre a destra nel sottoalbero sinistro.
+    \end{note}
+
+    Il caso particolare si verifica se l'albero ammette chiavi duplicate. In questi caso, la tecnica può richiedere adattamenti.
+    
+\end{itemize}
+
+\noindent La complessità dell'operazione di cancellazione dipende dalla \textbf{profondità} del nodo da eliminare, ovvero dall'\textbf{altezza dell'albero}. Infatti, le operazioni di sostituzione e aggiornamento dei puntatori richiedono un numero costante di passi. 
+
+Possiamo quindi concludere che tutte le tre operazioni fondamentali sugli alberi binari di ricerca — \textbf{ricerca}, \textbf{inserimento} e \textbf{cancellazione} — hanno complessità proporzionale all'\textbf{altezza dell'albero}.
+
+
+\begin{example}
+Cominciamo con un albero vuoto e inseriamo progressivamente i seguenti valori: \texttt{15, 11, 13, 22, 24, 18, 16, 20, 10, 19}.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img77.png}
+        \caption{Inserimento di 15 e 11}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img78.png}
+        \caption{Inserimento di 13}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img79.png}
+        \caption{Inserimento di 22}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img80.png}
+        \caption{Inserimento di 24}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img81.png}
+        \caption{Inserimento di 18}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img82.png}
+        \caption{Inserimento di 16}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img83.png}
+        \caption{Inserimento di 20}
+    \end{subfigure}
+    \begin{subfigure}{0.2\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img84.png}
+        \caption{Inserimento di 10}
+    \end{subfigure}
+    \begin{subfigure}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img85.png}
+        \caption{Inserimento di 19}
+    \end{subfigure}
+\end{figure}
+
+Supponiamo di voler cancellare il nodo di chiave $22$. Il nodo ha due figli. Si procede sostituendolo con il massimo del sottoalbero sinistro, ovvero $20$. Si scende nel sottoalbero sinistro di $22$, si individua il nodo con chiave massima (20) scendendo a destra finché possibile. Poi si rimuove $20$, che ha un solo figlio (19), collegando quest'ultimo direttamente a destra di 18.
+\begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img86.png}
+    \end{figure}
+
+Infine, cancelliamo il nodo di chiave $11$: anche questo nodo ha due figli. Si sostituisce con il massimo del suo sottoalbero sinistro, ovvero 10, che viene poi rimosso (caso semplice: nodo foglia).
+    \begin{figure}[H]
+    \centering
+        \includegraphics[width=6cm]{Capitoli/Alberi/images/img87.png}
+    \end{figure}
+\end{example}
+
+
+\subsection{Relazione tra numero di nodi e altezza}
+
+Quando si analizzano le prestazioni di un dizionario basato su alberi binari di ricerca, è naturale chiedersi quale relazione esista tra il numero di nodi $n$ e l'altezza $h$ dell'albero. Poiché le operazioni di ricerca, inserimento e cancellazione dipendono dall'altezza dell'albero, capire come $h$ cresce rispetto a $n$ è fondamentale per stimarne l'efficienza.
+
+\medskip
+\noindent Supponiamo di voler costruire un albero di \textbf{altezza massima}, dati $n$ nodi. Il caso estremo si verifica quando ogni nodo ha un solo figlio (ad esempio tutti a destra). In tal caso, l'albero si riduce a una lista lineare. Questo può accadere, ad esempio, quando i valori da inserire arrivano in ordine crescente: ogni nuovo nodo viene inserito a destra del precedente, e non si sfrutta la struttura gerarchica dell'albero. In tal caso, parliamo di \textbf{albero degenere}.
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.28\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img88.png}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img90.png}
+    \end{subfigure}
+    \caption{Albero di altezza massima (albero degenere)}
+\end{figure}
+
+\noindent Dunque, il \textbf{numero minimo di nodi} di un albero di altezza $h$ è:
+$$
+n_{min} = h+1
+$$
+
+\medskip
+\noindent Viceversa, per \textbf{minimizzare l'altezza} occorre costruire un albero in cui tutti i livelli siano completamente riempiti, cioè un \textbf{albero completo}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Alberi/images/img89.png}
+    \caption{Albero di altezza minima (albero completo)}
+\end{figure}
+
+\noindent Dunque, il \textbf{numero massimo di nodi} di un albero di altezza $h$ è:
+\[
+n_{maz} = 2^{h+1} - 1.
+\]
+
+
+\begin{proof}
+Procediamo per induzione sull'altezza $h$ dell'albero.
+
+\textbf{Caso base:} se $h = 0$, l'albero contiene solo la radice. Applicando la formula otteniamo:
+\[
+2^{0 + 1} - 1 = 2 - 1 = 1,
+\]
+che corrisponde esattamente al numero di nodi.
+
+\textbf{Passo induttivo:} supponiamo che la formula sia vera per tutte le altezze minori di $h$. Consideriamo un albero $T$ di altezza $h$ costituito da una radice e due sottoalberi $T_s$ e $T_d$ di altezza $h-1$. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Alberi/images/img91.png}
+    \caption{Albero $T$}
+\end{figure}
+
+Per massimizzare il numero di nodi, assumiamo che anche $T_s$ e $T_d$ siano alberi completi. Per ipotesi induttiva, ciascuno dei sottoalberi ha $2^{h-1+1} - 1$ nodi, ossia $2^h-1$ nodi. Quindi:
+
+\[
+\#\text{nodi}(T) = 1 + \#\text{nodi}(T_s) + \#\text{nodi}(T_d) = 1 + (2^h - 1) + (2^h - 1) = 2^{h+1} - 1.
+\]
+\end{proof}
+
+\noindent Dunque, abbiamo stabilito che:
+\[
+h + 1 \leq n \leq 2^{h+1} - 1.
+\]
+Da cui, attraverso delle manipolazioni logaritmiche, otteniamo:
+\[
+\log_2(n + 1) - 1 \leq h \leq n - 1.
+\]
+dove:
+\begin{itemize}
+    \item $\log_2(n+1) - 1$ rappresenta l'altezza di un albero completo (caso ottimale).
+    \item $n - 1$ rappresenta l'altezza di un albero degenere, ovvero una lista (caso pessimo).
+\end{itemize}
+
+\medskip
+\noindent Dal momento che le operazioni sugli alberi binari di ricerca (ricerca, inserimento, cancellazione) dipendono da $h$, possiamo concludere che nel \textbf{caso peggiore} (albero degenere) il costo delle operazioni diventa:
+\[
+O(n),
+\]
+pari a quello di una lista non ordinata. Questo è inefficiente, soprattutto considerando che un array ordinato permette una ricerca binaria in tempo $O(\lg n)$. È dunque fondamentale evitare che l'albero degeneri in una lista, e questo pone le basi per lo studio di strutture più sofisticate, che garantiscono prestazioni logaritmiche anche nel caso peggiore.
+
+\section{Alberi perfettamente bilanciati}
+
+Introduciamo ora la definizione di \emph{albero perfettamente bilanciato}. L'idea intuitiva è di "pesare" i sottoalberi sinistro e destro rispetto a ogni nodo, come se fossero su una bilancia. Il peso è rappresentato dal numero di nodi contenuti nel sottoalbero.
+
+\begin{definition}[Albero perfettamente bilanciato]
+Un albero binario è detto \emph{perfettamente bilanciato} quando, per ogni nodo, la differenza in valore assoluto tra il numero di nodi del sottoalbero sinistro e quello del sottoalbero destro è al massimo 1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Alberi/images/img92.png}
+    \caption{Esempio di albero perfettamente bilanciato}
+\end{figure}
+\end{definition}
+
+
+\begin{example}
+Consideriamo i seguenti alberi:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Alberi/images/img93.png}
+\end{figure}
+
+Il primo albero è perfettamente bilanciato, mentre il secondo no: il sottoalbero sinistro ha 5 nodi e quello destro 3.
+
+Consideriamo un altro caso:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=3cm]{Capitoli/Alberi/images/img94.png}
+\end{figure}
+
+Anche se la radice ha 3 nodi a sinistra e 2 a destra,il figlio sinistro ha 2 nodi a sinistra e 0 a destra. Quindi non è perfettamente bilanciato.
+\end{example}
+
+\noindent Supponiamo di voler costruire un albero perfettamente bilanciato con un numero fissato $n$ di nodi. Possiamo utilizzare un approccio ricorsivo:
+
+\begin{itemize}
+  \item Assegniamo un nodo alla radice.
+  \item Dividiamo i restanti $n-1$ nodi tra il sottoalbero sinistro e quello destro, cercando di bilanciare il numero di nodi nei due sottoalberi.
+  \item Ripetiamo ricorsivamente lo stesso procedimento per ciascun sottoalbero.
+\end{itemize}
+
+\begin{example}
+Costruiamo un albero perfettamente bilanciato con $n=10$ nodi.
+
+Un nodo viene assegnato alla radice: ne rimangono 9. Possiamo distribuirli come 5 a sinistra e 4 a destra. Procediamo poi ricorsivamente su entrambi i sottoalberi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img95.png}
+\end{figure}
+\end{example}
+
+\noindent Supponiamo ora di avere i seguenti valori ordinati: $1, 2, 4, 5, 6, 7, 8$, ovvero $n = 7$. Vogliamo costruire un albero di ricerca binario perfettamente bilanciato.
+
+\begin{itemize}
+  \item Per ottenere un bilanciamento simmetrico, scegliamo il valore mediano come radice. In questo caso, il valore mediano è $5$.
+  \item A sinistra abbiamo i valori $1, 2, 4$ (mediano: $2$); a destra i valori $6, 7, 8$ (mediano: $7$).
+  \item Ricostruiamo ricorsivamente i sottoalberi usando i rispettivi mediani.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{Capitoli/Alberi/images/img96.png}
+    \caption{Albero di ricerca binario perfettamente bilanciato con 7 nodi}
+\end{figure}
+
+\noindent Questo è l'unico albero perfettamente bilanciato che possiamo costruire con 7 nodi ordinati. Per valori del tipo $2^{h+1} - 1$, esiste una sola configurazione perfetta.
+
+\begin{property}
+Gli alberi perfettamente bilanciati hanno altezza proporzionale al logaritmo del numero di nodi, ovvero $\Theta(\lg n)$, poiché occupano in maniera completa tutti i livelli dell'albero.
+\end{property}
+
+\begin{example}
+Consideriamo l'albero con i seguenti valori: $6, 8, 7, 4, 2, 5$. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img97.png}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Albero di ricerca}: sì, perché per ogni nodo, i valori nel sottoalbero sinistro sono minori e quelli nel sottoalbero destro sono maggiori.
+  \item \textbf{Perfettamente bilanciato}: sì, ogni nodo ha sottoalberi la cui differenza di numero di nodi è al massimo 1.
+\end{itemize}
+
+\noindent Supponiamo ora di voler inserire il valore $1$ in questo albero. Il nuovo nodo finirebbe in fondo alla catena sinistra. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\linewidth]{Capitoli/Alberi/images/img98.png}
+\end{figure}
+
+\noindent In questo modo, l'albero risultante non è più perfettamente bilanciato, poiché la differenza tra il numero di nodi nei sottoalberi della radice supera 1. 
+\end{example}
+
+\noindent Come evidenziato nell'esempio precedente, le operazioni di inserimento o cancellazione possono facilmente compromettere il bilanciamento dell'albero. Per \textbf{ripristinare il bilanciamento}, è necessario però ricostruire l'intera struttura nella sua unica configurazione perfettamente bilanciata. Questo comporta una \emph{ristrutturazione completa}, in cui tutti i nodi devono essere riposizionati. Di conseguenza, nel caso peggiore, un singolo inserimento può richiedere un tempo proporzionale al numero totale di nodi, ossia $O(n)$. Tale complessità è insoddisfacente, in quanto equiparabile al costo delle operazioni di inserimento in un array ordinato, che anch'esse richiedono $O(n)$ nel caso peggiore.
+
+
+\medskip
+\noindent Quindi, nonostante gli alberi perfettamente bilanciati siano ottimali per le operazioni di ricerca (grazie alla loro altezza logaritmica), sono estremamente inefficienti per operazioni dinamiche come inserimenti o cancellazioni. Ogni modifica potrebbe richiedere il ribilanciamento dell'intera struttura.
+
+
+\begin{note}
+\textbf{Ricorda:} se un albero è \textit{perfettamente bilanciato} non è detto che questo sia \textit{completo}.
+
+Un albero \emph{completo} è un albero in cui il numero totale di nodi è esattamente $2^{h+1} - 1$. Tuttavia, la definizione di albero \emph{perfettamente bilanciato} è più generale: si basa sulla distribuzione uniforme dei nodi tra i sottoalberi di ogni nodo, non sul numero complessivo.
+\end{note}
+
+\section{Alberi bilanciati in altezza (AVL)}
+
+L'inserimento in un albero può avere un costo elevato se l'albero è perfettamente bilanciato. Pertanto, si preferisce adottare una condizione di bilanciamento più debole, ovvero quella degli \textbf{alberi bilanciati in altezza}, detti anche \textbf{alberi AVL}.
+
+\begin{definition}[Albero bilanciato in altezza (AVL)]
+Un albero è detto bilanciato in altezza (o AVL) quando, per ogni suo nodo, la differenza in valore assoluto tra le altezze dei sottoalberi sinistro e destro è al massimo 1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\linewidth]{Capitoli/Alberi/images/img99.png}
+    \caption{Esempio di albero bilanciato in altezza (AVL)}
+\end{figure}
+\end{definition}
+
+\begin{example}
+Consideriamo i seguenti alberi:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{Capitoli/Alberi/images/img100.png}
+\end{figure}
+
+L'albero a sinistra della figura è bilanciato in altezza, ma non perfettamente. Quello a destra non è bilanciato.
+\end{example}
+
+\begin{property}
+Se un albero è perfettamente bilanciato, allora è anche AVL:
+\[
+\text{perfettamente bilanciato} \Rightarrow \text{AVL}
+\]
+\end{property}
+
+\noindent Con questa definizione rilassata, ci interroghiamo se l'altezza di un albero resta logaritmica o meno. In particolare, vogliamo conoscere il \textbf{numero minimo} e il \textbf{numero massimo} di nodi che può avere un albero AVL di altezza $h$.
+
+\medskip
+\noindent Per calcolare il \textbf{numero massimo} di nodi consideriamo un albero \textit{completo}. Un albero completo è un AVL secondo la nostra definizione, quindi il numero massimo di nodi è il medesimo di prima:
+
+\[
+n_{max}(h) = 2^{h+1} - 1
+\]
+
+\medskip
+\noindent Ci interessa ora determinare il \textbf{numero minimo} di nodi in un albero AVL di altezza fissata $h$. Questo perché vogliamo evitare che l'albero degeneri in una lista lineare, pur rispettando la condizione di bilanciamento AVL. Costruiamo quindi, per ogni altezza $h$, un albero AVL con il minimo numero possibile di nodi.
+
+\begin{itemize}
+    \item Per $h = 0$, abbiamo solo la radice. Lo chiamiamo $T_0$, e ha $n_0 = 1$ nodo.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.45\linewidth]{Capitoli/Alberi/images/img101.png}
+    \end{figure}
+    \item Per $h = 1$, mettiamo la radice e un solo figlio. Lo chiamiamo $T_1$, e ha $n_1 = 2$ nodi.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.45\linewidth]{Capitoli/Alberi/images/img102.png}
+    \end{figure}
+    \item Per $h = 2$, dobbiamo aggiungere almeno due figli per rispettare la condizione di bilanciamento. Otteniamo $T_2$ con $n_2 = 4$ nodi.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.45\linewidth]{Capitoli/Alberi/images/img103.png}
+    \end{figure}
+    \item Per $h = 3$, partendo da $T_2$, aggiungiamo nodi per mantenere il bilanciamento. Alla fine otteniamo $T_3$ con $n_3 = 7$ nodi.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.45\linewidth]{Capitoli/Alberi/images/img104.png}
+    \end{figure}
+\end{itemize}
+
+\noindent Osserviamo che i sottoalberi che compongono $T_3$ sono a loro volta $T_2$, $T_1$ in posizioni diverse. Questo suggerisce una costruzione ricorsiva. 
+
+In generale, per un'altezza generica $h$, possiamo procedere nello stesso modo e costruire un albero $T_h$ come segue: esso è composto da una radice con due sottoalberi, uno sinistro $T_{h-1}$ e uno destro $T_{h-2}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\linewidth]{Capitoli/Alberi/images/img105.png}
+\caption{Albero di Fibonacci}
+\end{figure}
+
+Questi alberi vengono chiamati \textbf{alberi di Fibonacci} perché ricordano la famosa successione di Fibonacci: ogni albero è costruito combinando i due alberi precedenti. 
+
+\begin{property}
+L'albero di Fibonacci di altezza $h$ è un albero AVL con il minimo numero di nodi possibile per quell'altezza.
+\end{property}
+
+\noindent Siccome l'albero AVL con il numero minimo di nodi è l'\textbf{albero di Fibonacci}, andiamo ora a calcolarne il numero di nodi. Indichiamo con $n_h$ il numero di nodi di un albero di Fibonacci di altezza $h$. Possiamo definire la seguente relazione ricorsiva:
+
+\[
+n_h = 
+\begin{cases}
+1 & \text{se } h = 0 \\
+2 & \text{se } h = 1 \\
+1 + n_{h-1} + n_{h-2} & \text{se } h > 1
+\end{cases}
+\]
+
+Vogliamo dimostrare che:
+
+\[
+n_h = F_{h+3} - 1
+\]
+
+dove $F_k$ rappresenta il $k$-esimo numero di Fibonacci, definito da:
+
+\[
+F_1 = F_2 = 1,\quad F_k = F_{k-1} + F_{k-2} \text{ per } k > 2
+\]
+
+\begin{proof}
+Procediamo per induzione su $h$.
+\begin{itemize}
+\item{\textbf{Caso base}:}
+\begin{itemize}
+    \item Per $h = 0$: $F_3 - 1 = 2 - 1 = 1 = n_0$
+    \item Per $h = 1$: $F_4 - 1 = 3 - 1 = 2 = n_1$
+\end{itemize}
+
+\item{\textbf{Passo induttivo}:} supponiamo che valga per $h-1$ e $h-2$, cioè:
+\[
+n_{h-1} = F_{h+2} - 1,\quad n_{h-2} = F_{h+1} - 1
+\]
+Allora:
+\[
+n_h = 1 + n_{h-1} + n_{h-2} \stackrel{ip. induttiva}{=} 1 + (F_{h+2} - 1) + (F_{h+1} - 1) = F_{h+2} + F_{h+1} - 1
+\]
+\[
+= F_{h+3} - 1
+\]
+per definizione della successione di Fibonacci. 
+\end{itemize}
+
+Quindi la formula è verificata.
+\end{proof}
+
+\noindent Dunque, abbiamo stabilito che 
+\(
+n_h = F_{h+3} - 1
+\)
+è il numero minimo di nodi in un albero AVL di altezza $h$. Ricordiamo ora un'approssimazione ben nota per i numeri di Fibonacci:
+\[
+F_n \approx \frac{\Phi^n}{\sqrt{5}}, \quad \text{dove } \Phi \approx 1.618
+\]
+
+Sostituendo nella nostra formula:
+\[
+n_h \approx \frac{\Phi^{h+3}}{\sqrt{5}} \Rightarrow \sqrt{5} n_h \approx \Phi^{h+3}
+\]
+\[
+\Rightarrow h + 3 \approx \log_{\Phi}(\sqrt{5}n_h) = \log_{\Phi} \sqrt{5} + \log_{\Phi} n_h
+\]
+
+Poiché $\log_{\Phi} \sqrt{5}$ è una costante, possiamo concludere che:
+\[
+h = \Theta(\log n)
+\]
+
+\noindent Siccome anche l'altezza minima di un albero AVL è dell'ordine del logaritmo del numero di nodi, possiamo concludere che \textbf{l'altezza di un albero AVL è dell'ordine del logaritmo del numero di nodi}, analogamente a quanto accade negli alberi perfettamente bilanciati. Di conseguenza, anche l'operazione di \textbf{ricerca} avviene in tempo logaritmico.
+
+\subsection{Inserimento negli alberi AVL}
+
+Gli alberi perfettamente bilanciati sono stati abbandonati perché l'inserimento richiedeva spesso una ristrutturazione completa dell'albero. Con gli alberi AVL, invece, possiamo eseguire un inserimento mantenendo l'albero bilanciato con operazioni locali.
+
+\subsubsection{Sbilanciamento a sinistra nel sottoalbero sinistro}
+Supponiamo di voler inserire la chiave 11 nell'albero AVL mostrato in figura:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Alberi/images/img106.png}
+\end{figure}
+
+Dopo l'inserimento, l'albero perde la proprietà AVL: la radice ha un sottoalbero sinistro di altezza 3 e uno destro di altezza 1, con differenza assoluta pari a 2. Per ripristinare il bilanciamento, possiamo applicare un'operazione di \textbf{rotazione a destra}. In altre parole, la radice (25) scende con il suo sottoalbero destro. Il nodo 12 sale e diventa la nuova radice. Il sottoalbero destro di 12 (13) diventa il sottoalbero sinistro di 25.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Capitoli/Alberi/images/img107.png}
+    \caption{Rotazione a destra}
+\end{figure}
+
+\medskip
+\noindent In generale, se a seguito di un inserimento si verifica uno \textbf{sbilanciamento a sinistra nel sottoalbero sinistro}, per riequilibrare la struttura si effettua una rotazione a destra:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img108.png}
+    \caption{Sbilanciamento a sinistra nel sottoalbero sinistro}
+\end{figure}
+
+\begin{itemize}
+    \item Il nodo $A$ scende e diventa figlio destro di $B$.
+    \item Il nodo $B$ sale e diventa la nuova radice del sottoalbero.
+    \item Il sottoalbero $T2$, che era figlio destro di $B$, diventa figlio sinistro di $A$.
+\end{itemize}
+
+\noindent La rotazione è un'operazione locale che coinvolge solo alcuni puntatori (del nodo sbilanciato e dei suoi figli) e preserva l'ordinamento dell'albero. Il costo è quindi $O(1)$.
+
+\medskip
+\noindent Dopo la rotazione, i sottoalberi risultano bilanciati: la differenza di altezza tra i figli sinistro e destro di ogni nodo non supera 1, quindi l'albero è ancora un \emph{albero AVL}. Inoltre, l'ordine delle chiavi è quindi rispettato, e l'albero resta un \emph{albero binario di ricerca}.
+
+\begin{note}
+    \textbf{Ricorda:} per rendere l'operazione di rotazione efficiente, si può mantenere in ogni nodo il cosiddetto \textbf{fattore di bilanciamento}, definito come la differenza tra l'altezza del sottoalbero sinistro e quella del sottoalbero destro. Questo consente di identificare rapidamente i nodi sbilanciati durante l'inserimento e di intervenire tempestivamente con la rotazione corretta. 
+\end{note}
+
+\subsubsection{Sbilanciamento a destra nel sottoalbero sinistro}
+Supponiamo di partire da un albero in cui viene inserito il nodo con chiave 14.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{Capitoli/Alberi/images/img109.png}
+\end{figure}
+
+L'albero risulta ora sbilanciato: il sottoalbero sinistro della radice (15) è sbilanciato a destra. Per correggere questo tipo di sbilanciamento, è necessario eseguire due rotazioni:
+
+\begin{enumerate}
+    \item \textbf{Rotazione sinistra sul figlio sinistro del nodo sbilanciato} (cioè sul nodo 12). Questa operazione fa "salire" il nodo 13, che si porta dietro il nodo 14 come figlio destro. Il nodo 12 scende e mantiene il sottoalbero sinistro (es. 8).
+    
+    \item \textbf{Rotazione destra sul nodo sbilanciato} (cioè sul nodo 15). Ora che 13 è diventato il figlio sinistro di 15, la rotazione destra fa salire 13 a radice del sottoalbero, fa scendere 15 come figlio destro e sistema i sottoalberi 14 e 25. Il nodo 13 eredita 12 come figlio sinistro e mantiene la struttura AVL.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Capitoli/Alberi/images/img110.png}
+\end{figure}
+
+Nel caso generale, se a seguito di un inserimento si verifica uno \textbf{sbilanciamento a destra nel sottoalbero sinistro}, per riequilibrare la struttura si effettuano due passaggi:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Capitoli/Alberi/images/img111.png}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Rotazione a sinistra di perno $B$}:
+\begin{itemize}
+    \item $C$ sale.
+    \item $T_2$ resta nella sua posizione.
+    \item $B$ scende e mantiene $T_1$.
+\end{itemize}
+
+\item \textbf{Rotazione a destra di perno $A$}:
+\begin{itemize}
+    \item $C$ sale di nuovo.
+    \item $A$ scende, mantenendo $T_4$.
+    \item $B$ e $A$ restano ordinati e ben collegati ai sottoalberi.
+\end{itemize}
+\end{enumerate}
+
+
+\noindent Tutte queste operazioni sono \textbf{locali}, ovvero coinvolgono solo i nodi sul cammino dell'inserimento. Pertanto, \textbf{la rotazione avviene in tempo costante}, ovvero $O(1)$.
+Dunque, manipolando un numero costante di puntatori, il ribilanciamento dell'albero AVL ha un costo costante $O(1)$ . Inoltre, l'ordine delle chiavi è preservato, quindi l'albero risultante è ancora un \textbf{albero binario di ricerca}, oltre che un \textbf{albero AVL}. 
+
+\begin{note}
+    \textbf{Ricorda:} quando ci sono più nodi sbilanciati lungo il cammino, si corregge sempre per primo quello \textit{più in basso}.
+\end{note}
+
+
+\begin{example}
+Supponiamo di voler costruire un albero AVL partendo da un albero vuoto, inserendo progressivamente le seguenti chiavi:
+
+\[
+15,\ 10,\ 6,\ 7,\ 8,\ 3,\ 4
+\]
+
+Ricordiamo che non è efficiente costruire prima un albero di ricerca binaria e poi trasformarlo in un albero AVL, poiché le operazioni intermedie potrebbero avere costi elevati. Vogliamo invece mantenere la proprietà AVL ad ogni inserimento, sistemando l'albero man mano che inseriamo i nodi.
+
+\begin{enumerate}
+    \item Inseriamo \textbf{15}: l'albero contiene un solo nodo, quindi è un AVL.
+    
+    \item Inseriamo \textbf{10}: va a sinistra di 15. Anche questo è ancora un AVL.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.2\textwidth]{Capitoli/Alberi/images/img112.png}
+    \end{figure}
+    
+    \item Inseriamo \textbf{6}: va a sinistra di 10. Ora l'albero è sbilanciato nel sottoalbero sinistro del sottoalbero sinistro. Applichiamo una rotazione a destra. Il nodo centrale, 10, diventa la nuova radice, con 6 e 15 come figli sinistro e destro, rispettivamente.
+    \begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img113.png}
+        \end{subfigure}
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img114.png}
+        \end{subfigure}
+    \end{figure}
+    
+    \item Inseriamo \textbf{7}: va a sinistra di 10, ma a destra di 6. L'albero resta bilanciato.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.2\textwidth]{Capitoli/Alberi/images/img115.png}
+    \end{figure}
+    
+    \item Inseriamo \textbf{8}: va a destra di 7, e quindi nel sottoalbero destro di 6. Il nodo \textbf{6} ora è sbilanciato nel sottoalbero destro, quindi si applica una rotazione sinistra-destra, con 7 che diventa radice del sottoalbero, 6 a sinistra e 8 a destra. La parte superiore dell'albero (radice 10) resta invariata.
+    \begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img117.png}
+        \end{subfigure}
+    \end{figure}
+
+    \item Inseriamo \textbf{3}: va a sinistra di 6. Il nodo \textbf{10} ora è sbilanciato nel sottoalbero sinistro. Il nodo 7 sale, portandosi dietro 6 e 3 a sinistra, e 10 scende, mantenendo come sottoalbero destro 15. L'8, che era figlio destro di 7, ora diventa figlio sinistro di 10. L'albero è di nuovo bilanciato.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\textwidth]{Capitoli/Alberi/images/img118.png}
+    \end{figure}
+    
+    \item Inseriamo \textbf{4}: va a destra di 3. Il nodo \textbf{6} è ora sbilanciato nel sottoalbero sinistro a destra. Si applica una rotazione sinistra su 3 e poi una rotazione destra su 6. Dopo la prima rotazione, il sottoalbero diventa 6 $\rightarrow$ 4 $\rightarrow$ 3. Dopo la seconda, si ottiene 4 come nuova radice del sottoalbero, con 3 a sinistra e 6 a destra. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img120.png}
+    \end{figure}
+\end{enumerate}
+
+Come si può osservare, ad ogni inserimento controlliamo e correggiamo eventuali sbilanciamenti con operazioni locali (rotazioni), mantenendo sempre l'albero in uno stato bilanciato.
+\end{example}
+
+\medskip
+\noindent In sintesi, gli alberi AVL rappresentano strutture dati efficienti per l'implementazione di dizionari, in quanto consentono di eseguire le operazioni di \textbf{inserimento}, \textbf{ricerca} e \textbf{cancellazione} in un numero \textit{logaritmico} di passi.
+Assumendo che ciascun confronto richieda tempo costante, e che in ogni passo venga effettuato un numero costante di confronti, il tempo complessivo per ciascuna operazione risulterà essere $O(\log n)$.
+\begin{table}[h]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        & Array ordinato & Alberi AVL \\
+        \hline
+        Ricerca & \scriptsize{binaria:} \(\Theta(\lg n)\) & \(\Theta(\lg n)\) \\
+        Inserimento & \(\Theta(n)\) & \(\Theta(\lg n)\) \\
+        Cancellazione & \(\Theta(n)\) & \(\Theta(\lg n)\) \\
+        \hline
+    \end{tabular}
+    \caption{Confronto tra Array ordinato e Alberi AVL}
+    \label{tab:confronto-array-avl}
+\end{table}
+
+\begin{note}
+    \textbf{Ricorda:} esistono molte altre strutture bilanciate (es. alberi rosso-neri), ognuna con diverse proprietà e condizioni di bilanciamento. Gli AVL sono una delle prime e più notevoli strutture auto-bilancianti per alberi binari di ricerca.
+\end{note}
+
+\section{Alberi 2-3 di ricerca}
+
+Introduciamo il concetto di alberi 2-3:
+\begin{definition}[Alberi 2-3]
+Un albero 2-3 è un albero in cui:
+\begin{itemize}
+    \item ogni nodo interno ha 2 o 3 figli;
+    \item tutte le foglie si trovano allo stesso livello.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img129.png}
+    \caption{Esempi di alberi 2-3}
+\end{figure}
+\end{definition}
+
+
+Il nome "2-3" deriva proprio dal fatto che ogni nodo interno ha due o tre figli. Inoltre, tutte le foglie si trovano allo stesso livello: sono strutture estremamente regolari. Ad esempio, un albero in cui la radice ha due figli può assomigliare ad un albero binario completo, mentre con tre figli si costruisce un albero ternario.
+
+\medskip
+\noindent Per analizzare il bilanciamento di questi alberi, consideriamo il numero minimo e massimo di nodi e foglie in funzione dell'altezza \( h \). In particolare:
+\begin{itemize}
+    \item Per calcolare il \textbf{numero minimo} di nodi e di foglie, consideriamo un \emph{albero binario completo}, in cui ogni nodo interno ha esattamente 2 figli.
+    \item Per determinare il \textbf{numero massimo} di nodi e di foglie, consideriamo un \emph{albero ternario completo}, in cui ogni nodo interno ha esattamente 3 figli.
+\end{itemize}
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        & Minimo & Massimo \\
+        \hline
+        Numero di nodi & \(2^{h+1}-1\) & \(\frac{3^{h+1}-1}{2}\) \\
+        Numero di foglie & \(2^h\) & \(3^h\) \\
+        \hline
+    \end{tabular}
+    \caption{Numero minimo e massimo di nodi e foglie in un albero 2-3 di altezza \( h \)}
+\end{table}
+
+Consideriamo il numero di foglie \(n\) nei due casi. Poiché esso è compreso tra \( 2^h \) e \( 3^h \), otteniamo:
+
+\[
+2^h \leq n \leq 3^h
+\]
+
+Applicando il logaritmo:
+
+\[
+\log_3 n \leq h \leq \log_2 n
+\]
+
+Pertanto, l'altezza è logaritmica rispetto al numero di foglie:
+
+\[
+h = \Theta(\log n)
+\]
+
+\begin{exercise}
+    Dimostra in maniera induttiva che il numero massimo di nodi e foglie è rispettivamente $\frac{3^{h+1}-1}{2}$ e $3^h$.
+\end{exercise}
+
+\medskip
+\noindent Vogliamo però utilizzare gli \textbf{alberi 2-3} per implementare il tipo dizionario, analogamente a quanto fatto con gli alberi di ricerca. Dunque, consideriamo gli \textbf{alberi 2-3 di ricerca}.
+
+\begin{definition}[Alberi 2-3 di ricerca]
+    Un albero 2-3 di ricerca è un albero 2-3 in cui:
+    \begin{itemize}
+        \item i dati sono memorizzati \textbf{esclusivamente nelle foglie}, in ordine non decrescente da sinistra verso destra.
+        \item i nodi interni contengono alcune chiavi, utilizzate come
+\textbf{informazioni di instradamento} per guidare la ricerca
+    \end{itemize}
+\end{definition}
+
+Le chiavi presenti nei nodi interni dipendono dalla loro struttura, in particolare dal numero di figli che ciascun nodo possiede:
+\begin{itemize}
+    \item Un nodo con \textbf{2 figli} contiene una sola chiave \( x \), la più grande del sottoalbero sinistro.
+    \item Un nodo con \textbf{3 figli} contiene due chiavi \( x, y \), rispettivamente la più grande del sottoalbero sinistro e quella del sottoalbero centrale.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img130.png}
+    \caption{Organizzazione dei nodi interni di un albero 2-3 di ricerca}
+\end{figure}
+
+\subsection{Rappresentazione}
+Esistono due tipi principali di nodi: \textbf{nodi foglia} e \textbf{nodi interni}.
+
+\begin{itemize}
+    \item \textbf{Nodi foglie}: siccome le foglie contengono \textbf{solo i dati}, non hanno quindi bisogno di puntatori verso i figli. Ogni foglia contiene la chiave (o le chiavi, a seconda dell'applicazione) e, eventualmente, altri campi informativi. Queste strutture possono essere anche molto grandi, in quanto rappresentano i record completi.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.2\textwidth]{Capitoli/Alberi/images/img132.png}
+    \end{figure}
+
+    \item \textbf{Nodi interni}: i nodi interni hanno il compito di guidare la ricerca e non contengono dati completi, ma solo \textbf{chiavi di instradamento}. Devono essere in grado di contenere:
+        \begin{itemize}
+            \item fino a \textbf{due chiavi}: la più grande del sottoalbero sinistro (\(x\)) e, se presente, la più grande del sottoalbero centrale (\(y\));
+            \item \textbf{tre puntatori} a figli: verso il sottoalbero sinistro, centrale (eventualmente inutilizzato nei nodi con solo due figli), e destro.
+        \end{itemize}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img133.png}
+    \end{figure}
+\end{itemize}
+
+Per facilitare le operazioni di \textbf{inserimento} e di \textbf{cancellazione}, può essere utile memorizzare anche un \textbf{puntatore verso il padre} in ogni nodo interno. Questo permette, dopo la discesa nella fase di ricerca, di risalire nell'albero per aggiornare la struttura.
+
+
+\subsection{Ricerca}
+La ricerca in un albero 2-3 di ricerca parte sempre dalla radice e prosegue verso il basso seguendo le informazioni di \textbf{instradamento} contenute nei nodi interni. Tali informazioni permettono di decidere in quale sottoalbero continuare la ricerca.
+
+\medskip
+\noindent Supponiamo di trovarci in un \textbf{nodo interno con due figli}, che contiene una sola chiave \( x \), pari al valore più grande del sottoalbero sinistro. Vogliamo cercare una chiave \( z \). Allora il criterio è il seguente:
+
+\begin{itemize}
+    \item Se \(  z \leq x \), la ricerca prosegue nel \textbf{sottoalbero sinistro};
+    \item Se \( z > x \), la ricerca prosegue nel \textbf{sottoalbero destro}.
+\end{itemize}
+
+Ora supponiamo di trovarci in un \textbf{nodo interno con tre figli}, che contiene due chiavi \( x \) e \( y \). Il processo di ricerca della chiave \( z \) si svolge così:
+
+\begin{itemize}
+    \item Se \( z \leq x \), la ricerca continua nel \textbf{sottoalbero sinistro};
+    \item Altrimenti, se \( Z \leq y \), la ricerca continua nel \textbf{sottoalbero centrale};
+    \item Altrimenti, la ricerca continua nel \textbf{sottoalbero destro}.
+\end{itemize}
+
+\begin{example}
+Consideriamo l'albero illustrato in figura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img131.png}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Cerca 9:}
+    $\circled{13} \rightarrow \circled{7} \rightarrow \circled{9} \rightarrow \boxed{9}$.
+    \item \textbf{Cerca 29:} 
+    $\circled{13} \rightarrow \ovalbox{23-28} \rightarrow \ovalbox{30-32} \rightarrow null$.
+    \item \textbf{Cerca 4:} 
+    $\circled{13} \rightarrow \circled{7} \rightarrow \ovalbox{2-5} \rightarrow null$.
+    \item \textbf{Cerca 25:} $\circled{13} \rightarrow \ovalbox{23-28} \rightarrow \circled{25} \rightarrow \boxed{25}$.
+\end{itemize}
+\end{example}
+
+Poiché tutte le informazioni (i dati) sono memorizzate esclusivamente nelle foglie, per effettuare una ricerca dobbiamo scendere fino ad esse. Ad ogni passo, il numero di confronti da eseguire è al massimo due, a seconda che il nodo corrente contenga una o due chiavi.
+
+Tuttavia, l'altezza dell'albero è \textbf{logaritmica} rispetto al numero di foglie \( n \), quindi il numero di passi necessari per completare una ricerca è dell'ordine di:
+
+\[
+\text{Numero di passi per la ricerca} = \Theta(h) = \Theta(\lg n)
+\]
+
+Pertanto, la ricerca in un albero 2-3 è sempre efficiente. Questa efficienza è garantita da una condizione di \textbf{bilanciamento} diversa da quella degli alberi AVL, ma ottenuta grazie a una struttura organizzata in modo differente.
+
+\subsection{Inserimento di un nodo}
+
+Vediamo ora come avviene l'inserimento di una nuova chiave in un albero 2-3. A differenza degli alberi binari di ricerca, dove si cerca una posizione libera in fondo per inserire il nuovo nodo, qui l'inserimento segue una strategia differente.
+
+\medskip
+\noindent Supponiamo di voler inserire la chiave \(6\) nel seguente albero:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img135.png}
+\end{figure}
+
+Si procede partendo dalla radice. Confrontiamo \(6\) con la prima chiave del nodo: \(6 \leq 7\), quindi scendiamo nel sottoalbero sinistro. Confrontiamo \(6\) con la prima chiave del nuovo nodo: \(6 > 2\), quindi non andiamo nel sottoalbero sinistro.
+
+A questo punto siamo arrivati in un nodo i cui figli sono foglie. Poiché questo nodo ha solo due figli, possiamo inserire il nuovo nodo come figlio centrale. Aggiorniamo quindi le chiavi del nodo inserendo \(2\) e \(6\). Le informazioni del padre rimangono invariate.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img136.png}
+\end{figure}
+
+\medskip
+\noindent Supponiamo ora di voler inserire \(16\). Si parte nuovamente dalla radice e si scende seguendo le chiavi. Si scende nel sottolbero centrale. Nel nodo raggiunto troviamo già tre figli. Non è quindi possibile aggiungerne un quarto. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img134.png}
+\end{figure}
+
+\noindent In questo caso, si esegue un'operazione chiamata \textbf{split}. Lo \textit{split} consiste in:
+\begin{enumerate}
+    \item Suddividere i quattro figli (in ordine) in due gruppi da due.
+    \item Creare due nuovi nodi con i figli divisi.
+    \item Promuovere una chiave al nodo padre e aggiornare i relativi puntatori.
+\end{enumerate}
+
+Nel nostro esempio, i figli erano: \(11, 15, 16, 22\). Dopo lo split:
+\begin{itemize}
+    \item Un nodo conterrà \(11, 15\) e avrà chiave di instradamento \(15\);
+    \item L'altro conterrà \(16, 22\) e avrà chiave \(22\).
+\end{itemize}
+
+La chiave \(15\) viene promossa al nodo padre. Quando anche il padre è pieno, lo split si propaga verso l'alto: esegue un secondo split sui nodi del livello superiore.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Alberi/images/img137.png}
+    \caption{Aggiornamento albero 2-3 a seguito di uno split}
+\end{figure}
+
+A differenza di altri alberi, gli alberi 2-3 \textbf{crescono verso l'alto} durante gli inserimenti. I nodi vengono suddivisi e nuove radici vengono create se necessario. Questo meccanismo garantisce che la profondità dell'albero rimanga bilanciata.
+
+\begin{note}
+    \textbf{Nota bene:} Durante l'inserimento, può essere necessario risalire verso l'alto per aggiornare le chiavi nei nodi interni o per effettuare degli split. Per questo motivo, è utile che ogni nodo interno contenga anche un \textbf{puntatore al nodo padre}, permettendo una navigazione bidirezionale.
+\end{note}
+
+
+Dunque, l'inserimento si compone di due fasi:
+\begin{itemize}
+    \item Una discesa per trovare la posizione in cui inserire la nuova chiave;
+    \item Una risalita per aggiornare i nodi o eseguire eventuali split.
+\end{itemize}
+
+Poiché l'altezza dell'albero è \( {O}(\log n) \), il costo dell'inserimento rimane \textbf{logaritmico} anche nel caso peggiore.
+
+\begin{example}
+In questo esempio, partiamo da un albero 2-3 vuoto e inseriamo progressivamente una sequenza di chiavi. Questo permette di comprendere passo dopo passo il comportamento dell'inserimento e degli \textit{split}. La sequenza da inserire è:
+
+\[
+15,\ 10,\ 4,\ 6,\ 8,\ 7,\ 5,\ 11,\ 2
+\]
+
+\begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img138.png}
+            \caption{Inserimento di 15 e 10}
+        \end{subfigure}
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img139.png}
+            \caption{Inserimento di 4}
+        \end{subfigure}
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img140.png}
+            \caption{Inserimento di 6}
+        \end{subfigure}
+        \begin{subfigure}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img141.png}
+            \caption{Inserimento di 8}
+        \end{subfigure}
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img142.png}
+            \caption{Inserimento di 7}
+        \end{subfigure}
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img143.png}
+            \caption{Inserimento di 5}
+        \end{subfigure}
+        \begin{subfigure}{0.3\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img144.png}
+            \caption{Inserimento di 11}
+        \end{subfigure}
+        \begin{subfigure}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Alberi/images/img145.png}
+            \caption{Inserimento di 2}
+        \end{subfigure}
+    \end{figure}
+\end{example}
+
+\noindent Per quanto riguarda la cancellazione, esiste un'operazione analoga, ma inversa rispetto allo \textit{split}, detta \textbf{fusione} (o \textit{merge}). Quando la cancellazione di una chiave provoca la riduzione del numero di figli di un nodo interno a uno solo, si esegue una riunificazione con un nodo adiacente, eventualmente propagando questa fusione verso l'alto.
+
+Come per l'inserimento, anche l'operazione di cancellazione può essere realizzata con complessità:
+\[
+\Theta(\log n)
+\]
+
+\medskip
+\noindent Le prestazioni degli alberi 2-3 sono paragonabili a quelle degli alberi AVL, garantendo operazioni efficienti anche nel caso peggiore grazie al bilanciamento implicito della struttura.
+
+\section{Alberi di Bayer (B-Alberi)}
+
+In questa sezione introduciamo una nuova struttura dati: i \textbf{B-alberi}, o \textbf{alberi di Bayer}, che, a differenza degli alberi 2-3 che lavorano sulla memoria centrale, vengono utilizzati principalmente per rappresentare indici su memoria secondaria.
+
+\medskip
+\noindent
+Originariamente, i B-alberi nascono per risolvere un problema legato alla \textbf{gestione di grandi basi di dati}. I DBMS (\textit{Data Base Management System}) vengono tipicamente memorizzati su memoria secondaria (come il disco fisso), poiché la loro dimensione eccede quella della memoria centrale. Per accedere efficientemente alle informazioni, utilizzano degli \emph{indici}, che possono essere basati su una o più chiavi differenti. In questo contesto, ci concentreremo su un solo indice. Tuttavia, l'indice può risultare molto grande (migliaia o milioni di chiavi), tanto da non poter essere completamente caricato in memoria centrale. Si pone quindi la necessità di implementare un \textbf{dizionario} per rappresentare l'indice, in modo tale che il dizionario stesso permetta di individuare rapidamente dove si trovano le informazioni all'interno della base di dati. Tuttavia, può accadere che il dizionario sia talmente grande da non poter essere caricato interamente in memoria centrale. Di conseguenza, si rende necessario implementare il dizionario utilizzando una struttura adatta alla \textbf{memoria secondaria}, come ad esempio un albero. Tuttavia, questa scelta progettuale richiede di considerare attentamente alcuni vincoli tecnologici imposti dalla memoria di massa:
+
+\begin{itemize}
+    \item L'\textbf{accesso alla memoria secondaria è molto più lento} rispetto alla memoria centrale: si stima una differenza di circa cinque ordini di grandezza, ovvero un fattore di $10^5$. Questo significa che ogni accesso al disco deve essere minimizzato il più possibile, poiché influisce pesantemente sulle prestazioni percepite dall'utente.
+    \item È però importante notare che, quando si accede alla memoria di massa, non si accede ad un singolo dato, ma ad una \textbf{blocco di memoria}. Tipicamente, questi blocchi sono di dimensione $2^{9}$ o $2^{12}$ byte (circa 512 o 4096 byte). Di conseguenza, con un singolo accesso è possibile leggere molte chiavi, se esse sono memorizzate in modo contiguo.
+\end{itemize}
+
+\noindent Nel caso in cui si volesse implementare un albero tradizionale (ad esempio, un albero binario o un albero 2-3) su memoria di massa, ogni discesa da un nodo all'altro potrebbe comportare un nuovo accesso al disco, con un impatto significativo sulle prestazioni. 
+Dunque, l'obiettivo è quello di implementare una struttura in grado di \textbf{ridurre il numero di accessi alla memoria di massa}, oltre a ridurre il numero di confronti per l'accesso ai dati. Tale struttura prende il nome di \textbf{B-albero}. 
+
+\medskip
+\noindent L'idea alla base dei B-alberi consiste nell'organizzare i dati in modo tale che, durante la discesa lungo un cammino dell'albero (dalla radice verso le foglie), le informazioni da consultare successivamente si trovino fisicamente vicine anche sul disco. In questo modo, un singolo accesso alla memoria di massa permette di caricare non solo il dato corrente, ma anche quelli immediatamente successivi che verosimilmente verranno consultati a breve. Si cerca quindi di strutturare l'albero in modo che ciascun blocco della memoria secondaria contenga chiavi che è probabile vengano lette in sequenza. Questo approccio consente di \textbf{ridurre il numero complessivo di accessi alla memoria di massa}, ottimizzando così le prestazioni del sistema.
+
+\medskip
+\noindent Articoliamo la definizione formale dei B-alberi in due parti: inizialmente, descriveremo la struttura generale, per poi definire il contenuto dei singoli nodi.
+
+\begin{definition}[B-Albero (struttura)]
+Un B-albero di ordine $t$ (grado minimo $t$) è un albero $T$ tale che:
+\begin{itemize}
+\item ogni nodo interno ha al massimo $2t$ figli,
+\item ogni nodo interno diverso dalla radice ha almeno $t$ figli,
+\item la radice ha almeno 2 figli,
+\item tutte le foglie si trovano allo stesso livello
+\end{itemize}
+oppure
+\begin{itemize}
+\item T è albero vuoto
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Capitoli/Alberi/images/img146.png}
+    \caption{Struttura di un B-albero}
+\end{figure}
+\end{definition}
+
+\begin{definition}[B-Albero (contenuto)]
+    \begin{itemize}
+        \item Ogni \textbf{foglia} contiene $k$ chiavi ordinate $a_1\le a_2\le \dots \le a_k$ dove $t-1\le k \le 2t-1$ ($1\le k\le 2t-1$ se la foglia è la radice)
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{Capitoli/Alberi/images/img147.png}
+            \caption{Foglia di un B-albero}
+        \end{figure}
+        
+        \item Ogni \textbf{nodo interno} con $k+1$ figli e sottoalberi $T_0, T_1, \dots T_k$ contiene $k$ chiavi ordinate $a_1\le a_2\le\dots\le a_k$ tali che, per ogni chiave $c_i$ di $T_i$, $i=0,\dots,k$ risulta
+        $$
+            c_0\le a_1 \le c_1 \le a_2 \le \dots \le c_{k-1}\le a_k \le c_k
+        $$
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{Capitoli/Alberi/images/img148.png}
+            \caption{Nodo interno di un B-albero}
+        \end{figure}
+        
+    \end{itemize}
+    
+\end{definition}
+
+
+\subsection{Ricerca di una chiave}
+Quando si cerca una chiave nei B-alberi a partire da un nodo:
+\begin{itemize}
+    \item Si effettua una ricerca tra le chiavi contenute nel nodo;
+    \item Se la chiave è presente, la ricerca termina con successo;
+    \item Se la chiave non è presente, si identificano le due chiavi tra cui è compresa, e si scende nel sottoalbero corrispondente per ripetere il processo ricorsivamente.
+\end{itemize}
+
+Infine, si osservi che tutte le chiavi contenute nell'albero devono essere \textbf{univoche}, ovvero non possono esistere duplicati.
+
+\begin{example}
+Consideriamo un esempio di ricerca in un B-albero di ordine \( t = 3 \). Ciò significa che ogni nodo interno può avere da \( t = 3 \) fino a \( 2t = 6 \) figli. Di conseguenza, ogni nodo può contenere da \( t - 1 = 2 \) fino a \( 2t - 1 = 5 \) chiavi, con l'eccezione della radice che può contenere anche solo una chiave.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Capitoli/Alberi/images/img149.png}
+\end{figure}
+
+Le chiavi all'interno di ogni nodo dividono lo spazio delle chiavi tra i sottoalberi figli. Ad esempio, se un nodo contiene la chiave 25, allora:
+\begin{itemize}
+    \item Tutte le chiavi nel sottoalbero a sinistra di 25 sono minori di 25;
+    \item Tutte le chiavi nel sottoalbero a destra di 25 sono maggiori di 25.
+\end{itemize}
+
+Nel nodo contenente le chiavi 5 e 12, i sottoalberi figli sono interpretati così:
+\begin{itemize}
+    \item Il sottoalbero sinistro contiene chiavi minori di 5;
+    \item Il sottoalbero centrale contiene chiavi comprese strettamente tra 5 e 12;
+    \item Il sottoalbero destro contiene chiavi maggiori di 12.
+\end{itemize}
+
+\medskip
+\noindent Supponiamo di cercare la chiave $8$:
+\begin{itemize}
+    \item Si parte dalla radice, che contiene 25. Poiché \( 8 \leq 25 \), si scende nel sottoalbero sinistro;
+    \item Nel nodo successivo troviamo le chiavi 5 e 12. Poiché \( 5 < 8 < 12 \), scendiamo nel sottoalbero centrale;
+    \item All'interno del nodo foglia del sottoalbero centrale, troviamo la chiave 8.
+\end{itemize}
+
+Supponiamo adesso di cercare la chiave $30$:
+\begin{itemize}
+    \item Si parte dalla radice, poiché \( 30 > 25 \), si scende nel sottoalbero destro;
+    \item Il nodo successivo contiene le chiavi 32, 40, 49, 58. Poiché \( 30 < 32 \), si scende nel sottoalbero più a sinistra;
+    \item All'interno del nodo foglia corrispondente, troviamo la chiave 30.
+\end{itemize}
+
+Infine, supponiamo di cercare la chiave 53:
+\begin{itemize}
+    \item Dalla radice \( 53 > 25 \), si scende nel sottoalbero destro;
+    \item Il nodo successivo contiene le chiavi 32, 40, 49, 58. Poiché \( 49 < 53 < 58 \), si scende nel sottoalbero intermedio tra queste due chiavi;
+    \item Il nodo raggiunto è una foglia che non contiene la chiave 53. Dunque, la chiave non è presente nell'albero.
+\end{itemize}
+\end{example}
+
+Dunque, durante la ricerca in un B-albero, alterniamo tra due operazioni fondamentali:
+
+\begin{enumerate}
+    \item \textbf{Ricerca in un singolo nodo:} si verifica se la chiave cercata è presente tra le chiavi del nodo corrente;
+    \item \textbf{Spostamento al sottoalbero corretto:} se la chiave non è presente, si individua l'intervallo tra due chiavi consecutive nel nodo e ci si sposta nel sottoalbero corrispondente.
+\end{enumerate}
+
+\begin{note}
+    \textbf{Nota bene:} Sebbene gli alberi 2-3 e i B-alberi condividano alcune caratteristiche — come il fatto che tutte le foglie si trovano alla stessa altezza e che i nodi possono avere più figli — presentano anche differenze significative. 
+
+    Oltre al contesto applicativo (gli alberi 2-3 sono tipicamente utilizzati in \textit{memoria centrale}, mentre i B-alberi sono progettati per la \textit{memoria secondaria}), vi è una differenza strutturale importante: 
+    \begin{itemize}
+        \item Negli alberi 2-3, le \textbf{foglie} contengono i dati e i nodi interni contengono solo informazioni di \textit{instradamento}
+        \item Nei B-alberi, invece, \textbf{tutti i nodi} (sia interni che foglie) contengono le chiavi (riferimento ai dati).
+    \end{itemize} 
+\end{note}
+
+\noindent Ogni nodo (interno o foglia) può contenere un numero variabile di chiavi ordinate compreso tra \( t - 1 \) e \( 2t - 1 \). Per una gestione efficiente, rappresentiamo il contenuto del nodo come un \textbf{array ordinato} di chiavi. Essendo le chiavi ordinate, all'interno del nodo possiamo applicare la \textbf{ricerca binaria} per trovare: la chiave esatta, se presente, oppure le due chiavi tra cui è compresa, per determinare il sottoalbero corretto dove proseguire la ricerca.
+
+\medskip
+\noindent Indichiamo con \( h \) l'altezza dell'albero. Durante la ricerca, visitiamo al massimo un nodo per ogni livello, quindi il numero di nodi visitati è \( h \). In ciascun nodo, eseguiamo una ricerca binaria con costo \( O(\lg t) \). Pertanto, il \textbf{numero di passi totale nella ricerca} è:
+\[
+\Theta(h \cdot \log t)
+\]
+
+\subsection{Stima dell'altezza di un B-albero}
+
+Ora calcoliamo l'altezza \( h \) di un B-albero in funzione del numero di chiavi \( n \). In un B-albero esistono due vincoli fondamentali:
+\begin{enumerate}
+    \item \textbf{Condizione sul numero massimo di chiavi}: ogni nodo può contenere al più \( 2t - 1 \) chiavi. Questo garantisce che ogni nodo abbia un numero limitato di figli, e quindi che la profondità dell'albero (cioè il numero di passi nella ricerca) resti logaritmica.
+    
+    \item \textbf{Condizione sul numero minimo di chiavi}: ogni nodo (eccetto la radice) deve contenere almeno \( t - 1 \) chiavi. Questo vincolo serve a evitare che l'albero diventi troppo "sottile", cioè poco popolato in profondità. Senza questo vincolo, potremmo costruire un albero in cui ogni nodo contiene una sola chiave, ottenendo un albero molto profondo e quindi inefficiente.
+\end{enumerate}
+
+\noindent Pertanto, il vincolo sul numero minimo di chiavi è essenziale per tenere sotto controllo l'altezza \( h \) dell'albero. Imporre un numero minimo di chiavi per nodo consente di calcolare un limite superiore all'altezza.
+
+Fissiamo \( h \) e costruiamo un albero di altezza \( h \) usando il numero minimo possibile di chiavi, così da massimizzare l'altezza per un dato numero di chiavi.
+
+\begin{itemize}
+    \item Se \( h = 0 \), l'albero ha un solo nodo (la radice), con una sola chiave: \[ \text{nodi} = 1, \quad \text{chiavi} = 1. \]
+    \item Se \( h = 1 \), la radice deve avere almeno 2 figli. Ciascun figlio (foglia) contiene almeno \( t - 1 \) chiavi, quindi il numero minimo di chiavi aggiunte è \( 2(t - 1) \).
+    \item Per \( h = 2 \), ciascuno dei 2 figli ha \( t \) figli (poiché hanno \( t - 1 \) chiavi), per un totale di \( 2t \) nuovi nodi, ciascuno con almeno \( t - 1 \) chiavi: \[ \text{chiavi aggiunte} = 2t(t - 1). \]
+    \item Per \( h = 3 \), ogni nodo dei \( 2t \) precedenti aggiunge \( t \) figli: \( 2t^2 \) nodi, ciascuno con almeno \( t - 1 \) chiavi: \[ \text{chiavi aggiunte} = 2t^2(t - 1). \]
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Alberi/images/img150.png}
+    \caption{Struttura del B-albero al variare di $h$}
+\end{figure}
+
+\noindent In generale, a profondità \( h \), il numero minimo di chiavi è dato da:
+\[
+1 + 2 \sum_{i=0}^{h-1} t^i(t - 1)
+\]
+
+Semplificando:
+\[
+1 + 2(t - 1)\sum_{i=0}^{h - 1} t^i = 1 + 2(t - 1)\cdot \frac{t^h - 1}{t - 1} = 2t^h - 1
+\]
+
+Quindi, dato un numero di chiavi \( n \), per determinare l'altezza massima \( h \), si impone:
+\[
+n \geq 2t^h - 1 \quad \Rightarrow \quad t^h \leq \frac{n + 1}{2}
+\]
+\[
+\Rightarrow \quad h \leq \log_t \left( \frac{n + 1}{2} \right)
+\]
+
+Riprendiamo \textbf{il numero di passi per la ricerca} in un B-albero:
+\[
+\Theta(h \cdot \log t)
+\]
+
+Ora sostituiamo il valore massimo di \( h \):
+\[
+h \cdot \log_b t \leq \log_b t \cdot \log_t \left( \frac{n + 1}{2} \right) \stackrel{\text{cambio di base dei logaritmi}}{=} \log_b \left( \frac{n + 1}{2} \right)
+\]
+
+Dunque, il numero totale di passi è:
+\[
+\Theta(\log n)
+\]
+
+\noindent Questo risultato mostra che il numero di passi totali per la ricerca in un B-albero è asintoticamente e \textbf{non dipende dal parametro \( t \)}. Sebbene \( t \) compaia nei passaggi intermedi, il cambio di base nei logaritmi\footnote{Il cambio di base dei logaritmi è data dalla seguente formula: \(\log_b x = \log_t x \cdot \log_b t,\)} ne assorbe completamente l'effetto. In altre parole, anche se la base del logaritmo cambia in base a \( t \), la complessità asintotica resta invariata. È quindi corretto affermare che la ricerca in un B-albero ha la stessa complessità logaritmica che troviamo, ad esempio, negli alberi AVL. Questa osservazione evidenzia l'efficienza dei B-alberi per operazioni di ricerca, indipendentemente dalla scelta del parametro \( t \).
+
+\subsection{Stima del numero di accessi a memoria secondaria}
+
+Nel contesto dei B-alberi, non ci interessa solo minimizzare il numero di chiavi da controllare, ma, come detto in precedenza, l'obiettivo principale è ridurre al minimo il numero di \textbf{accessi a memoria secondaria}.
+
+Per ottenere ciò, è necessario implementare i B-alberi in modo raffinato, scegliendo il parametro \( t \) in maniera tale che ogni nodo --- contenente al più \( 2t - 1 \) chiavi --- sia completamente contenuto in un singolo \textbf{blocco su disco}. Questo implica una gestione a basso livello della memoria, dove ogni nodo deve essere allineato ad un intero blocco.
+
+\medskip
+\noindent La gestione dei B-alberi richiede un certo livello di controllo a basso livello, in particolare nella disposizione dei nodi in memoria secondaria. È fondamentale fare in modo che ogni \textbf{nodo dell'albero sia interamente contenuto in un singolo blocco} di memoria di massa (ad esempio, un blocco su disco). In altre parole, quando si accede ad una chiave contenuta in un nodo, si carica \emph{interamente} il blocco corrispondente: con un singolo accesso alla memoria secondaria si ottengono tutte le chiavi contenute in quel nodo. Questo vale anche per i nodi figli. In particolare, \textbf{la radice viene spesso mantenuta in memoria centrale}, poiché è coinvolta in ogni operazione di ricerca e quindi è utile averla sempre disponibile senza accedere al disco.
+
+\medskip
+\noindent
+Di conseguenza, se il parametro \( t \) è scelto in modo tale che ogni nodo possa essere contenuto in un singolo blocco di memoria secondaria, allora il numero totale di accessi a memoria durante una ricerca è pari all'altezza dell'albero, ovvero:
+\[
+\text{numero di accessi a memoria secondaria} = h \approx \log_t n.
+\]
+
+\noindent
+Questo conferma che il numero di accessi a memoria secondaria cresce \textbf{logaritmicamente} con il numero di chiavi \( n \), e che il parametro \( t \) gioca un ruolo determinante nell'efficienza dell'albero. Un valore elevato di \( t \) consente di ridurre significativamente l'altezza dell'albero e, quindi, il numero di accessi a disco necessari per ogni operazione.
+
+
+\begin{note}
+\textbf{Nota bene:} Se si usassero alberi AVL memorizzati su disco senza tenere conto della collocazione dei nodi nei blocchi di memoria, il numero di accessi a disco sarebbe pari alla profondità dell'albero:
+\[
+{O}(\log_2 n),
+\]
+poiché ogni nodo potrebbe trovarsi in un blocco diverso.
+
+\medskip
+\noindent
+Vediamo ora un esempio numerico per confrontare i due casi. Supponiamo di avere:
+\begin{itemize}
+    \item \( n = 10^6 \) chiavi (cioè circa \( 2^{20} \)),
+    \item un B-albero con \( t = 100 \).
+\end{itemize}
+
+\noindent
+Nel caso dell'albero AVL, abbiamo:
+\[
+\log_2(10^6) \approx 20 \quad \Rightarrow \quad \text{circa 20 accessi a disco.}
+\]
+
+\noindent
+Nel caso del B-albero:
+\[
+\log_{100}(10^6) = \log_{100}(100^3) = 3 \quad \Rightarrow \quad \text{soltanto 3 accessi a disco.}
+\]
+
+\noindent
+Poiché un accesso a memoria secondaria è \emph{circa 100.000 volte più lento} di uno in memoria principale, la riduzione da 20 a 3 accessi è estremamente significativa.
+
+\medskip
+\noindent
+Dunque, il parametro \( t \) va scelto in modo da garantire che ogni nodo sia contenuto in un blocco, così da minimizzare il numero di accessi a memoria secondaria. Anche se il numero di chiavi da controllare resta invariato, il numero di accessi si riduce drasticamente, migliorando notevolmente l'efficienza.
+\end{note}
+
+\subsection{Inserimento di una chiave}
+
+Vediamo ora come avviene l'aggiornamento della struttura dei B-alberi, in particolare l'inserimento di una nuova chiave. L'idea di base è simile a quella utilizzata per gli alberi 2-3: si fa uso di un'operazione di \textbf{split}.
+
+\medskip
+\noindent
+La prima osservazione importante è che le nuove chiavi vengono sempre inserite nelle \textbf{foglie}. Quindi, il processo inizia con una ricerca della foglia corretta. Supponiamo, per esempio, di voler inserire la chiave \(37\). Si esegue una normale operazione di ricerca, seguendo il percorso dalla radice alla foglia appropriata. Assumiamo che le chiavi siano tutte distinte (caso comune in questo contesto).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Alberi/images/img152.png}
+    \caption{Esempio di inserimento un B-albero}
+\end{figure}
+
+\noindent
+Se il nodo foglia ha ancora spazio (ad esempio, se \(t = 3\), può contenere fino a \(2t - 1 = 5\) chiavi), allora l'inserimento avviene direttamente. L'inserimento in un array ordinato richiede, nel caso peggiore, lo spostamento di tutti gli elementi successivi, per cui ha costo \(O(t)\). In totale, l'operazione richiede \(O(\log n + t)\) tempo: logaritmico per la ricerca e lineare in \(t\) per l'inserimento ordinato.
+
+\medskip
+\noindent
+Invece, se la \textbf{foglia è piena} (cioè contiene già \(2t - 1\) chiavi), l'inserimento richiede un'operazione di \emph{split}. Supponiamo di voler inserire la chiave \(15\) in una foglia piena. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Alberi/images/img153.png}
+    \caption{Esempio di inserimento in una foglia piena in un B-albero}
+\end{figure}
+Dopo aver trovato il nodo in cui andrebbe inserita, si effettua lo \textbf{split} del nodo: si considerano le \(2t\) chiavi (le \(2t - 1\) già presenti più quella nuova), e le si dividono in tre gruppi ordinati:
+
+\begin{itemize}
+    \item le prime \(t - 1\) chiavi vanno in un nuovo nodo a sinistra;
+    \item la chiave mediana viene promossa nel nodo genitore;
+    \item le restanti \(t\) chiavi vanno in un nuovo nodo a destra.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Alberi/images/img154.png}
+    \caption{Processo di split di una foglia piena in un B-albero}
+\end{figure}
+
+\noindent
+Il nodo genitore viene aggiornato per contenere la chiave mediana e i due nuovi figli. Se anche il nodo genitore è pieno, lo \emph{split} viene propagato verso l'alto, fino eventualmente alla radice. In tal caso, si crea una nuova radice, aumentando l'altezza dell'albero. Questo comportamento è analogo a quanto avviene negli alberi 2-3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Alberi/images/img155.png}
+    \caption{B-albero finale a seguito dello split nell'esempio precedente}
+\end{figure}
+
+\begin{note}
+    \textbf{Nota bene:} La cancellazione segue una strategia analoga, ma invece dello \emph{split} si utilizza un'operazione di \emph{fusione} tra nodi. Non entriamo qui nei dettagli, ma il principio resta simile.
+\end{note}
+
+\medskip
+\noindent Le operazioni di \textbf{inserimento} e \textbf{cancellazione} risultano più costose rispetto ad alberi come AVL o 2-3. Questo perché i nodi dei B-alberi sono implementati come array ordinati di lunghezza massima \(2t - 1\), e quindi ogni operazione su di essi richiede, nel caso peggiore, un costo di \(O(t)\) per l'inserimento (o la rimozione) in un array ordinato.
+
+\medskip
+\noindent
+Nel caso peggiore, l'inserimento di una nuova chiave può provocare una catena di \emph{split} che si propaga dalla foglia fino alla radice. Dato che la profondità dell'albero è \(O(\log_t n)\), e che ciascun livello può richiedere fino a \(O(t)\) operazioni, il \textbf{numero di passi} per l'operazione di inserimento (e analogamente di cancellazione) è:
+\[
+O(t \lg n).
+\]
+
+\medskip
+\noindent
+Per quanto riguarda gli \textbf{accessi a memoria di massa}, durante una ricerca si visitano esattamente \(\log_t n\) blocchi. Tuttavia, nel caso di operazioni di aggiornamento (split o merge), si possono creare nuovi nodi e aggiornare i relativi riferimenti risalendo lungo il cammino. Anche in questo caso, il numero totale di accessi resta proporzionale alla profondità, eventualmente moltiplicato per una piccola costante:
+\[
+\text{Accessi a memoria di massa} = c \cdot \log_t n, \quad \text{con } c \approx 3 \text{ o } 4.
+\]
+
+\noindent
+Questa costante \(c\) rimane comunque significativamente più bassa rispetto a strutture come gli alberi AVL, nei quali ogni accesso può implicare letture più frequenti e non ottimizzate rispetto ai blocchi.
+
+\medskip
+\noindent
+Nel complesso, i B-alberi risultano vantaggiosi soprattutto quando l'accesso a memoria di massa è il collo di bottiglia e i dati non possono risiedere interamente in RAM.
+
+\section{Alberi binari quasi completi}
+\begin{definition}[Albero binario "quasi completo"]
+Un albero binario è \textit{quasi completo} quando è completo almeno fino al penultimo livello.
+
+In modo equivalente, ogni nodo di profondità minore di $h-1$ possiede entrambi i figli dove $h$ è la profondità dell'albero
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img156.png}
+    \caption{Esempio di alberi binari quasi completi}
+\end{figure}
+\end{definition}
+
+
+\noindent In altre parole, se un albero ha altezza $h$, tutti i nodi fino al livello $h-1$ sono presenti e completi. Nell'ultimo livello (quello di profondità $h$), i nodi possono non essere presenti, ma devono trovarsi quanto più a sinistra possibile. Questo dettaglio sarà utile in seguito, quando studieremo specifici algoritmi.
+
+\begin{example}
+Analizziamo due alberi e verifichiamo se essi soddisfano la definizione di \textit{alberi binari quasi completi}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Alberi/images/img157.png}
+    \caption{Due alberi binari da analizzare.}
+\end{figure}
+
+\noindent
+\textbf{Albero a sinistra}: questo albero è un esempio di albero binario quasi completo. Infatti, tutti i livelli fino al penultimo sono completamente riempiti, e i nodi dell'ultimo livello sono disposti il più a sinistra possibile.
+
+\medskip
+\noindent
+\textbf{Albero a destra}: questo albero \textbf{non} è un albero quasi completo. Vi è almeno un nodo a livello $h-1$ che non possiede entrambi i figli. La definizione richiede che tutti i nodi con profondità minore di $h-1$ abbiano esattamente due figli. Questa condizione non è soddisfatta, pertanto l'albero non può essere considerato quasi completo.
+\end{example}
+
+\begin{note}
+    \textbf{Nota bene:} un \textbf{albero completo} è anche un albero quasi completo. Inoltre, un \textbf{albero AVL} può non essere quasi completo. Infatti, anche se l'altezza dei sottoalberi differisce al massimo di $1$, ciò non garantisce la completezza fino al penultimo livello.
+\end{note}
+
+\noindent Analizziamo il \textbf{numero di nodi} che può contenere al massimo e al minimo un albero binario quasi completo.
+
+Sia $h$ l'altezza dell'albero binario quasi completo.
+
+\begin{itemize}
+    \item Il numero \textbf{minimo} di nodi si ottiene considerando un albero completo fino all'altezza $h-1$ (ossia con $2^h - 1$ nodi) e un solo nodo nel livello $h$:
+    \[
+    n_{\text{min}} = 2^{h}-1+1 = 2^h.
+    \]
+    \item Il numero \textbf{massimo} di nodi è quello di un albero binario completo di altezza $h$, ossia:
+    \[
+    n_{\text{max}} = 2^{h+1} - 1.
+    \]
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Capitoli/Alberi/images/img158.png}
+    \caption{Esempi di alberi binari quasi completi con numero minimo e massimo di nodi}
+\end{figure}
+
+\noindent Quindi, il numero di nodi $n$ di un albero binario quasi completo di altezza $h$ è:
+\[
+2^h \leq n \leq 2^{h+1} - 1 <2^{h+1}
+\]
+
+\noindent
+Passando al logaritmo in base $2$, otteniamo:
+\[
+h \leq \log_2 n < h+1,
+\]
+da cui segue:
+\[
+h = \left\lfloor \log_2 n \right\rfloor.
+\]
+
+\noindent Dunque, l'altezza di un albero binario quasi completo è quindi logaritmica rispetto al numero di nodi.
+
+\medskip
+\noindent Gli alberi binari quasi completi hanno applicazioni in strutture dati come gli \textbf{heap} (in particolare, min-heap e max-heap), dove è essenziale mantenere l'albero compatto per ottimizzare le operazioni.
+

@@ -1,0 +1,736 @@
+\chapter{Strutture dati}
+
+Il tipo di una variabile rappresenta un attributo che specifica l'insieme di valori che la variabile può assumere e le operazioni che è possibile eseguire su di essa. Ad esempio, dichiarando una variabile di tipo \texttt{int}, stiamo dicendo che potrà assumere solo valori interi e che potremo eseguire operazioni specifiche su tali valori.
+
+\begin{definition}[Tipo di una variabile]
+Un \textbf{tipo di una variabile} è un attributo che specifica l'insieme di valori che la variabile può assumere e le relative operazioni.
+\end{definition}
+
+Il tipo si concentra sul \textbf{cosa} piuttosto che sul \emph{come}. Il concetto di tipo varia significativamente tra i linguaggi di programmazione. Ad esempio, linguaggi come C offrono grande flessibilità nell'uso dei tipi, permettendo operazioni tra valori di tipi diversi. Al contrario, linguaggi come Java, in particolare quelli orientati agli oggetti, adottano sistemi di tipi più rigidi, che garantiscono maggiore sicurezza e controllo durante l'esecuzione del codice. 
+
+In passato, prima dell'avvento della programmazione orientata agli oggetti, si parlava spesso di \textbf{tipi di dati astratti} (ADT), concetto che enfatizzava la definizione dell'insieme di valori e delle operazioni, senza specificare la loro implementazione.
+
+\medskip
+\noindent Un esempio di tipo che utilizzeremo molto spesso è il \textbf{tipo dizionario}.
+
+\begin{definition}[Tipo Dizionario]
+Il \textbf{tipo dizionario} è una collezione di elementi, ciascuno dei quali è caratterizzato da una \textbf{chiave}.
+\end{definition}
+
+Le chiavi, appartenenti a un dominio \emph{totalmente} ordinato, permettono operazioni di confronto. Le operazioni principali su un dizionario sono l'inserimento, la ricerca e la cancellazione. 
+
+Un esempio concreto per comprendere il concetto di "tipo dizionario" è il dizionario della lingua italiana. In questo contesto, ogni parola rappresenta una chiave, mentre la sua definizione costituisce il valore associato. Le parole (chiavi) sono organizzate in ordine alfabetico.
+
+\medskip
+\noindent Le \textbf{strutture dati} rappresentano l'implementazione concreta dei tipi astratti, rispondendo alla domanda ``come" rappresentare e gestire i dati. In altre parole, mentre il tipo specifica il \textbf{cosa}, la struttura dati specifica il \textbf{come}.
+
+\begin{definition}[Struttura dati]
+Una \textbf{struttura dati} è un'organizzazione delle informazioni che consente di implementare un determinato tipo di dati.
+\end{definition}
+
+La scelta della struttura dati ottimale dipende dal contesto e dalle operazioni predominanti. Ad esempio, un dizionario implementato come array ordinato consente ricerche rapide (\(\Theta(\log n)\)) ma inserimenti costosi (\(\Theta(n)\)). Al contrario, un array non ordinato permette inserimenti efficienti (\(O(1)\)) ma ricerche lente (\(\Theta(n)\)). Pertanto, non esiste una soluzione univoca: la decisione dipende dall'uso previsto e dalle esigenze specifiche del problema.
+
+\section{Collezioni}
+\subsection{Strutture indicizzate (Array)}
+Le strutture indicizzate sono strutture dati in cui l'accesso agli elementi avviene tramite un indice. In particolare, queste strutture sono comunemente note come \textbf{array}.
+
+\medskip
+\noindent Dal punto di vista hardware, gli array sono allocati in una \textbf{porzione contigua} della memoria centrale. Questo implica che l'accesso agli elementi sfrutta il meccanismo di \textbf{accesso diretto}, caratterizzato da un \textbf{costo indipendente dalla posizione dell'elemento}. Tale proprietà rende gli array particolarmente efficienti per l'accesso sequenziale e casuale.
+Nei linguaggi assembler, è possibile calcolare la posizione di un elemento attraverso un indice, generando istruzioni macchina per l'accesso diretto alla cella di memoria corrispondente.
+
+\medskip
+\noindent La principale limitazione degli array è l'\textbf{impossibilità di aggiungere nuove posizioni} senza riallocare la struttura. Quando si crea un array, la dimensione deve essere specificata in anticipo. Se lo spazio si esaurisce, è necessario creare un nuovo array più grande, copiare i dati dal precedente e liberare la memoria occupata dall'array originale. Questo processo, noto come \textbf{riallocazione}, comporta un notevole costo in termini di tempo.
+Alcuni linguaggi di programmazione offrono classi che simulano array dinamici, come \texttt{Vector} e \texttt{ArrayList} in Java. Queste classi mascherano la riallocazione, fornendo metodi per l'accesso e la modifica senza richiedere all'utente di gestire esplicitamente la dimensione. Tuttavia, internamente, avviene una riallocazione automatica ogni volta che lo spazio si esaurisce.
+
+\medskip
+\noindent Poiché la dimensione degli array è fissata alla creazione, gli array sono considerati \textbf{strutture statiche}. Se è necessario modificare la dimensione, l'unica soluzione è creare una nuova struttura e trasferire i dati. Questo vincolo impatta sulle prestazioni, in particolare nelle applicazioni che richiedono frequenti operazioni di inserimento o espansione.
+
+\subsection{Strutture collegate}
+
+Alle strutture statiche si contrappongono le \textbf{strutture dinamiche}, ossia strutture che si basano su collegamenti tra i vari elementi, piuttosto che su una disposizione contigua in memoria come avviene negli array. In queste strutture, che prendono il nome di \textbf{strutture collegate}, gli elementi sono distribuiti in posizioni diverse, sparse nella memoria, e collegati tramite riferimenti.
+Questa caratteristica consente di costruire strutture dati in modo \textbf{flessibile e dinamico}, adattandosi alle esigenze durante l'esecuzione del programma. I vari collegamenti tra gli elementi consentono di attraversare la struttura in modo sequenziale o secondo una logica specifica, a seconda del tipo di collegamento utilizzato.
+
+Tra le strutture collegate più comuni troviamo le liste concatenate e le strutture ad albero. Le liste rappresentano la tipologia più semplice, mentre gli alberi offrono una struttura più sofisticata, adatta a rappresentare gerarchie o relazioni più complesse tra i dati.
+
+\medskip
+\noindent Si parla di strutture dinamiche proprio perché la loro forma e il loro contenuto possono variare durante l'esecuzione del programma. La struttura inizialmente è vuota e, man mano che si aggiungono elementi, questi vengono creati dinamicamente e collegati alla struttura esistente. Allo stesso modo, la rimozione di un elemento provoca la modifica dei collegamenti, adattando la struttura alla nuova configurazione. In questo modo, la struttura si evolve dinamicamente in memoria sia in termini di contenuto che di forma.
+
+\section{Liste lineari (o liste concatenate)}
+Le liste lineari, anche dette liste concatenate, sono il caso più semplice di strutture collegate.
+
+\begin{definition}[Lista lineare (o concatenate)]
+    La lista lineare è un insieme ordinato di \textit{nodi} collegati linearmente uno dopo l'altro. 
+
+    \begin{itemize}
+        \item un \textit{dato} della collezione (in genere formato da un certo insieme di campi tra cui uno funge da campo \textit{chiave})
+        \item riferimento al nodo successivo 
+    \end{itemize}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Strutture Dati/images/img01.png}
+        \caption{Lista concatenata}
+    \end{figure}
+\end{definition}
+
+In questo contesto, il termine ``ordinato" indica che i nodi sono collegati uno dopo l'altro in un preciso ordine. Ogni nodo, quindi, è collegato al successivo tramite un riferimento, spesso implementato come puntatore. Il riferimento rappresenta un'informazione che indica dove si trova il nodo successivo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Strutture Dati/images/img02.png}
+\end{figure}
+
+Nella rappresentazione tramite pseudocodice, useremo la variabile $x$ come riferimento al \textbf{nodo}. La notazione $x.chiave$ indicherà il \textbf{valore} della chiave contenuta nel nodo, mentre $x.pros$ rappresenterà il \textbf{riferimento al nodo successivo}. Se il nodo corrente non ha successori, il campo prossimo conterrà la costante speciale \texttt{null}, che indica l'assenza di un nodo associato.
+
+\begin{example}
+    
+    Immaginiamo una lista concatenata in cui il primo nodo (riferito da L) contiene la chiave 10 e un riferimento al nodo successivo.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=9cm]{Capitoli/Strutture Dati/images/img03.png}
+    \end{figure}
+    
+    Se assegniamo a una variabile $x$ il valore di $L.pros$, stiamo copiando il riferimento al nodo successivo, ossia all'elemento che ha per chiave $2$. Se successivamente scriviamo $x.pros$, ci spostiamo ulteriormente lungo la lista, accedendo al nodo seguente, ossia all'elemento che ha per chiave $4$. In questo modo, possiamo percorrere la lista nodo per nodo.
+\end{example}
+
+\begin{note}
+\textbf{Ricorda:} a seconda dell'implementazione, il riferimento iniziale L potrebbe variare, soprattutto quando rimuoviamo il primo elemento della lista. Per questo motivo, in alcuni pseudocodici, potremo indicare L come riferimento alla lista e x come nodo specifico all'interno della stessa.
+\end{note}
+
+\subsection{Ricerca elemento in base alla posizione}
+La ricerca di un elemento in base alla posizione prevede di ricevere in ingresso una lista (riferimento alla lista) e un indice. Gli elementi della lista sono numerati come negli array: il primo elemento ha posizione 0, il secondo 1, e così via.
+L'obiettivo è restituire il riferimento al nodo che contiene l'elemento corrispondente alla posizione specificata, se esiste. 
+
+Ad esempio, se l'indice fornito è 2, si restituirà il riferimento al nodo contenente il valore corrispondente alla terza posizione. Se invece l'indice supera il numero di elementi della lista, si restituirà il riferimento \texttt{null}, a indicare che l'elemento non è presente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img04.png}
+\end{figure}
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{elemento(lista $L$, intero $i$)$\rightarrow nodo$}{
+\SetAlgoVlined
+    $p\leftarrow L$\;
+    \While{$p\ne null$ {\bf and} $i>0$}{
+        $p\leftarrow p.pros$\;
+        $i\leftarrow i-1$
+    }
+
+    \Return{p}
+}
+
+\caption{Ricerca elemento in base alla posizione}
+\end{algorithm}
+
+\smallskip
+\noindent L'algoritmo sfrutta la \textit{lazy evaluation}: se l'elemento non è presente, la funzione restituirà \texttt{null} senza controllare che $i>0$.
+
+\begin{note}
+    \textbf{Nota bene:} Le liste concatenate non garantiscono la contiguità in memoria dei nodi, pertanto i riferimenti sono essenziali per collegare i vari elementi. Quando si aggiunge un nuovo nodo, è necessario allocare memoria dinamicamente e collegarlo alla struttura esistente tramite un riferimento.
+\end{note}
+
+\subsection{Ricerca elemento in base alla chiave}
+
+La ricerca di un elemento in base alla chiave prevede di ricevere una lista e una chiave. L'obiettivo è restituire il riferimento al primo nodo che contiene il valore specificato dalla chiave. Se l'elemento non è presente, la funzione restituirà \texttt{null}.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{trova(lista $L$, tipoChiave $k$)$\rightarrow nodo$}{
+    \SetAlgoVlined
+    $p\leftarrow L$\;
+    \While{$p\ne null$ {\bf and} $p.chiave \ne k$}{
+        $p\leftarrow p.pros$\;
+    }
+
+    \Return{p}
+}
+
+\caption{Ricerca elemento in base alla chiave}
+\end{algorithm}
+
+\smallskip
+\noindent A differenza della ricerca per indice, dove la \textit{lazy evaluation} non era particolarmente rilevante, nella ricerca per chiave essa assume un ruolo cruciale. Questo perché permette di inserire nella condizione del ciclo un controllo ($p.chiave \ne k$) che, se valutato quando $p$ è nullo, causerebbe un errore. Quindi, con la \textit{lazy evaluation} viene evitato un potenziale errore di dereferenziazione.
+
+Per rendere il codice più flessibile e adattabile a diversi tipi di dati, è utile definire il tipo della chiave in modo generico ($tipoChiave$). Questo approccio consente di utilizzare la stessa struttura dati per chiavi di diversi tipi, come interi, stringhe o altri tipi complessi. 
+
+\medskip
+\noindent Se la lista contiene $n$ elementi, nel caso peggiore, ossia quando l'elemento non è presente, l'algoritmo effettua $n$ confronti. Anche nel caso medio, il numero di confronti risulta essere $O(n)$.
+
+\subsection{Ricerca elemento in base alla chiave in una lista ordinata}
+Quando la lista è ordinata in base alla chiave, la ricerca può essere ottimizzata: il ciclo si interrompe non appena incontra un nodo con chiave maggiore di quella cercata, evitando il controllo di elementi successivi.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{elemento(listaOrdinata $L$, tipoChiave $k$)$\rightarrow nodo$}{
+    \SetAlgoVlined
+    $p\leftarrow L$\;
+    \While{$p\ne null$ {\bf and} $p.chiave < k$}{
+        $p\leftarrow p.pros$\;
+    }
+
+    \If{$p=null$ {\bf or} $p.chiave>k$}{
+        \Return{$null$}
+    }
+    \Else{
+        \Return{$p$}
+    }
+}
+
+\caption{Ricerca elemento in base alla chiave in una lista ordinata}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Data la seguente lista, vogliamo trovare l'elemento che ha come chiave $19$. Quindi, con $k \leftarrow 19$):
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img05.png}
+\end{figure}
+
+Il puntatore $p$ viene aggiornato fino all'elemento con chiave $20$. A questo punto, $p$ si riferisce all'elemento con chiave $15$ ed essendo diverso da \texttt{null}, l'algoritmo ritorna $p$. 
+\end{example}
+
+\noindent L'algoritmo ha complessità $\Theta(n)$ nel caso peggiore, ossia quando ricerchiamo una chiave non presente nella lista molto più grande di quelle presenti. Tuttavia, l'algoritmo può risultare più efficiente in media rispetto alla ricerca lineare tradizionale, soprattutto se l'elemento cercato è vicino all'inizio della lista: infatti, il numero di confronti è circa $\frac 12\cdot n$.
+
+\subsection{Inserimento in una lista ordinata}
+Per inserire un elemento in una lista ordinata, è fondamentale preservare l'ordine degli elementi. L'idea è quindi di individuare la posizione corretta per l'inserimento, in modo tale che la lista rimanga ordinata anche dopo l'aggiunta del nuovo nodo.
+
+\medskip
+\noindent Supponiamo di voler inserire un elemento con chiave $19$ in una lista già ordinata. La prima operazione consiste nel cercare la posizione in cui inserire il nuovo nodo. Una volta individuata, si crea un nodo contenente il valore $19$ e lo si posiziona tra i nodi $15$ e $20$, rispettando l'ordine crescente.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img06.png}
+    \caption{Posizionamento del nodo di chiave $19$}
+\end{figure}
+
+Per inserire il nuovo nodo tra $15$ e $20$, è necessario collegare il campo $pros$ del nuovo nodo al nodo successivo (in questo caso, il nodo con chiave $20$). Successivamente, si collega il campo $pros$ del nodo precedente ($15$) al nuovo nodo appena creato.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img07.png}
+    \caption{Collegamenti del nodo di chiave $19$}
+\end{figure}
+
+Per collegare il campo $pros$ dell'elemento precedente, utilizziamo la \textbf{tecnica del ``segugio"}. Essa prevede l'utilizzo di un puntatore ausiliario $prec$, che segue il puntatore $p$, mantenendosi sempre un nodo indietro. Questa tecnica consente di avere sempre accesso sia al nodo corrente ($p$) sia al suo predecessore ($prec$), facilitando l'inserimento del nuovo nodo tra di essi.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{inserisci(listaOrdinata $L$, elemento $d$)$\rightarrow ListaOrdinata$}{
+\SetAlgoVlined
+$k \leftarrow d.chiave$\;
+$p \leftarrow L$\;
+$prec \leftarrow null$\;
+\While{$p\ne null$ {\bf and} $p.chiave <k$}{
+    $prec \leftarrow p$\;
+    $p\leftarrow p.pros$
+}
+$r \leftarrow $ riferimento a un nuovo nodo\;
+$r.chiave \leftarrow k$\;
+$r.altriCampi \leftarrow d.altriCampi$\;
+$r.pros \leftarrow p$\;
+\If{$prec = null$}{
+    $L \leftarrow r$
+}
+\lElse{$prec \leftarrow r$}
+
+\Return{$L$}
+}
+
+\caption{Inserimento elemento di un elemento in una lista ordinata}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Supponiamo di voler inserire un elemento con chiave 5 in una lista ordinata. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img08.png}
+\end{figure}
+
+Partendo dall'inizio della lista, confrontiamo il valore della chiave con i nodi esistenti. Poiché 5 è minore della chiave del primo nodo, inseriamo il nuovo nodo all'inizio della lista.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img09.png}
+\end{figure}
+\end{example}
+
+\begin{note}
+\textbf{Nota bene}: L'algoritmo descritto può essere implementato sia come funzione che come procedura. Tuttavia, quando viene utilizzato come procedura, è importante prestare attenzione al passaggio dei parametri. In linguaggi come il C, è fondamentale aggiornare il riferimento all'inizio della lista nel contesto esterno, per garantire che il nuovo nodo sia correttamente collegato alla struttura dati esistente.
+\end{note}
+
+\begin{example}
+Un caso particolare da considerare è l'inserimento alla fine della lista. Supponiamo di voler inserire l'elemento con chiave 29. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img10.png}
+\end{figure}
+
+In questo caso, il puntatore $p$ raggiunge il valore \textit{null}, indicando che il nuovo nodo va posizionato alla fine. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img11.png}
+\end{figure}
+
+Dopo aver creato il nodo con chiave 29, si imposta il campo \textit{pros} del nodo precedente ($prec$) per puntare al nuovo nodo. Questo consente di mantenere la lista ordinata, anche quando l'elemento deve essere aggiunto alla fine.
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.47\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Strutture Dati/images/img12.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.47\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Strutture Dati/images/img13.png}
+  \end{minipage}
+\end{figure}
+\end{example}
+
+\begin{exercise}
+Verificare il caso di inserimento in una lista vuota. Anche se può sembrare un caso particolare, l'algoritmo descritto gestisce correttamente questa situazione, trattandola come un normale inserimento all'inizio.
+\end{exercise}
+
+\subsection{Cancellazione di un elemento in una lista ordinata}
+Per cancellare un elemento da una lista ordinata, l'idea di base è quella di individuare il nodo da eliminare e aggiornare i puntatori in modo da mantenere la struttura della lista corretta. 
+
+\medskip
+\noindent Ad esempio, se dobbiamo cancellare il nodo con chiave 15, prima troviamo il nodo stesso, quindi scolleghiamo il nodo precedente (utilizzando il puntatore del nodo prima di 15) e lo colleghiamo direttamente al nodo successivo.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img14.png}
+\end{figure}
+
+Anche in questo caso utilizziamo la \textbf{tecnica del segugio}, già impiegata nell'inserimento: manteniamo due puntatori, \textit{prec} e \textit{p}, dove \textit{prec} segue sempre il nodo corrente \textit{p}. Una volta trovato il nodo da cancellare, è necessario aggiornare il puntatore \textit{prec.pros} per farlo puntare al nodo successivo a \textit{p}. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Strutture Dati/images/img15.png}
+\end{figure}
+
+Se il nodo da cancellare è il primo della lista, basta aggiornare la testa della lista a \textit{L.pros}.
+
+In alcuni linguaggi come il C, dopo la cancellazione è necessario rilasciare esplicitamente la memoria associata al nodo eliminato. In linguaggi come Java, il \textit{garbage collector} si occupa automaticamente della gestione della memoria quando il nodo non è più referenziato.
+
+\begin{note}
+\textbf{Nota bene}: In una lista ordinata, le operazioni di inserimento e cancellazione possono essere eseguite in tempo costante $O(1)$, a condizione di conoscere la posizione esatta in cui intervenire. Tuttavia, per determinare tale posizione, è necessario effettuare una ricerca, la cui complessità è $O(n)$ nel caso peggiore. Pertanto, il costo complessivo di un'operazione di inserimento o cancellazione è dominato dal tempo di ricerca.
+\end{note}
+
+\section{Tipo pila (o stack)}
+
+\begin{definition}[Tipo pila]
+Un \textbf{tipo pila} è una collezione di dati con organizzazione \textit{Last-In-First-Out} (\textbf{LIFO}), ovvero l'ultimo elemento inserito è il primo a essere rimosso.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=6cm]{Capitoli/Strutture Dati/images/img17.png}
+\caption{Esempio di un tipo pila}
+\end{figure}
+\end{definition}
+
+Un esempio classico dell'utilizzo delle pile è la gestione delle chiamate di funzione nei linguaggi di programmazione. Lo stack della ricorsione è una pila di record di attivazione: ogni volta che una funzione viene chiamata, un nuovo record viene aggiunto alla pila; al termine della funzione, il record viene rimosso. 
+
+Le operazioni standard associate a una pila sono:
+\begin{itemize}
+    \item $isEmpty() \rightarrow boolean$: verifica se la pila è vuota.
+    \item $push(elemento)$: inserisce un nuovo elemento in cima alla pila.
+    \item $pop() \rightarrow elemento$: rimuove e restituisce l'elemento in cima alla pila.
+    \item $top() \rightarrow elemento$: restituisce l'elemento in cima alla pila senza rimuoverlo.
+\end{itemize}
+
+\begin{note}
+    \textbf{Nota bene:} Le operazioni $pop()$ e $top()$ non sono definite su una pila vuota.
+\end{note}
+
+Le pile possono essere implementate tramite \textbf{array} o \textbf{liste lineari}.
+
+
+\subsection{Implementazione mediante array}
+
+Per implementare una pila utilizzando un array, sono necessarie due componenti principali:
+
+\begin{itemize}
+    \item Un array \texttt{dati[]} di dimensione prefissata, che conterrà gli elementi della pila.
+    \item Una variabile intera \texttt{top}, che 'ta l'indice dell'elemento in cima alla pila. Quando la pila è vuota, \texttt{top} assume il valore \texttt{-1}.
+\end{itemize}
+
+Si supponga che gli indici dell'array inizino da 0. L'elemento in \texttt{dati[0]} 'ta la base della pila, mentre \texttt{dati[top]} è l'elemento in cima. Ad esempio, se \texttt{top = 3}, la pila contiene quattro elementi, con l'ultimo inserito in \texttt{dati[3]}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img18.png}
+    \caption{Rappresentazione della pila mediante array}
+\end{figure}
+
+\noindent Analizziamo l'implementazione delle operazioni fondamentali della pila.
+\paragraph{Verifica se la pila è vuota (\texttt{isEmpty()})}
+
+La pila è vuota quando \texttt{top = -1}. La funzione \texttt{isEmpty()} restituisce \texttt{true} in tal caso, altrimenti \texttt{false}.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{isEmpty()$\rightarrow boolean$}{
+\SetAlgoVlined
+
+\lIf{$top = -1$}{\Return{$true$}}
+\lElse{\Return{$false$}}
+}
+
+\caption{Controllo se la pila è vuota}
+\end{algorithm}
+
+\paragraph{Inserimento di un elemento (push)}
+
+Per aggiungere un elemento \texttt{x} in cima alla pila:
+
+\begin{enumerate}
+    \item Incrementare \texttt{top} di 1.
+    \item Assegnare \texttt{x} a \texttt{dati[top]}.
+\end{enumerate}
+
+Concettualmente, quello che andremo a fare sarà:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img19.png}
+    \caption{Inserimento di un elemento nella pila}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{push(elemento $x$)}{
+\SetAlgoVlined
+
+$top \leftarrow top+1$\;
+$dati[top]\leftarrow x$
+}
+\caption{Aggiunta di un elemento nella pila}
+\end{algorithm}
+
+\paragraph{Consultazione dell'elemento in cima (top)}
+
+Restituisce l'elemento in cima alla pila senza rimuoverlo.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{top() $\rightarrow$ elemento}{
+    \Return{$dati[top]$}
+}
+\caption{Consultazione dell'elemento in cima alla pila}
+\end{algorithm}
+
+\paragraph{Rimozione dell'elemento in cima (pop)}
+
+Rimuove e restituisce l'elemento in cima alla pila. Dopo la rimozione, \texttt{top} viene decrementato di 1 (incremento post-fisso).
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{pop() $\rightarrow$ elemento}{
+    \Return{$dati[top--]$}
+}
+\caption{Rimozione dell'elemento in cima alla pila}
+\end{algorithm}
+
+
+\medskip
+\noindent È fondamentale distinguere tra errori derivanti dalla definizione del tipo astratto di pila e quelli imputabili ai limiti dell'implementazione concreta. Le operazioni \texttt{pop()} e \texttt{top()} vengono invocate su una pila vuota. Se \texttt{top} è uguale a \texttt{-1}, significa che la pila non contiene elementi. Tentare di accedere a \texttt{dati[top]} in questa situazione comporta un comportamento indefinito, potenzialmente causando errori di esecuzione. Tuttavia, questo comportamento è coerente con la definizione astratta della pila, che prevede che tali operazioni siano valide solo su pile non vuote. In linguaggi che supportano le eccezioni, è prassi sollevare un'eccezione in questi casi, segnalando l'uso improprio dell'operazione.
+
+Un'ulteriore aspetto da considerare è la capacità finita dell'array utilizzato per implementare la pila. Se si tenta di eseguire un'operazione \texttt{push()} quando l'array è già pieno, si verifica un errore di overflow. A differenza della casistica precedente, l'errore che si verifica non è intrinseco al concetto di pila, ma è una limitazione specifica dell'implementazione con array, che ha una dimensione fissa. Per superare questo limite, è possibile adottare strategie come l'allocazione dinamica di un nuovo array di dimensioni maggiori e la copia degli elementi esistenti, permettendo così alla pila di crescere oltre la capacità iniziale.
+
+\begin{note}
+\textbf{Nota bene:} Un vantaggio degli array è la possibilità di accesso diretto agli elementi tramite gli indici. Tuttavia, nelle operazioni standard della pila (\texttt{push()}, \texttt{pop()}, \texttt{top()}), l'accesso è limitato all'elemento in cima. Pertanto, l'accesso diretto fornito dagli array non è sfruttato appieno in questo contesto. 
+\end{note}
+
+\subsection{Implementazione mediante liste}
+Come accennato in precedenza, una lista può avere lo svantaggio di dover attraversare tutti gli elementi per accedere a uno specifico nodo. Tuttavia, questo non rappresenta un problema per l'implementazione di una pila, poiché in una pila si accede sempre e solo all'elemento in cima. Rappresenteremo quindi la pila mediante una lista collegata in cui il primo nodo rappresenta l'elemento in cima alla pila, e ciascun nodo punta al successivo elemento. In caso di pila vuota, il riferimento alla cima (denominato \texttt{top}) sarà \texttt{null}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img20.png}
+    \caption{Implementazione della pila mediante liste}
+\end{figure}
+
+\noindent Analizziamo l'implementazione delle operazioni fondamentali della pila.
+\paragraph{Verifica se la pila è vuota (\texttt{isEmpty()})}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{isEmpty() $\rightarrow$ boolean}{
+    \lIf{$top = null$}{\Return{$true$}}
+    \lElse{\Return{$false$}}
+}
+\caption{Controllo se la pila (implementata mediante liste) è vuota}
+\end{algorithm}
+
+\paragraph{Inserimento di un elemento (push)}
+
+A differenza dell'inserimento in una lista ordinata, che può richiedere l'accesso a nodi interni, l'operazione \texttt{push()} in una pila si traduce nell'inserimento in testa alla lista: si crea un nuovo nodo e lo si collega come primo nodo, rendendo l'operazione semplice ed efficiente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img21.png}
+    \caption{Inserimento di un elemento in testa alla pila}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{push(elemento $x$)}{
+\SetAlgoVlined
+    $r \leftarrow$ riferimento a un nuovo nodo\;
+    $r.dato \leftarrow x$\;
+    $r.pros \leftarrow top$\;
+    $top \leftarrow r$\;
+}
+\caption{Aggiunta di un elemento nella pila implementata mediante liste}
+\end{algorithm}
+
+\paragraph{Consultazione dell'elemento in cima (top)}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{top() $\rightarrow$ elemento}{
+    \Return{$top.dato$}
+}
+\caption{Accesso all'elemento in cima alla pila implementata mediante lista}
+\end{algorithm}
+
+
+\paragraph{Rimozione dell'elemento in cima (pop)}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img22.png}
+    \caption{Rimozione dell'elemento in testa alla pila}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{pop() $\rightarrow$ elemento}{
+\SetAlgoVlined
+    $x \leftarrow top.dato$\;
+    $top \leftarrow top.pros$\;
+    \Return{$x$}
+}
+\caption{Rimozione dell'elemento in cima alla pila implementata mediante lista}
+\end{algorithm}
+
+\medskip
+\noindent
+Queste operazioni sono valide solo se la pila non è vuota. Se \texttt{top} è \texttt{null}, un tentativo di accesso a \texttt{top.dato} causerebbe un errore. Tuttavia, questo non rappresenta un errore dell'implementazione, ma una violazione dell'uso corretto della pila. Infatti, le operazioni \texttt{top()} e \texttt{pop()} non sono definite su una pila vuota, in accordo con la definizione astratta del tipo pila. In questo senso, la generazione di un errore in caso di pila vuota è un comportamento corretto e coerente con la semantica della struttura dati.
+
+\medskip
+\noindent L'uso delle liste è generalmente preferibile per la maggiore flessibilità, soprattutto quando la dimensione della pila non è nota a priori.
+
+\section{Tipo coda}
+
+\begin{definition}[Tipo Coda]
+Il tipo coda è una collezione di dati con organizzazione \textit{First-In-First-Out} (\textbf{FIFO}), ossia il primo elemento che viene inserito è anche il primo a essere rimosso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Strutture Dati/images/img27.png}
+    \caption{Esempio di un tipo coda}
+\end{figure}
+
+\end{definition}
+
+Questo comportamento riflette situazioni comuni nella vita quotidiana, come le code di persone: chi arriva per primo deve essere servito per primo. Al contrario della pila, dove l'ultimo arrivato è il primo a essere servito (LIFO), nella coda viene rispettato l'ordine di arrivo.
+
+A differenza della pila, dove esiste un solo punto di accesso (\texttt{top}), la coda ha due estremità da gestire: la \textbf{testa} (inizio), da cui vengono rimossi gli elementi, e la \textbf{coda} (fine), dove vengono aggiunti nuovi elementi.
+
+\medskip
+\noindent
+Le operazioni fondamentali associate al tipo coda sono le seguenti:
+
+\begin{itemize}
+    \item \texttt{isEmpty()} $\rightarrow$ \texttt{boolean}: verifica se la coda è vuota;
+    \item \texttt{enqueue(elemento)}: inserisce un nuovo elemento alla fine della coda;
+    \item \texttt{dequeue()} $\rightarrow$ \texttt{elemento}: rimuove e restituisce l'elemento presente all'inizio della coda;
+    \item \texttt{first()} $\rightarrow$ \texttt{elemento}: restituisce, senza rimuoverlo, l'elemento presente all'inizio della coda (equivalente a \texttt{top()} nella pila).
+\end{itemize}
+
+\medskip
+\noindent
+Nel seguito vedremo come implementare queste operazioni.
+
+\subsection{Implementazione mediante array}
+Supponiamo di voler rappresentare una coda utilizzando un array, ad esempio contenente gli elementi: 2, 8, 1, 10. Un'idea naturale consiste nell'usare le celle dell'array come posizioni nella coda: il primo elemento inserito (2) occupa la prima cella, il secondo (8) la seconda, e così via. È un'analogia con le code reali, dove i posti sono preassegnati, ad esempio nei supermercati con la segnaletica a terra.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Strutture Dati/images/img24.png}
+    \caption{Implementazione di una cosa mediante array}
+\end{figure}
+
+Quando si rimuove un elemento dalla coda (operazione \texttt{dequeue}), si potrebbe pensare di far avanzare tutti gli elementi rimanenti di una posizione verso sinistra, simulando il movimento delle persone in una fila quando il primo entra nel negozio. Tuttavia, questa soluzione è inefficiente: rimuovere un elemento richiede lo spostamento di tutti gli altri, con un costo lineare ($O(n)$) rispetto al numero di elementi.
+
+Per migliorare l'efficienza, possiamo usare due marcatori (indici): uno per l'inizio (\texttt{primo}) e uno per la fine (\texttt{ultimo}) della coda. In questo modo:
+
+\begin{itemize}
+    \item \texttt{primo} indica la posizione del primo elemento da prelevare;
+    \item \texttt{ultimo} indica la posizione in cui inserire il prossimo elemento.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Strutture Dati/images/img23.png}
+    \caption{Utilizzo di marcatori \texttt{primo} e \texttt{ultimo}}
+\end{figure}
+
+Quando si esegue una \texttt{dequeue}, si incrementa \texttt{primo}; quando si esegue una \texttt{enqueue}, si incrementa \texttt{ultimo}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Strutture Dati/images/img25.png}
+    \caption{Operazioni di \texttt{dequeue} e \texttt{Enqueue} mediante array}
+\end{figure}
+
+Dunque la coda sarà vuota se \texttt{primo} è immediatamente a destra rispetto a \texttt{ultimo}.
+
+\noindent Sebbene questo approccio eviti lo spostamento degli elementi, introduce però un nuovo problema: la parte iniziale dell'array può diventare inutilizzata nel tempo. Infatti, man mano che si effettuano operazioni di \texttt{enqueue} e \texttt{dequeue}, la sezione attiva della coda (quella compresa tra gli indici \texttt{primo} e \texttt{ultimo}) si sposta progressivamente verso la fine dell'array.
+Di conseguenza, può accadere che l'array sembri pieno — cioè l'indice \texttt{ultimo} abbia raggiunto l'ultima posizione disponibile — anche se ci sono poche celle occupate e ampio spazio inutilizzato all'inizio dell'array. Questo porta a un'\textbf{inefficienza nella gestione della memoria}.
+
+Per risolvere questo problema, si utilizza una tecnica più raffinata: l'\textbf{array circolare}. L'idea è di trattare logicamente l'array come se fosse disposto in cerchio. Quando l'indice \texttt{ultimo} raggiunge la fine dell'array (cioè la posizione $n-1$), esso riparte dalla posizione 0, a condizione che questa non sia occupata (cioè che non coincida con \texttt{primo}). Questa soluzione elimina lo spreco di memoria dovuto alla parte iniziale dell'array, pur non risolvendo il problema della capacità limitata dell'array: quando la coda contiene $n-1$ elementi, sarà comunque necessario espanderne la dimensione, se si vuole continuare a inserire elementi.
+
+\subsection{Implementazione mediante liste}
+
+Per implementare una coda usando una lista, è necessario accedere efficientemente sia al primo elemento (per le rimozioni) sia all'ultimo (per le aggiunte). A tal fine, si mantiene un doppio riferimento: un puntatore \texttt{primo} al primo nodo della lista (la testa della coda), e un puntatore \texttt{ultimo} all'ultimo nodo (la coda vera e propria).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img26.png}
+    \caption{Implementazione di una coda mediante liste}
+\end{figure}
+
+Il puntatore \texttt{ultimo} è fondamentale per evitare di dover percorrere tutta la lista ogni volta che si vuole aggiungere un elemento in fondo. Se si avesse solo \texttt{primo}, trovare l'ultimo nodo richiederebbe un attraversamento completo della lista.
+
+Nel caso di una coda vuota, entrambi i puntatori \texttt{primo} e \texttt{ultimo} sono posti a \texttt{null}. Questa convenzione è utile e coerente con il significato logico della coda vuota: non esiste né un primo né un ultimo elemento.
+
+\medskip
+\noindent Analizziamo l'implementazione delle operazioni fondamentali della coda.
+
+\paragraph{Verifica se la coda è vuota (\texttt{isEmpty()})}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{isEmpty()$\rightarrow boolean$ }{
+\SetAlgoVlined
+
+\lIf{$primo = null$}{\Return{$true$}}
+\lElse{\Return{$false$}}
+}
+\caption{Controlla se la coda è vuota}
+\end{algorithm}
+
+\paragraph{Consultazione dell'elemento in cima (first)}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{first()$\rightarrow elemento$ }{
+\SetAlgoVlined
+
+\Return{$primo.dato$}
+}
+\caption{Ritorna il primo elemento della coda}
+\end{algorithm}
+
+\paragraph{Rimozione e restituzione dell'elemento in testa alla coda (dequeue)} 
+Quando la coda contiene un solo elemento, è fondamentale aggiornare entrambi i puntatori \texttt{primo} e \texttt{ultimo} a \texttt{null} dopo la rimozione, per mantenere la coerenza della struttura dati. In caso contrario, l'operazione di rimozione prevede l'aggiornamento del puntatore \texttt{primo} al nodo successivo e la restituzione dell'elemento rimosso.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{dequeue()$\leftarrow elemento$ }{
+\SetAlgoVlined
+
+$x \leftarrow primo.dato$\;
+$primo \leftarrow primo.pross$\;
+\If{$primo = null$}{$ultimo \leftarrow null$}
+\Return{$x$}
+}
+\caption{Preleva e restituisce il primo elemento della coda}
+\end{algorithm}
+
+\paragraph{Inserimento di un elemento (enqueue)}
+Nel caso in cui la coda sia vuota, i puntatori \texttt{primo} e \texttt{ultimo}, inizialmente impostati a \texttt{null}, devono entrambi riferirsi al nuovo nodo inserito. Altrimenti, il nuovo nodo viene aggiunto in fondo alla coda: il campo \texttt{pross} del nodo attualmente indicato da \texttt{ultimo} viene aggiornato per puntare al nuovo nodo, e successivamente il puntatore \texttt{ultimo} viene aggiornato per riferirsi al nuovo nodo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Strutture Dati/images/img28.png}
+    \caption{Esempio di inserimento di un elemento nella coda}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{enqueue(elemento $x$)}{
+\SetAlgoVlined
+
+$r \leftarrow $ riferimento a nuovo nodo\;
+$r.dato \leftarrow x$\;
+$r.pros \leftarrow null$\;
+\If(\tcp*[f]{coda vuota}){$primo = null$}{
+    $primo \leftarrow r$\;
+    $ulitmo \leftarrow r$
+}
+\Else{
+    $ultimo.pros \leftarrow r$\;
+    $ultimo \leftarrow r$
+}
+}
+\caption{Inserimento di un elemento nlla coda}
+\end{algorithm}
+
+\medskip
+\noindent Tutte le operazioni presentate (\texttt{isEmpty()}, \texttt{first()}, \texttt{dequeue()}, \texttt{enqueue()}) sono realizzabili in tempo costante $O(1)$, grazie all'uso dei puntatori \texttt{primo} e \texttt{ultimo}. In particolare:
+
+\begin{itemize}
+  \item \texttt{isEmpty()} e \texttt{first()} consultano solo il puntatore \texttt{primo};
+  \item \texttt{dequeue()} aggiorna \texttt{primo} ed eventualmente \texttt{ultimo};
+  \item \texttt{enqueue()} aggiorna direttamente \texttt{ultimo} e il suo collegamento.
+\end{itemize}
+
+Se non si mantenesse il puntatore \texttt{ultimo}, l'inserimento richiederebbe un attraversamento completo della lista, con un costo di $O(n)$. Pertanto, l'utilizzo dei due puntatori è essenziale per garantire prestazioni ottimali.
+
+\medskip
+\noindent Infine, analogamente a quanto avviene per le pile, alcune operazioni sulle code possono generare malfunzionamenti se eseguite su una struttura vuota. In particolare, le operazioni \texttt{first()} e \texttt{dequeue()} non sono definite quando la coda non contiene elementi. Pertanto, è ammissibile che tali operazioni segnalino un errore o un'eccezione in questi casi, poiché non è possibile accedere o rimuovere elementi inesistenti.
+
+
+\begin{note}
+    \textbf{Ricorda:} Code e pile sono strutture fondamentali per la progettazione di algoritmi. È importante ricordare che esistono implementazioni di entrambe che permettono di eseguire tutte le operazioni principali in tempo costante. In contesti algoritmici più complessi, assumeremo queste operazioni come primitive di costo $O(1)$.
+\end{note}
+
+\begin{comment}
+\end{comment}

@@ -1,0 +1,103 @@
+\chapter{Analisi Ammortizzata}
+
+\begin{definition}[Analisi ammortizzata]
+    L'\textit{analisi ammortizzata} è una tecnica utilizzata per studiare il consumo medio di una risorsa in una \textbf{sequenza di operazioni}:
+
+    \[
+    T_{a,k}(n) = \frac{T(n,k)}{k}
+    \]
+
+    dove $T(n,k)$ è il tempo totale impiegato da $k$ operazioni su un input di dimensione $n$ e $T_{a,k}(n)$ rappresenta il costo \emph{ammortizzato} per operazione.
+\end{definition}
+
+\noindent È importante sottolineare che l'analisi ammortizzata è concettualmente diversa dall'\textbf{analisi in media}, come quella utilizzata, ad esempio, per analizzare l'algoritmo \texttt{QuickSort}. In quel contesto, si calcola la media del tempo di esecuzione su tutti i possibili input (ad esempio, su tutte le permutazioni di un array). Le varie istanze dell'algoritmo vengono eseguite su input indipendenti. Nel caso dell’analisi ammortizzata, invece, \textbf{le operazioni sono collegate logicamente e temporalmente}: si eseguono in sequenza, una dopo l'altra, spesso sullo stesso oggetto dati.
+
+\medskip
+\noindent Nel caso degli array dinamici (come `Vector` o `ArrayList` in Java), la dimensione iniziale è fissata o predefinita. Quando lo spazio si esaurisce, l’array viene \textbf{riallocato}, cioè si crea un nuovo array più grande e si copiano tutti gli elementi del vecchio array nel nuovo. Questo processo è \textbf{costoso}, quindi non conviene aumentare la dimensione di poco (es. da 100 a 101), ma si \textbf{raddoppia} lo spazio, per minimizzare il numero di riallocazioni future.
+Questa tecnica, pur essendo costosa nel momento del ``trasloco'', si dimostra efficace nel lungo periodo, poiché tra una riallocazione e l'altra passa molto tempo (viene diluito nel tempo): il costo viene quindi \textbf{ammortizzato} e risulta trascurabile in media. Lo stesso approccio verrà usato anche con le \textbf{tabelle hash dinamiche}.
+
+
+\medskip
+\noindent Per chiarire ulteriormente il concetto di analisi ammortizzata, introduciamo ora un esempio concreto.
+
+\section{Incremento di un contatore binario}
+
+Consideriamo un contatore binario su $n$ bit. Vogliamo analizzare il costo di un'operazione di incremento, misurato come il numero di bit modificati ad ogni passo.
+
+Per incrementare un contatore binario, si procede partendo dal bit meno significativo e si applica la seguente logica: finché i bit sono uguali a $1$, essi vengono posti a $0$; non appena si incontra uno $0$, questo viene trasformato in $1$ e l'incremento si conclude. I bit a sinistra non vengono toccati.
+
+\smallskip
+\begin{algorithm}[H]
+    \SetAlgoNoLine
+    \SetAlgorithmName{Codice}{}
+    
+    \Alg{incrementaContatore(array $V[0..n-1]$ di bit}{
+    \SetAlgoVlined
+    
+    \While{$i<n$ {\bf and} $V[i]=1$}{
+        $V[i]\leftarrow 0$\;
+        $i\leftarrow i+1$
+    }
+    
+    \lIf{$i<n$}{$V[i]\leftarrow1$}
+    
+    }
+\caption{Incrementa un contatore binario}
+\end{algorithm}
+\smallskip
+
+\noindent Nel caso peggiore (quando il contatore è formato da soli $1$), si devono modificare tutti i $n$ bit, per un costo $\mathcal{O}(n)$. Tuttavia, tale situazione si verifica raramente.
+
+\medskip
+\noindent Consideriamo ora una sequenza di $k$ incrementi, partendo dalla configurazione iniziale con tutti $0$. Vogliamo stimare il numero totale di bit modificati. Ad esempio, con un contatore su 6 bit, otteniamo:
+
+\[
+\begin{array}{ll}
+0: & 000000 \\
+1: & 00000\textbf{1} \quad \rightarrow 1 \text{ bit cambiato} \\
+2: & 0000\textbf{10} \quad \rightarrow 2 \text{ bit cambiati} \\
+3: & 00001\textbf{1} \quad \rightarrow 1 \text{ bit cambiato} \\
+4: & 000\textbf{100} \quad \rightarrow 3 \text{ bit cambiati} \\
+5: & 00010\textbf{1} \quad \rightarrow 1 \text{ bit cambiato} \\
+6: & 0001\textbf{10} \quad \rightarrow 2 \text{ bit cambiati} \\
+7: & 00011\textbf{1} \quad \rightarrow 1 \text{ bit cambiato} \\
+8: & 00\textbf{1000} \quad \rightarrow 4 \text{ bit cambiati} \\
+\end{array}
+\]
+
+\noindent Osserviamo che:
+\begin{itemize}
+    \item Il bit in posizione $0$ cambia ad ogni incremento.
+    \item Il bit in posizione $1$ cambia ogni $2$ incrementi.
+    \item Il bit in posizione $2$ cambia ogni $4$ incrementi.
+    \item In generale, il bit in posizione $i$ cambia ogni $2^i$ incrementi.
+\end{itemize}
+
+\noindent Il numero totale di bit modificati dopo $k$ incrementi è:
+
+\[
+T(n,k) = \sum_{i=0}^{n-1} \left\lfloor \frac{k}{2^i} \right\rfloor
+\]
+
+\noindent Questa somma può essere approssimata superiormente:
+
+\[
+T(n,k) \leq \sum_{i=0}^{n-1} \frac{k}{2^i} = k \sum_{i=0}^{n-1} \left(\frac{1}{2}\right)^i \leq k \sum_{i=0}^{\infty} \left(\frac{1}{2}\right)^i = k \cdot \frac{1}{1 - \frac{1}{2}} = 2k
+\]
+
+\noindent In totale, quindi, i $k$ incrementi causano al più $2k$ modifiche di bit. Il \emph{costo ammortizzato} per ogni incremento è quindi:
+
+\[
+T_{a,n}(k) = \frac{T(n,k)}{k} \leq 2
+\]
+
+\noindent Ciò significa che, in media, ogni operazione di incremento modifica solo 2 bit, nonostante il caso peggiore possa richiedere $n$ modifiche.
+
+\medskip
+\noindent Questo esempio mostra come l'analisi ammortizzata permetta di ``spalmare'' il costo di operazioni occasionalmente costose (come il reset completo del contatore) su molte operazioni più leggere, ottenendo un costo medio per operazione costante.
+
+
+
+\begin{comment}
+    
+\end{comment}

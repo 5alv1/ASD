@@ -1,0 +1,2213 @@
+\chapter{Algoritmi di ordinamento}
+
+I computer dedicano una parte significativa del loro tempo all'operazione di \emph{ordinamento} (\textit{sorting}), un problema fondamentale e ampiamente studiato in informatica.
+
+Formuliamo ora in modo preciso il problema dell'ordinamento:
+
+\begin{itemize}
+    \item \textbf{Input:} una sequenza di \( n \) elementi \( x_1, x_2, \dots, x_n \) appartenenti a un dominio \( D \), su cui è definita una relazione d'ordine totale \( \leq \).
+    
+    \item \textbf{Output:} una permutazione degli elementi in input \( x_{j_1}, x_{j_2}, \dots, x_{j_n} \) tale che:
+    \[
+    x_{j_1} \leq x_{j_2} \leq \dots \leq x_{j_n}
+    \]
+    dove \( (j_1, j_2, \dots, j_n) \) è una permutazione dell'insieme \( (1, 2, \dots, n) \).
+\end{itemize}
+
+\noindent In altre parole, dato un insieme di \( n \) elementi appartenenti a un dominio ordinato — cioè un dominio in cui è possibile confrontare ogni coppia di elementi tramite una relazione d'ordine totale — l'obiettivo è quello di restituire una nuova sequenza che contenga gli stessi elementi, ma disposti in ordine crescente, mantenendo una corrispondenza con una permutazione degli indici originali.
+
+
+\medskip
+\noindent Esistono numerose tecniche e algoritmi per ordinare dati, che differiscono a seconda del contesto di memoria:
+
+\begin{itemize}
+  \item \textbf{Ordinamento interno}: i dati risiedono in memoria centrale con accesso diretto in tempo costante a ciascun elemento (indipendente dalla posizione). Tipicamente, le strutture dati che vengono ordinate sono gli array
+  \item \textbf{Ordinamento esterno}: i dati sono su memoria di massa e l'accesso avviene a blocchi di dati; le tecniche devono bilanciare il costo delle letture/scritture a blocchi e l'uso di buffer per ovviare alla lentezza dell'hardware
+\end{itemize}
+
+\noindent Sebbene nel nostro corso ci concentreremo esclusivamente sull'ordinamento di array di interi, solitamente i dati da ordinare sono strutture complesse con più campi (ad esempio, nome e cognome di una persona, titolo e autore di un libro, ecc.). Si sceglie un campo \textbf{chiave} (ad esempio, cognome o codice fiscale) in base al quale viene eseguito l'ordinamento, spostando ogni record nella sua posizione corretta.
+
+\medskip
+\noindent Un aspetto importante è la \textbf{stabilità} di un algoritmo di ordinamento:
+\begin{definition}[Stabilità]
+Un algoritmo di ordinamento è detto \emph{stabile} se preserva l'ordine relativo tra record aventi la stessa chiave: se due record A e B con chiave uguale appaiono in quest'ordine nell'input, manterranno lo stesso ordine nell'output.
+\end{definition}
+
+\begin{example}
+    Supponiamo di avere una sequenza di record in cui la chiave sia un numero intero e ogni record contenga anche un nome:
+
+    \begin{center}
+    \texttt{[10, gatto], [12, cane], [10, lepre]}
+    \end{center}
+    
+    In questo caso, la chiave di ordinamento è il numero. Notiamo che ci sono due record con chiave 10: \texttt{[10, gatto]} e \texttt{[10, lepre]}, nell'ordine indicato.
+    
+    Se applichiamo un algoritmo di ordinamento \textbf{stabile}, dopo l'ordinamento la sequenza risultante sarà:
+    
+    \begin{center}
+    \texttt{[10, gatto], [10, lepre], [12, cane]}
+    \end{center}
+    
+    L'ordine relativo tra i due record con chiave 10 è stato mantenuto: \texttt{gatto} è ancora prima di \texttt{lepre}.
+    
+    Se invece l'algoritmo non è stabile, l'ordine relativo tra record con chiave uguale può essere alterato. Ad esempio, potremmo ottenere:
+    
+    \begin{center}
+    \texttt{[10, lepre], [10, gatto], [12, cane]}
+    \end{center}
+    
+    che viola la stabilità.
+\end{example}
+
+\medskip
+\noindent Quando si analizza la \textbf{complessità} di un algoritmo di ordinamento basato su confronti tra chiavi:
+\begin{itemize}
+    \item \textbf{Spazio}: Considereremo la memoria utilizzata in aggiunta all'array da ordinare (inclusa la memoria sullo stack nel caso di algoritmi ricorsivi)
+    \item \textbf{Tempo}: Stimeremo la complessità in tempo di questi algoritmi, in funzione della lunghezza del vettore da ordinare, calcolando prima di tutto il \textbf{numero di confronti}, perché è l'operazione più costosa. Se i confronti costano tempo costante (esempio: interi), le stime asintotiche su confronti e tempo coincidono; altrimenti (esempio: stringhe lunghe) va moltiplicato il numero di confronti per il costo di ciascun confronto.
+\end{itemize}
+
+\medskip
+\noindent Gli algoritmi che vedremo si suddividono in due categorie principali:
+
+\begin{itemize}
+  \item \textbf{Elementari}: semplici da implementare, prestazioni modeste (\(\Theta(n^2)\) confronti), adatti per piccoli dataset o rapidi prototipi:
+    \begin{itemize}
+      \item per selezione: \texttt{selectionSort}
+      \item per inserimento: \texttt{insertionSort}
+      \item "a bolle": \texttt{bubbleSort}
+    \end{itemize}
+
+  \item \textbf{Avanzati}: concettualmente più sofisticati:
+    \begin{itemize}
+      \item per fusione: \texttt{mergeSort}
+      \item veloce: \texttt{quickSort}
+      \item basato su heap: \texttt{heapSort}
+    \end{itemize}
+
+    Gli algoritmi avanzati hanno prestazioni superiori rispetto a quelli elementari. Infatti, ottengono $\Theta(n\lg n)$ confronti salvo il \texttt{quickSort} che, come vedremo, sebbene sia molto raro, nel caso peggiore ne ottiene sempre $\Theta(n^2)$.
+\end{itemize}
+
+\noindent Questi algoritmi, fatti salvi il \texttt{mergeSort} e il \texttt{quickSort}, lavorano \textbf{in loco} (in-place) sugli array di input, ossia non necessitano di strutture ausiliarie.
+
+\section{Algoritmo di ordinamento per selezione (\texttt{selectionSort})}
+
+L'algoritmo di ordinamento per selezione, chiamato \texttt{selectionSort}, opera in modo incrementale suddividendo l'array in due parti: una parte iniziale già ordinata e una parte finale ancora da ordinare.
+
+L'algoritmo si sviluppa in una serie di passi, numerati da $k = 0$ fino a $k = n - 2$, dove $n$ è la dimensione dell'array $A$, indicizzato da $0$ a $n - 1$.
+
+Al generico passo $k$, si assume che gli elementi da $A[0]$ a $A[k - 1]$ siano già ordinati in ordine crescente e che siano già posizionati nella loro collocazione definitiva. Questo significa che:
+
+\[
+A[0] \leq A[1] \leq \dots \leq A[k - 1]
+\quad \text{e} \quad
+A[k - 1] \leq A[j] \quad \forall j > k - 1
+\]
+
+L'obiettivo del passo $k$ è quello di estendere questa parte ordinata includendo anche l'elemento in posizione $k$. Per farlo, si cerca il minimo tra gli elementi da $A[k]$ a $A[n - 1]$ e lo si scambia con l'elemento in posizione $k$. In questo modo, anche $A[k]$ viene messo nella sua posizione definitiva, mantenendo la proprietà che gli elementi da $0$ a $k$ sono ordinati e più piccoli o uguali a tutti quelli successivi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15cm]{Capitoli/Ordinamento/images/img08.png}
+    \caption{Procedimento del \texttt{selectionSort}}
+\end{figure}
+
+\noindent All'inizio ($k = 0$), la parte ordinata è vuota. Ad ogni passo l'intervallo ordinato si espande di un elemento, fino a $k = n - 2$. Al termine di quest'ultimo passo, anche l'elemento in posizione $n - 1$ risulterà automaticamente ordinato, poiché sarà l'unico elemento rimanente non scambiato.
+
+
+\begin{example}
+    Supponiamo di avere un mazzo di carte sul tavolo e di volerle ordinare in base al loro valore, senza utilizzare spazio aggiuntivo.
+
+    \begin{center}
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img01.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img02.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img03.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img04.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img05.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img06.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img07.png}
+        \end{minipage}
+    \end{center}
+\end{example}
+
+\medskip
+\noindent Segue la descrizione dell'algoritmo in pseudocodice:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{selectionSort(Array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+\For{$k\leftarrow 0$ \KwTo $n-2$}{
+    \tcc{ricerca la posizione $m$ del minimo tra gli elementi dalla posizione $k$ a $n-1$}
+    $m\leftarrow k$\;
+    \For{$j\leftarrow k+1$ \KwTo $n-1$}{
+        \If{$A[j] < A[m]$}{
+            $m\leftarrow j$
+        }
+    }
+
+    scambia $A[m]$ con $A[k]$
+}
+
+}
+
+\caption{Algoritmo di ordinamento per selezione (\texttt{selectionSort})}
+\end{algorithm}
+
+\begin{example}
+Dato il vettore $[7,2,4,5,3,1]$, l'ordinamento per selezione avviene in questo modo:
+\[[7, 2, 4, 5, 3, 1] \to
+[\textbf{1}, 2, 4, 5, 3, 7] \to
+[\textbf{1, 2}, 4, 5, 3, 7] \to
+[\textbf{1, 2, 3}, 5, 4, 7] \to
+[\textbf{1, 2, 3, 4}, 5, 7] \to
+[\textbf{1, 2, 3, 4, 5}, 7]\]
+\[[\textbf{1, 2, 3, 4, 5, 7}]\]
+\end{example}
+
+\noindent Analizziamo la complessità. 
+
+Essendo \texttt{selectionSort} un algoritmo \emph{in loco}, esso utilizza solamente l'array di input \(A[0..n-1]\) e un numero costante di variabili ausiliarie (\(k, j, m\)).  Pertanto, il \textbf{costo spaziale} è costante $\Theta(1)$.
+
+Per calcolare il tempo, stimiamo il \textbf{numero di confronti tra chiavi}, l'operazione più costosa. Al passo \(k\) (con \(0 \le k \le n-2\)) si cerca il minimo tra gli elementi \(A[k],A[k+1],\dots,A[n-1]\). Dunque, in un'iterazione il numero di confronti è pari a \((n-k-1)\). 
+Siccome il ciclo esterno si muove con $k$ che va da $0$ a $n - 2$, il numero totale di confronti nel caso peggiore (che è sempre, a prescindere dall'ordine iniziale) è quindi:
+\[
+\sum_{k=0}^{n-2} (n - k - 1)
+\;=\;
+\sum_{i=1}^{n-1} i
+\;=\;
+\frac{n(n-1)}{2}
+\;\Rightarrow\;\Theta(n^2).
+\]
+
+Non essendoci condizioni che possano far saltare confronti in certi casi, il numero di confronti è \(\Theta(n^2)\) in tutti i casi (migliore, medio, peggiore). Quindi, siccome i confronti vengono svolti in tempo costante, il \textbf{tempo} sarà dell'ordine di $\Theta(n^2)$
+
+\begin{exercise}
+Calcolare anche il numero di scambi effettuati da \texttt{selectionSort} su un array di \(n\) elementi.
+\end{exercise} 
+
+\section{Algoritmo di ordinamento per inserimento (\texttt{insertionSort})}
+
+L'\texttt{insertionSort} lavora anch'esso per fasi successive, mantenendo all'inizio una porzione di array già ordinata e inserendo, ad ogni passo, un nuovo elemento al "posto giusto".  
+
+Al passo generico \(k\) (\(1 \le k \le n-1\)), si assume che i primi \(k\) elementi
+\[
+A[0] \le A[1] \le \dots \le A[k-1]
+\]
+siano già ordinati tra di loro (ma non necessariamente collocati definitivamente rispetto ai restanti). L'elemento \(A[k]\) viene quindi estratto in una variabile ausiliaria
+\[
+x \leftarrow A[k]
+\]
+e confrontato, spostamento dopo spostamento, con gli elementi della porzione ordinata (da destra verso sinistra), fino a trovare la posizione corretta in cui inserirlo, in modo tale che:
+$$
+A[0]\le A[1]\le \dots \le A[k-1] \le A[k]
+$$
+
+\medskip
+\noindent Segue la descrizione dell'algoritmo in pseudocodice:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=15cm]{Capitoli/Ordinamento/images/img09.png}
+    \caption{Procedimento dell'\texttt{insertionSort}}
+\end{figure}
+
+\begin{example}
+    Supponiamo di avere un mazzo di carte sul tavolo e di volerle ordinare in base al loro valore, senza utilizzare spazio aggiuntivo.
+
+    \begin{center}
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img10.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img11.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img12.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img13.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img14.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img15.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img16.png}
+        \end{minipage}
+    \end{center}
+\end{example}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{insertionSort(Array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+\For{$k\leftarrow 1$ \KwTo $n-1$}{
+    $x\leftarrow A[k]$\;
+    $j \leftarrow k-1$\;
+    \While{$j\geq 0$ {\bf and} $A[j] > x$}{
+        $A[j+1] \leftarrow A[j]$\;
+        $j\leftarrow j-1$
+    }
+
+    $A[j+1] \leftarrow x$
+
+}
+
+}
+
+\caption{Algoritmo di ordinamento per inserimento (\texttt{insertionSort})}
+\end{algorithm}
+
+\begin{note}
+\textbf{Nota bene}: assumiamo la \emph{lazy evaluation} degli operatori booleani, quindi nella condizione \(j \ge 0\;\textbf{and}\;A[j] > x\) il confronto \(A[j]>x\) non viene valutato se \(j<0\).
+\end{note}
+
+\begin{example}
+Dato il vettore \([7,2,4,5,3,1]\), l'algoritmo procede così (l'indice \(k\) è indicato dal numero colorato di rosso):
+\[
+\begin{array}{l}
+[\,\boxed{7},{\color{red}2},4,5,3,1\,] \;\longrightarrow\;
+[\,\boxed{2,7}, {\color{red}{4}},5,3,1\,] \;\longrightarrow\;
+[\,\boxed{2,4,7},{\color{red}{5}},3,1\,] \\[6pt]
+\quad\longrightarrow\;
+[\,\boxed{2,4,5,7},{\color{red}{3}},1\,] \;\longrightarrow\;
+[\,\boxed{2,3,4,5,7},{\color{red}{1}}\,] \;\longrightarrow\;
+[\,1,2,3,4,5,7\,]
+\end{array}
+\]
+\end{example}
+
+\medskip
+\noindent Una domanda naturale è se, per velocizzare l'\texttt{insertionSort}, si possa usare la ricerca binaria sui primi \(k\) elementi per localizzare la posizione in cui inserire \(A[k]\). Effettivamente la ricerca binaria riduce il numero di \emph{confronti} da \(O(k)\) a \(O(\log k)\). Tuttavia, non basta trovare la posizione: bisogna anche \emph{creare} lo spazio per inserire l'elemento, spostando uno a uno tutti gli elementi successivi. Questi spostamenti richiedono comunque tempo \(\Theta(k)\). Anche se si “risparmia” sui confronti, il costo globale della fase di inserimento rimane dominato dagli spostamenti, e quindi l'algoritmo mantiene complessità \(\Theta(k)\) per il passo \(k\), portando a un tempo totale \(\Theta(n^2)\).
+
+\begin{note}
+\textbf{Nota bene}: la versione \emph{classica} di \texttt{insertionSort} esegue la scansione e gli spostamenti da destra a sinistra in un unico ciclo interno, così da creare immediatamente lo spazio per \(A[k]\). Se invece si effettuasse prima una ricerca “da sinistra” per trovare la posizione, e poi si spostassero tutti gli elementi successivi, si compirebbero due scansioni separate (prima per cercare la posizione, poi per spostare), con un ulteriore impatto negativo sui tempi.
+\end{note}
+
+\medskip
+\noindent Analizziamo la \textbf{complessità}, calcolando il numero di confronti. Ad ogni iterazione del ciclo esterno con indice \(k\) (\(1 \le k \le n-1\)), l'elemento \(x=A[k]\) viene confrontato, nel peggiore dei casi, con tutti gli elementi precedenti \(A[k-1],A[k-2],\dots,A[0]\).  
+Pertanto, il numero massimo di confronti all'iterazione \(k\) è $k$. 
+
+Sommandoli su tutte le iterazioni:
+$$
+\sum_{k=1}^{n-1} \# \text{cfr all'iterazione } k = \sum_{k=1}^{n-1} k = \frac{n(n-1)}2 \Rightarrow \Theta(n^2)
+$$
+
+Quindi, se i confronti hanno tempo costante, la \textbf{complessità temporale} è $T(n) = \Theta(n^2)$
+
+\begin{note}
+    \textbf{Nota bene}: il caso \emph{migliore} è quando l'array è già ordinato. Infatti, in questo caso, ogni elemento \(A[k]\) è già \(\ge A[k-1]\), perciò in ciascuna iterazione si esegue un solo confronto.  Il numero totale di confronti è $n-1$.
+\end{note}
+
+\section{Algoritmo di ordinamento "a bolle" (\texttt{bubbleSort})}
+L'algoritmo \texttt{bubbleSort} ordina un array mediante una serie di “passate” sull'intero array, durante le quali confronta e, se necessario, scambia ogni coppia di elementi adiacenti. Si ripete finché in una passata non avviene alcuno scambio, segno che l'array è ordinato.
+
+\begin{example}
+    Supponiamo di avere un mazzo di carte sul tavolo e di volerle ordinare in base al loro valore, senza utilizzare spazio aggiuntivo.
+
+    \begin{center}
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img17.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img18.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img19.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img20.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img21.png}
+        \end{minipage}
+        $\rightarrow$
+        \begin{minipage}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img22.png}
+        \end{minipage}
+    \end{center}
+\end{example}
+
+\subsection{Versione base}
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{bubbleSort(Array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+\DoWhile{$scambiato$}{
+    $scambiato\leftarrow false$\;
+    \For{$j \leftarrow 1$ \KwTo $n-1$}{
+        \If{$A[j] < A[j-1]$}{
+           scambia $A[j]$ e $A[j-1]$\;
+           $scambiato \leftarrow true$
+        }
+    }
+}
+
+}
+
+\caption{Algoritmo di ordinamento "a bolle" (\texttt{bubbleSort}) provvisorio}
+\end{algorithm}
+
+\begin{example}
+Dato il vettore $[7,2,4,5,3,1]$, l'ordinamento per inserimento avviene in questo modo:
+\[
+[\boxed{7, 2}, 4, 5, 3, 1] \to [2, \boxed{7, 4}, 5, 3, 1] \to [2, 4, \boxed{7, 5}, 3, 1] \to [2, 4, 5, \boxed{7, 3}, 1] \to [2, 4, 5, 3, \boxed{7, 1}] \to [2, 4, 5, 3, 1, \textbf{7}]
+\]
+
+\[
+[\boxed{2, 4}, 5, 3, 1, \textbf{7}] \to [2, \boxed{4, 5}, 3, 1, \textbf{7}] \to [2, 4, \boxed{5, 3}, 1, \textbf{7}] \to [2, 4, 3, \boxed{5, 1}, \textbf{7}] \to [2, 4, 3, 1, \textbf{5, 7}]
+\]
+
+\[
+[\boxed{2, 4}, 3, 1, \textbf{5, 7}] \to [2, \boxed{4, 3}, 1, \textbf{5, 7}] \to [2, 3, \boxed{4, 1}, \textbf{5, 7}] \to [2, 3, 1, \textbf{4, 5, 7}]
+\]
+
+\[
+[\boxed{2, 3}, 1, \textbf{4, 5, 7}] \to [2, \boxed{3, 1}, \textbf{4, 5, 7}] \to [2, 1, \textbf{3, 4, 5, 7}]
+\]
+
+\[
+[\boxed{2, 1}, \textbf{3, 4, 5, 7}] \to [\textbf{1, 2, 3, 4, 5, 7}]
+\]
+
+\end{example}
+
+
+
+\subsection{Versione migliorata (forma classica)}
+Il nome “\textit{bubbleSort}” richiama il comportamento delle bolle in un liquido: infatti, ad ogni passata, gli elementi più grandi “risalgono” progressivamente verso la fine dell'array, proprio come le bolle d'aria salgono in superficie. Per questa ragione, possiamo ottimizzare l'algoritmo evitando di riesaminare, in ciascuna passata, le posizioni già corrette alla fine dell'array.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{bubbleSort(Array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+$i\leftarrow 1$\;
+\DoWhile{$scambiato$ {\bf and} $i<n$}{
+    $scambiato \leftarrow false$\;
+    \For{$j\leftarrow 1$ \KwTo $n-i$}{
+        \If{$A[j]<A[j-1]$}{
+            scambia $A[j]$ e $A[j-1]$\;
+            $scambiato \leftarrow true$
+        }
+    }
+
+    $i\leftarrow i +1$
+}
+
+}
+
+\caption{Algoritmo di ordinamento "a bolle" (\texttt{bubbleSort}) migliorato}
+\end{algorithm}
+
+\medskip
+\noindent Analizziamo la \textbf{complessità}. 
+
+Nel caso peggiore, l'array è ordinato al contrario: ad ogni passata dell'algoritmo, gli elementi sono nella posizione più lontana possibile dalla loro destinazione finale, richiedendo il numero massimo di scambi in ogni iterazione del ciclo interno fino a quando gli elementi più grandi raggiungono gradualmente la fine dell'array.
+
+In generale, nell'iterazione $i$ del ciclo principale, il numero di confronti è pari a $n-i$. Quindi il numero totale di confronti è pari a:
+\[
+\sum_{i=1}^{n-1}(n - i)
+=\sum_{k=1}^{n-1}k
+=\frac{n(n-1)}{2}
+=\Theta(n^2).
+\]
+
+\noindent Dunque, se i confronti di chiave hanno tempo costante, allora la \textbf{complessità temporale} è dell'ordine di $\Theta(n^2)$. 
+
+Infine, siccome l'ordinamento avviene in loco e non vengono introdotte ulteriori strutture, il costo relativo allo \textbf{spazio} è costante $\Theta(1)$.
+
+\begin{note}
+    \textbf{Nota bene}: nel caso migliore, l'array è già ordinato: durante le passate, non vengono effettuati scambi. Siccome il numero di coppie adiacenti è $n-1$ e grazie al controllo della variabile \texttt{scambiato}, l'algoritmo termina dopo $n-1$ confronti.
+\end{note}
+
+\begin{sectionBox}[Considerazioni: confronti vs spostamenti]
+Nelle valutazioni asintotiche abbiamo sempre assunto che ogni confronto e ogni scambio costino \(O(1)\). In fase di implementazione, tuttavia, lo \emph{scambio} di due elementi può diventare molto più oneroso del singolo confronto, soprattutto quando gli elementi sono strutture “pesanti” (record con molti campi, stringhe di grandi dimensioni, ecc.).
+
+\begin{itemize}
+  \item Se l'array contiene direttamente i record, uno scambio richiede:
+    \begin{enumerate}
+      \item la copia temporanea di tutti i campi del primo record;
+      \item l'assegnamento di tutti i campi del secondo record nella posizione del primo;
+      \item il trasferimento dalla variabile temporanea alla posizione del secondo.
+    \end{enumerate}
+    Ciò comporta \(O(m)\) operazioni di copia, dove \(m\) è il numero di byte (o campi) di ogni record.
+  \item Se invece l'array è \emph{di puntatori} (o indici) a record allocati altrove, ogni scambio consiste semplicemente nel permutare due puntatori.
+    In tal modo, anche per record molto voluminosi il costo resta \(O(1)\) per ciascun scambio, poiché manipoliamo solamente indirizzi di memoria.
+\end{itemize}
+    
+\end{sectionBox}
+
+\section{Algoritmo di ordinamento per fusione (\texttt{mergeSort})}
+\subsection{Algoritmo di fusione (o \texttt{merge})}
+La tecnica di fusione (\texttt{merge}) nasce originariamente per combinare archivi ordinati presenti su memoria secondaria.
+
+\medskip
+Dato un array \(B[0..\,l_B-1]\) e un array \(C[0..\,l_C-1]\), entrambi ordinati in modo non decrescente, si vuole costruire un nuovo array \(X\) di lunghezza \(l_B + l_C\) che contenga tutti gli elementi di \(B\) e \(C\), mantenendo l'ordine non decrescente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Ordinamento/images/img23.png}
+    \caption{Problema di \texttt{merge}}
+\end{figure}
+
+L'idea è di scorrere simultaneamente le due sequenze con due indici \(i_1\) e \(i_2\), prendere ad ogni passo il più piccolo degli elementi correnti e copiarlo in \(X\), avanzando l'indice corrispondente. Quando una delle due sequenze si esaurisce, si copiano in \(X\) tutti gli elementi rimasti nell'altra.
+
+
+
+\begin{note}
+  \textbf{Nota bene}: non è necessario "rimescolare" tutte le sequenze e riapplicare un algoritmo di ordinamento generico (che comporterebbe \(O(n^2)\) confronti); sfruttiamo invece il fatto che i due array siano già ordinati.
+\end{note}
+
+
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{merge(Array $B[0..l_B-1]$, Array $C[0..l_C-1]$)$\rightarrow$ array}{
+\SetAlgoVlined
+
+Sia $X[0..l_B + l_C-1]$ un array\;
+$i_1\leftarrow 0, i_2 \leftarrow 0, k\leftarrow0$\;
+\While{$i_1 < l_B$ {\bf and} $i_2 < l_C$}{
+    \If{$B[i_1]\leq C[i_2$]}{
+        $X[k]\leftarrow B[i_1]$\;
+        $i_1\leftarrow i_1+1$
+    }
+    \Else{
+        $X[k]\leftarrow C[i_2]$\;
+        $i_2 \leftarrow i_2 +1$
+    }
+
+    $k\leftarrow k+1$
+}
+
+\If(\tcp*[f]{B non è finito}){$i_1<l_B$}{
+    \For{$j\leftarrow i_1$\KwTo $l_B-1$}{
+        $X[k]\leftarrow B[j]$\;
+        $k\leftarrow k+1$
+    }  
+}
+
+\Else(\tcp*[f]{C non è finito}){
+    \For{$j\leftarrow i_2$\KwTo $l_C-1$}{
+        $X[k]\leftarrow C[j]$\;
+        $k\leftarrow k+1$
+    }  
+}
+
+\Return{X}
+
+}
+
+\caption{Algoritmo di fusione (o \texttt{merge}) tra due array ordinati, non decrescenti}
+\end{algorithm}
+
+\begin{sectionBox}[Somma delle potenze di 2]
+   Spesso ci serve calcolare la somma
+    \[
+    \sum_{i=0}^{k-1} 2^i.
+    \]
+    Notiamo che in base 2 ogni potenza \(2^i\) è rappresentata da un 1 seguito da \(i\) zeri, perciò
+    \[
+    2^0 = 1,\quad
+    2^1 = 10_2,\quad
+    2^2 = 100_2,\;\dots,\;
+    2^{k-1} = 1\underbrace{00\cdots0}_{k-1}.
+    \]
+    Sommando tutte queste potenze si ottiene una sequenza di \(k\) cifre “1” in binario, che è pari a
+    \[
+    2^k - 1.
+    \]
+    Pertanto
+    \[
+    \sum_{i=0}^{k-1}2^i = 2^k - 1.
+    \] 
+\end{sectionBox}
+
+\begin{sectionBox}[Potenza di 2 più vicina a un intero \(n\)]
+    Dato \(n\in\mathbb{N}\), vogliamo individuare la più piccola potenza di 2 maggiore o uguale a \(n\). In binario un'operazione di “shift” a sinistra di un bit equivale a moltiplicare per 2: ad esempio, se
+    \[
+    n = 26_{10} = (11010)_2,
+    \]
+    allora lo shift di un bit produce
+    \[
+    (11010)_2 \;\texttt{<< } 1\;=\;(110100)_2 = 52.
+    \]
+    La potenza di 2 più vicina a \(n\) si ottiene portando a zero tutti i bit meno significativi lasciando soltanto il “1” più alto, ossia passando a
+    \[
+    100000_2 = 2^5 = 32.
+    \]
+    In generale, per ogni \(n\in\mathbb{N}\) esiste una potenza di 2, denotiamola \(N\), tale che
+    \[
+    n \;\le\; N <\;2n.
+    \]
+\end{sectionBox}
+
+\medskip
+\noindent Analizziamo il \textbf{numero di confronti}. Siano \(B\) e \(C\) due array ordinati, con \(l_B + l_C = n\) elementi in totale. L'algoritmo di fusione effettua dei confronti tra chiavi all'interno di un ciclo \(\texttt{while}\), estraendo un elemento in ciascuna iterazione fino a quando uno dei due array non è esaurito. Ogni confronto permette di inserire un elemento in \(X\). Nel caso peggiore, il numero di confronti è
+\[
+C_{merge}(n)=n-1
+\]
+Questo accade perché, quando uno dei due array si svuota, rimane al massimo un singolo elemento nell'altro, che viene copiato senza effettuare altri confronti.  
+
+\begin{note}
+  \textbf{Nota bene}: nel conteggio consideriamo esclusivamente i confronti tra chiavi, ossia le operazioni di costo maggiore. Gli altri controlli, come quelli che determinano la terminazione dei cicli \(\texttt{for}\) o \(\texttt{while}\), non vengono conteggiati, poiché si tratta di semplici confronti tra indici interi, assunti a costo costante.
+\end{note}
+
+\subsection{Algoritmo di \texttt{mergeSort}}
+L'algoritmo \texttt{mergeSort} ordina un array \(A[0..n-1]\) sfruttando la tecnica della fusione (\texttt{merge}) e ricorsione. L'idea di base è:
+
+\begin{itemize}
+  \item Se \(n \le 1\), l'array è già ordinato: non si fa nulla.
+  \item Altrimenti:
+    \begin{enumerate}
+      \item Dividere \(A\) in due metà di lunghezza \(\lfloor n/2\rfloor\) e \(\lceil n/2\rceil\).
+      \item Ordinare ciascuna metà \emph{ricorsivamente} con lo stesso algoritmo.
+      \item Fondere (merge) le due sottosequenze ordinate in un unico array.
+    \end{enumerate}
+\end{itemize}
+
+\begin{example}
+Supponiamo di avere il vettore $[7\;6\;3\;8\;4\;2\;10\;5]$. Dividiamolo in due parti:
+
+$$[7\;6\;3\;8]\;[4\;2\;10\;5]$$
+
+Chiediamo a qualcuno di ordinarcele e otteniamo:
+
+$$[3\;6\;7\;8]\;[2\;4\;5\;10]$$
+
+A questo punto, applichiamo l'algoritmo di \texttt{merge}:
+
+$$[2\;3\;4\;5\;6\;7\;8\;10]$$
+\end{example}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{mergeSort(Array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+\If{$n>1$}{
+    $m\leftarrow n/2$\;
+    
+    $B\leftarrow A[0..m-1]$
+    \tcp*[f]{Prima metà di A}
+
+    $C \leftarrow A[m..n-1]$
+    \tcp*[f]{Seconda metà di A}
+
+    $mergeSort(B)$\;
+    $mergeSort(C)$\;
+    $A\leftarrow merge(B,C)$    
+    
+}
+
+
+}
+
+\caption{Versione preliminare del \texttt{mergeSort}}
+\end{algorithm}
+
+\medskip
+\noindent L'algoritmo sfrutta la tecnica del \textbf{divide-et-impera} (“dividi e comanda”). L'array $A$ viene spezzato (\textit{divide}) in due vettori $B$ e $C$. Questi vengono ordinati ricorsivamente e attraverso la procedura \(\mathtt{merge}(B,C)\), i due vettori vengono fusi in un unico array (\textit{impera}).
+
+
+\medskip
+\noindent Andiamo ad analizzare il numero di confronti tra chiavi \(C(n)\). L'algoritmo sfrutta la ricorsione, pertanto distinguiamo due casi:
+$$
+C(n) = 
+\begin{cases} 
+  0 & n=1\\
+  C( \lfloor\frac n2 \rfloor) + C( \lceil \frac n2\rceil) + C_{merge}(n) & \text{altrimenti}
+\end{cases} 
+$$
+
+\noindent In particolare, il caso ricorsivo è definito come la somma dei confronti nelle chiamate $mergeSort(B)$, $mergeSort(C)$ e $merge(B,C)$. Questa equazione prende il nome di \textbf{equazione di ricorrenza}.
+
+\noindent Per rendere più facili i calcoli, supponiamo che $n$ sia pari. Dunque, risolviamo l'equazione di ricorrenza:
+
+$$
+C(n) = 
+\begin{cases} 
+    0 & \text{se } n = 1\\
+  2C(\frac n2) +  (n-1) & \text{altrimenti}
+  
+\end{cases} 
+$$
+
+\noindent Applichiamo il \textit{metodo di sostituzione}, sostituendo \(C(n/2)\) con la sua stessa definizione:
+$$
+C(n) = 2C\Big(\frac n2\Big) + n-1 = 2 \Big[2C\Big(\frac n{2^2}\Big)+\frac n2 -1\Big]+n-1 = 2^2C\Big(\frac n{2^2}\Big)+n-2+n-1
+$$
+
+\noindent Ripetiamo un'altra volta la sostituzione su \(C(n/2^2)\):
+$$
+= 2^2\Big[2C\Big(\frac n{2^3}+\frac n{2^2}-1\Big)\Big]+n-2+n-1 = 2^3C\Big(\frac n{2^3}\Big)+n-2^2 + n-2+n-1
+$$
+
+\noindent In altre parole:
+$$
+= 2^3C\Big(\frac n{2^3}\Big)+n-2^2 + n-2^1+n-2^0 = 2^3C\Big(\frac n{2^3}\Big) + 3n - \sum_{i=0}^{3-1}2^i
+$$
+
+
+\noindent Notiamo il pattern dopo \(k\) sostituzioni:
+$$
+C(n) = 2^kC\Big(\frac n{2^k}\Big)+kn-\sum_{i=0}^{k-1}2^i = 2^kC\Big(\frac n{2^k}\Big)+kn-2^k+1
+$$
+
+\noindent Per determinare \(k\) tale che il termine ricorsivo raggiunga il caso base \(C(1)\), imponiamo
+\[
+\frac{n}{2^k} = 1
+\quad\Longrightarrow\quad
+n = 2^k
+\quad\Longrightarrow\quad
+k = \log_2 n.
+\]
+
+\noindent Sostituendo $k$ nel numero di confronti generale, otteniamo: 
+$$
+C(n) = n\cdot C(1) + n\lg_2 n-n+1
+$$
+
+\noindent Essendo $C(1)=0$ in quanto caso base, otteniamo:
+
+$$
+C(n)= n\lg_2n-n+1 = \Theta(n\lg n)
+$$
+
+\noindent In generale, come abbiamo precedentemente dimostrato, esiste una potenza di 2, chiamata $N$, tale che $n\le N < 2n$. Siccome il numero di confronti per risolvere il problema su un array di lunghezza $n$ è minore o uguale al numero di confronti per risolvere il problema su un array più grande di lunghezza $N$, possiamo calcolare:
+$$
+C(n) \leq C(N) \overset{N \text{potenza di 2}}{=} N\lg_2N-N+1 < 2n(\lg_22n)-n+1
+$$
+
+\noindent Essendo:
+$$
+\lg_2 2n = \lg_22+\lg_2n = 1 + \lg_2n
+$$
+
+\noindent Allora:
+$$
+2n(\lg_22n)-n+1 = 2n(1+\lg_2n)-n+1 = n+2n\lg_2n+1
+$$
+
+\noindent Pertanto, il numero di confronti: 
+$$
+C(n) \le n+2n\lg_2n+1 = \Theta(n\lg n)
+$$
+
+\noindent Abbiamo così dimostrato che, anche limitandoci al caso \(n\) potenza di 2, il numero di confronti rimane nell'ordine di grandezza di \(n\lg n\). Questo mostra che trascurare le operazioni di “parte intera” non altera l'ordine asintotico, che rimane lo stesso anche per \(n\) dispari: la ricorrenza generale, con divisioni intere, è infatti assimilabile al caso perfettamente pari.
+
+\begin{note}
+  \textbf{Nota bene}: nella disequazione
+  \[
+    N\log_2 N - N + 1 \;<\; 2n\bigl(\log_2(2n)\bigr) - n + 1
+  \]
+  abbiamo sostituito \(-N\) con \(-n\) perché, poiché \(n \le N < 2n\), vale
+  \[
+    -2n < -N \le -n,
+  \]
+  e prendere il termine più grande (ossia \(-n\)) rende l'approssimazione ancora valida.
+\end{note}
+
+\noindent Analizziamo la complessità temporale. Le operazioni più onerose sono, oltre ai confronti tra chiavi, anche la creazione dei due array $B\leftarrow A[0..m-1]$ e $C\leftarrow A[m..n-1]$. Quindi, nella struttura proposta, l'algoritmo impiega:
+\begin{itemize}
+    \item Creazione degli array $B$ e $C$: $\Theta(n)$
+    \item Chiamate ricorsive: $T( \lfloor\frac n2 \rfloor) + T( \lceil \frac n2\rceil)$
+    \item Fusione: se i confronti su chiave hanno un costo $O(1)$, allora il tempo è $\Theta(n)$
+\end{itemize}
+
+Quindi, il tempo $T(n)$:
+$$
+T(n) = 
+\begin{cases} 
+  a & \text{se } n \le 1\\
+  2T(\frac n2)+bn+c & \text{altrimenti}
+\end{cases} 
+$$
+
+dove $a$ è una quantità di tempo costante e \(b\,n + c = \Theta(n)\) rappresenta il costo della fusione e di eventuali copie dei sottovettori. Svolgendo l'equazione di ricorrenza, otteniamo per sostituzione che il tempo è pari a:
+$$T(n)=\Theta(n\lg n)$$.
+
+\medskip
+\noindent Adesso analizziamo l'\textbf{altezza dello stack}. Poiché si tratta di un algoritmo ricorsivo, il \texttt{mergeSort} utilizza uno stack per gestire le chiamate ricorsive.  
+Cerchiamo quindi di calcolare l'altezza dello stack, indicata come $H(n)$. 
+
+Nel caso base, $n = 1$, l'algoritmo \textit{mergeSort} viene chiamato dall'esterno con $n = 1$.  
+In questo caso, verrà creato un record di attivazione con $n = 1$, ma poiché non ci sono ulteriori chiamate ricorsive, l'altezza dello stack sarà semplicemente:  
+\[
+H(1) = 1
+\]  
+
+Analizziamo il caso generale, ossia supponiamo che $n > 1$. 
+All'inizio, lo stack contiene un record di attivazione per \texttt{mergeSort(A)}.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Ordinamento/images/img24.png}
+    \caption{Attivazione del record di attivazione per \texttt{mergeSort(A)}}
+\end{figure}
+
+Successivamente, viene aggiunto il record di attivazione per \texttt{mergeSort(B)}, che potrebbe a sua volta generare ulteriori chiamate ricorsive, ma queste non influenzano direttamente il nostro calcolo dell'altezza dello stack.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Ordinamento/images/img25.png}
+    \caption{Attivazione del record di attivazione per \texttt{mergeSort(B)}}
+\end{figure}
+
+Quando \texttt{mergeSort(B)} termina, il relativo record di attivazione viene rimosso. A questo punto, l'algoritmo procede con la chiamata a \texttt{mergeSort(C)}, che utilizza lo stesso spazio precedentemente occupato dal record di \texttt{mergeSort(B)}, ottimizzando così l'uso della memoria.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Ordinamento/images/img26.png}
+    \caption{Attivazione del record di attivazione per \texttt{mergeSort(C)}}
+\end{figure}
+
+L'altezza dello stack sarà quindi pari al massimo tra le altezze dei due sottoproblemi, più uno per il record corrente:  
+\[
+H(n) = 1 + \max \left(H\left(\left\lfloor \frac{n}{2} \right\rfloor\right), H\left(\left\lceil \frac{n}{2} \right\rceil\right)\right)
+\]  
+
+Quindi, l'equazione di ricorsione è:
+$$
+C(n) = 
+\begin{cases} 
+  1 & \text{se } n\le 1\\
+  1+\text{max}(H(\lfloor \frac n2 \rfloor), H(\lceil \frac n2 \rceil)) & \text{altrimenti}
+\end{cases} 
+$$
+
+Se $n$ è una potenza di 2, la ricorrenza diventa:  
+\[
+H(n) = 1 + H\left(\frac{n}{2}\right)
+\]  
+
+Risolvendo questa equazione, otteniamo:  
+\[
+H(n) = 1 + \log_2 n
+\]  
+
+\noindent Se $n$ non è una potenza di 2, l'altezza dello stack sarà al massimo:  
+\[
+H(n) \leq 2 + \log_2 n
+\]  
+
+In conclusione, possiamo affermare che l'altezza dello stack è \textbf{logaritmica}:  
+\[
+H(n) = \Theta(\log n)
+\]  
+
+\medskip
+\begin{sectionBox}[Considerazione su Tempo e Spazio]
+    Nello stack, è fondamentale distinguere il \textbf{tempo} dallo \textbf{spazio}:  
+    \begin{itemize}
+        \item Il \textbf{tempo} trascorso non può essere recuperato.  
+        \item Lo \textbf{spazio}, invece, può essere riciclato quando non è più necessario.  
+    \end{itemize}
+    
+    In altre parole, quando \texttt{mergeSort(B)} termina, lo spazio che occupava sullo stack viene riutilizzato per la chiamata a \texttt{mergeSort(C)}.  
+\end{sectionBox}
+
+\subsection{Algoritmo di ordinamento \texttt{mergeSort} originale}
+La versione preliminare di \texttt{mergeSort} crea due nuovi sottovettori \(B\) e \(C\) ad ogni livello della ricorsione. Tuttavia, questo approccio rende l'uso dello spazio aggiuntivo "disastroso", poiché ad ogni chiamata ricorsiva si consuma nuovo spazio per queste copie temporanee.
+
+Per ridurre l'uso di memoria, manteniamo un unico array ausiliare \(X[0..n-1]\) esterno e ripetiamo sempre la fusione tra due porzioni contigue di \(A\).  In particolare, sia \(A[0..n-1]\) l'array da ordinare. Ogni fusione riguarda due porzioni contigue di \(A\), \([i..m-1]\) e \([m..f-1]\), che vengono unite in un array di supporto \(X[0..f-i-1]\) e poi copiate indietro in \(A[i..f-1]\).
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img27.png}
+    \caption{Ordinamento delle due porzioni nell'array ausiliario $X$}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img28.png}
+    \caption{Terminazione dell'ordinamento}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img29.png}
+    \caption{Copiatura degli elementi dall'array ausiliario $X$ all'array $A$}
+  \end{minipage}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{merge(Array $A$, intero $i$, intero $m$, intero $f$, Array $X$)}{
+\SetAlgoVlined
+
+$i_1 \leftarrow i$, $i_2\leftarrow m$, $k\leftarrow 0$\;
+\While{$i_1 < m$ {\bf and} $i_2<f$}{
+    \If{$A[i_1]\le A[i_2]$}{
+        $X[k]\leftarrow A[i_1]$\;
+        $i_1\leftarrow i_1+1$
+    }
+    \Else{
+        $X[k]\leftarrow A[i_2]$\;
+        $i_2 \leftarrow i_2 +1$
+    }
+
+    $k\leftarrow k+1$\;
+}
+
+\If(\tcp*[f]{la prima porzione non è finita}){$i_1<m$}{
+    \For{$j\leftarrow i_1$ \KwTo $m-1$}{
+        $X[k] \leftarrow A[j]$\;
+        $k\leftarrow k+1$\;
+    }
+} 
+\Else(\tcp*[f]{la seconda posizione non è finita}){
+    \For{$j\leftarrow i_2$ \KwTo $f-1$}{
+        $X[k] \leftarrow A[j]$\;
+        $k \leftarrow k+1$
+    }
+}
+
+\tcc{copia il risultato del merge nella parte di $A$ occupata dalle due parti}
+\For{$k\leftarrow0$ \KwTo $f-i-1$}{
+    $A[i+k]\leftarrow X[k]$
+}
+
+}
+
+\caption{Nuova procedura di \texttt{merge}}
+\end{algorithm}
+
+\medskip
+\noindent Quindi, l'algoritmo di mergeSort è:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{mergeSort(Array $A$, intero $i$, intero $f$, Array $X$)}{
+\SetAlgoVlined
+
+\If{$f-i>1$}{
+    $m \leftarrow (i+f)/2$\;
+    $mergeSort(A,i,m,X)$\;
+    $mergeSort(A,m, f, X)$\;
+    $merge(A,i,m,f,X)$
+}
+
+}
+
+\Alg{mergeSort($A[0..n-1]$)}{
+\SetAlgoVlined
+\tcc{Sia $X$ un array di lunghezza $n$}
+$mergeSort(A,0,n, X)$
+
+}
+
+\caption{Algoritmo di ordinamento di \texttt{mergeSort} originale}
+\end{algorithm}
+
+
+\begin{note}
+    \textbf{Nota bene}: un \emph{algoritmo} è un'entità completa con uno scopo autonomo (ordinare un vettore), mentre una \emph{procedura} o \emph{funzione} fornisce un servizio a un algoritmo superiore (ad esempio la fusione di due sottoarray).
+\end{note}
+
+\noindent Analizziamo la \textbf{complessità spaziale}. Introducendo l'array ausiliare $X$ come variabile globale, lo spazio occupato da questo array viene utilizzato una sola volta, indipendentemente dal livello di ricorsione. Oltre all'array, abbiamo alcune variabili, ma l'elemento significativo è lo spazio utilizzato dallo stack delle chiamate ricorsive, che è pari a $\Theta(\lg n)$. Pertanto, considerando anche l'array ausiliare $X$ di dimensione $\Theta(n)$, il totale dello spazio utilizzato risulta essere:
+$$S(n) = \Theta(n)$$
+
+\begin{note}
+    \textbf{Nota bene}: siccome questo algoritmo utilizza memoria aggiuntiva, si tratta di un algoritmo non in loco
+\end{note}
+
+\noindent Per quanto riguarda il \textbf{numero di confronti}, questa versione non modifica il conteggio dei confronti tra chiavi rispetto alla versione preliminare, risultando essere:
+\(
+C(n) = \Theta(n\log n).
+\)
+Dunque, se ogni confronto ha costo costante, il tempo complessivo rimane  
+\[
+T(n) = \Theta(n\log n).
+\]
+
+\begin{note}
+  \textbf{Nota bene:} è possibile ricalcolare l'altezza dello stack e il tempo utilizzando \textit{Master Theorem}.
+
+    \medskip
+    \noindent L'equazione di ricorsione dell'altezza della pila è: 
+     $$
+        H(n)=
+        \begin{cases}
+        1 & \text{se }n=1\\
+        H(\frac n2)+1 &\text{altrimenti}
+        \end{cases}
+        $$
+
+    I parametri sono $b=1$, $a=2$, $m=1$ e $c=0$. Siccome $a^c = 2^0 = 1 = m$, la soluzione è $H(n)=\Theta(\lg n)$.
+
+    \medskip
+    \noindent Per il tempo, se il costo dei confronti è costante:
+    $$
+    T(n)=
+    \begin{cases}
+    b & \text{se }n=1\\
+    2T(\frac n2)+ b'n & \text{altrimenti}
+    \end{cases}
+    $$
+    Sostituendo $b$ e $b'$ con il più grande dei due, avremo che:
+    $$
+    T(n)=
+    \begin{cases}
+    b & \text{se }n=1\\
+    2T(\frac n2)+ bn & \text{altrimenti}
+    \end{cases}
+    $$
+    
+    I parametri utilizzati sono $m = 2$, $a = 2$, $c = 1$. Confrontando $m$ con $a^c$, sappiamo che $a^c=2=m$. Quindi, come nel caso precedente ottengo: $T(n)=\Theta(n\lg n)$ 
+    
+\end{note}
+
+
+\section{Algoritmo di ordinamento veloce (\texttt{quickSort})}
+
+Anche \texttt{QuickSort} segue lo schema generale \emph{divide-et-impera}:
+
+\begin{itemize}
+  \item \textbf{Caso base:} se l'array è di lunghezza $\le 1$, è già ordinato.
+  \item \textbf{Caso generico:}
+    \begin{enumerate}
+      \item \emph{Divide:} scelgo un elemento ``pivot'' (o perno) e divido l'array in modo tale che un sottovettore abbia tutti gli elementi minori o uguale del ``pivot" e un sottovettore abbia gli elementi restanti.
+      \item \emph{Impera:} ordino ricorsivamente i due sottovettori.
+      \item \emph{Combine:} concateno le due parti ordinate con il pivot in mezzo (operazione banale).
+    \end{enumerate}
+\end{itemize}
+
+\begin{example}
+
+Dati i seguenti elementi:
+\[
+[\,44\;\;55\;\;12\;\;\mathbf{42}\;\;94\;\;9\;\;18\;\;64\,],
+\]
+si sceglie come \emph{pivot} il valore \(\mathbf{42}\).  
+Dopo la partizione otteniamo:
+\[
+[\,12\; 42\; 9\; 18 \,]\quad\big|\quad[\, 44\; 55\; 94\; 64\,].
+\]
+Applicando la ricorsione ad entrambe le parti otteniamo:
+\[
+[\,9\;12\;18\;42\,]\;\Big|\;[\,44\;55\;64\;94\,]
+\]
+Infine, concatenando le due parti, si ottiene l'array ordinato.
+
+\end{example}
+
+Scriviamo uno schema approssimativo dell'algoritmo:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{quickSort(array $A$)}{
+\SetAlgoVlined
+
+\If{lunghezza di $A>1$}{
+    scegli un elemento in $A$\;
+    $B \leftarrow \{y \in A | y \le x\}$\;
+    $C \leftarrow \{y\in A| y > x\}$\;
+    $quickSort(B)$\;
+    $quickSort(C)$\;
+    $A\leftarrow$ concatenazione di $B$ e di $C$
+}
+
+
+}
+
+\caption{Schema di \texttt{quickSort}}
+\end{algorithm}
+
+\begin{note}
+  \textbf{Nota bene}: qui parliamo di array, ma per brevità utilizziamo anche notazione insiemistica. In realtà si tratta di un unico array, non di un insieme.
+\end{note}
+
+Cerchiamo di migliorare la fase di \textbf{divisione}. Vogliamo trovare un algoritmo in grado di effettuare la partizione, evitando di utilizzare strutture ausiliarie con il numero minimo di confronti possibile. L'idea è quella di dividere $A[i..f-1]$ rispetto a un elemento di $A$, scelto come pivot, spostando gli elementi in modo che al termine l'array abbia la seguente struttura:
+\[
+          \underbrace{\text{tutti gli elementi}\le\text{pivot}}_{\text{sottovettore 1}}
+          \,\Bigl|\,
+          \underbrace{\text{pivot}}_{\text{posizione finale}}
+          \,\Bigl|\,
+          \underbrace{\text{tutti gli elementi}>\text{pivot}}_{\text{sottovettore 2}}.
+        \]
+Infine, l'algoritmo deve restituire l'indice in cui è posizionato il pivot.
+
+\begin{example}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img30.png}
+\end{figure}
+\end{example}
+
+\begin{note}
+    \textbf{Nota bene:} Dopo il partizionamento, il perno avrà raggiunto la posizione definitiva.
+\end{note}
+
+Per comodità scegliamo il primo elemento come perno e posizioniamo due indici $sx$ e $dx$. Tali variabili ci consentono di effettuare due scansioni: 
+\begin{itemize}
+    \item $dx$ scorre verso sinistra fino ad un elemento minore o uguale al perno 
+    \item $sx$ scorre verso destra fino ad un elemento maggiore del perno.
+\end{itemize}
+Al termine delle due scansioni, viene scambiato il perno con l'elemento in posizione  $dx$. In questo modo, a destra di $dx$ si trovano tutti gli elementi maggiori del ``pivot", mentre a sinistra di $sx$ compaiono quelli minori o uguali al ``pivot".
+
+\begin{example}
+Dato il vettore [12 33 15 7 19 9 56 2], scegliamo come perno 12:
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img31.png}
+\end{figure}
+
+Effettuiamo le scansioni
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img32.png}
+    \end{figure}
+
+
+Continuiamo il processo:
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img33.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img34.png}
+  \end{minipage}
+\end{figure}
+
+L'algoritmo termina quando le due scansioni si incontrano.
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img35.png}
+    \end{figure}
+
+A questo punto, l'elemento di posto $dx$ viene scambiato con il perno:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img36.png}
+\end{figure}
+
+In questo caso, l'algoritmo ritorna $3$.
+\end{example}
+
+\noindent Dunque, l'algoritmo è il seguente:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{partiziona(array $A$, indice $i$, indice $f$)$\rightarrow indice$}{
+\SetAlgoVlined
+
+$perno \leftarrow A[i]$\;
+$sx \leftarrow i$\;
+$dx \leftarrow f$\;
+\While{$sx < dx$}{
+    \lDoWhile{$A[dx]>perno$}{$dx\leftarrow dx-1$}
+    \lDoWhile{$sx <dx$ {\bf and} $A[dx]\le perno$}{$sx\leftarrow sx+1$}
+    \If{$sx < dx$}{
+        scambia $A[sx]$ con $A[dx]$
+    }
+}
+
+scambia $A[i]$ con $A[dx]$\;
+\Return{$dx$}
+
+
+}
+
+\caption{Algoritmo di partizione}
+\end{algorithm}
+
+\medskip
+\noindent Siccome la condizione $sx < dx$ viene valutata più volte, cerchiamo di capire come possiamo semplificare.
+
+\begin{exercise}
+Applica l'algoritmo di \texttt{quickSort} nei seguenti vettori:
+\begin{itemize}
+    \item \([\,24,\;8,\;31,\;16,\;17,\;40,\;29,\;23,\;27\,]\)
+    \item \([\,25,\;7,\;4,\;33,\;2,\;27,\;55,\;12,\;42\,]\)
+    \item \([\,12,\;13,\;14,\;15\,]\)
+\end{itemize}
+\end{exercise}
+
+\medskip
+\noindent Analizziamo il numero di confronti. Sia \(n\) la lunghezza della porzione di array su cui applichiamo la partizione. Ogni elemento diverso dal pivot viene confrontato almeno una volta col pivot, per cui:
+\[
+\text{\#confronti} \;\ge\; n - 1.
+\]
+Nella pratica possono verificarsi due casi:
+
+\begin{itemize}
+  \item \emph{Caso tipico}: ciascuno dei \(n-1\) elementi diversi dal pivot viene confrontato esattamente una volta, per un totale di \(n-1\) confronti.
+  \item \emph{Caso “sfortunato”}: uno degli indici (di solito quello destro) si ferma su un elemento già adeguato e viene rieseguito un confronto ulteriore, portando il totale a \(n\) confronti.
+\end{itemize}
+
+In definitiva, il numero di confronti della partizione oscilla tra \(n-1\) e \(n\), a seconda dell'ordine degli elementi e di quale indice raggiunge per primo la condizione di arresto.  
+
+\noindent A questo punto, introduciamo l'algoritmo di \texttt{quickSort}:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{quickSort(array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+$quickSort(A,0,n)$
+
+
+}
+\;
+\Proc{quickSort(array $A$, indice $i$, indice $f$)}{
+\SetAlgoVlined
+
+\If{$f-i>1$}{
+    $m\leftarrow partiziona(A,i,f)$\;
+    $quickSort(A,i,m)$\;
+    $quickSort(A,m+1,f)$\;
+}
+
+    
+
+}
+
+\caption{Algoritmo di \texttt{quickSort}}
+\end{algorithm}
+
+\smallskip
+\noindent Per valutare la complessità di \texttt{quickSort} in base al \textbf{numero di confronti}, consideriamo un array di lunghezza \(n\). 
+
+La partizione su cui si basa l'algoritmo richiede, nel caso peggiore,  
+\(C_{\text{part}}(n) = n\)
+confronti (ogni elemento diverso dal pivot viene almeno una volta messo a confronto).
+
+A differenza di \texttt{mergeSort}, dove le due chiamate ricorsive venivano sempre su porzioni di lunghezza esattamente $\frac n2$, in \texttt{quickSort} la partizione, ossia la posizione finale del pivot, indicata $k$, può variare arbitrariamente. Dopo la partizione, quindi, ci ritroviamo con:
+\begin{itemize}
+  \item \(k\) elementi nella prima partizione di sinistra,
+  \item \(n - k - 1\) elementi nella seconda partizione di destra.
+\end{itemize}
+Nelle due partizioni verranno eseguite le ricorsioni, ciascuna con un numero di confronti pari a \(C(k)\) e \(C(n-k-1)\).  
+
+Quindi, se il pivot è situato nella posizione $k$, il numero totale di confronti tenendo conto della partizione totale è:
+$$
+C_{part}(n)+C(k)+C(n-k-1) = n + C(k)+C(n-k-1)
+$$
+
+\noindent Nell'analisi dei tre casi — migliore, medio o peggiore — consideriamo il \textbf{primo elemento} come ``pivot". Infatti, se dovessimo scegliere un "pivot" diverso, le analisi risulterebbero diverse.
+
+\begin{itemize}
+    \item Analizziamo adesso l'equazione di ricorrenza nel \textbf{caso peggiore}. 
+
+    $$
+    C_w(n) = 
+    \begin{cases}
+    0 & \text{se } n\le1\\
+    n + max\{C_w(k)+C_w(n-k-1)|k=0\dots n-1\}
+    & \text{altrimenti}
+    \end{cases}
+    $$
+    
+    Per massimizzare il numero di confronti, è necessario che l'array sia sbilanciato. Nel caso in cui dovessimo scegliere il primo elemento come "pivot", per avere uno sbilanciamento l'array dovrà essere ordinato in maniera crescente:
+    \[\underbrace{[\,\text{pivot}\,]}\;|\;\underbrace{[\text{sottosequenza ordinata}]}\]
+    In questo modo, la chiamata alla sottosequenza vuota termina immediatamente, mentre l'altra deve ordinare ancora \(n-1\) elementi, dando luogo alla ricorrenza. Ad ogni passo otteniamo di nuovo la stessa configurazione sbilanciata. 
+    
+    Siccome in un contesto di un array sbilanciato $k$ si troverà nella posizione $0$:
+    \[
+    C_w(n) \;=\; n \;+\; C_w(n-1).
+    \]
+    
+    Ad ogni livello avremo:
+    $$n+C_w(n-1) = n+n-1+C(n-2)=n+n-1+n-2+C(n-3)\dots = n+n-1+n-2+ \dots + 2 +C(1)$$
+    
+    Siccome $C(1)=0$, otteniamo che:
+    $$C_w(n) = n+n-1+n-2+ \dots + 2 + 0 = \sum_{i=2}^n i= \frac{n(n+1)}2 -1 = \Theta(n^2)$$
+    
+    Quindi, nel caso peggiore, il numero di confronti di \texttt{QuickSort} cresce quadraticamente, ossia \(C_w(n)=\Theta(n^2)\).  
+
+    \item Analizziamo adesso l'equazione di ricorrenza nel \textbf{caso migliore}:
+    $$
+    C_b = 
+    \begin{cases}
+    0 & \text{se } n\le 1\\
+    n+min\{C_b(k)+C_b(n-k-1)|k=0\dots n-1\}
+    \end{cases}
+    $$
+    Il numero di confronti è minimo quando la partizione è il più possibile bilanciata, ossia ogni volta il pivot divide l'array in due sottovettori di dimensione circa \(n/2\). 
+    Per far ciò, ipotizzando di utilizzare il primo elemento come "pivot", ad ogni livello l'array deve avere l'elemento più piccolo posizionato a metà.
+    In tal caso la ricorrenza diventa: 
+    $$C_b(n)\simeq n+2C_b\Big(\frac n2\Big)$$
+    
+    Risolvendola, otteniamo:
+    $$C_b(n)\simeq  n \lg_2 n$$
+
+    \item A questo punto, notiamo come l'algoritmo possa sembrare meno efficiente rispetto ad alcuni algoritmi visti in precedenza, come l'\texttt{insertionSort}. Tuttavia, il termine "quick" è stato associato a questo algoritmo perché il caso migliore si verifica con maggiore frequenza rispetto al caso peggiore. Per dimostrare questa affermazione, analizziamo il \textbf{caso medio}, calcolando l'equazione di ricorrenza:
+$$
+C(n)=
+\begin{cases}
+0 & \text{se } n\le1\\
+\frac{\sum_{k=0}^{n-1}n+C(k)+C(n-k-1)}n & \text{altrimenti}
+\end{cases}
+$$
+
+Nel caso generico abbiamo fatto la media, considerando tutte le possibilità di \(k\), per cui \(k\) può variare tra \(0\) e \(n - 1\). Iniziamo a semplificare e riscrivere questa formula in modo più compatto. Per \(n \ge 2\):
+
+$$
+C(n)= \frac 1n \sum_{k=0}^{n-1}n + \frac 1n \sum_{k=0}^{n-1}C(n) + \frac 1n \sum_{k=0}^{n-1}C(n-k-1) 
+$$
+
+Consideriamo questi termini singolarmente:
+\begin{itemize}
+    \item La prima somma è possibile riscriverla come: \[
+        \frac{1}{n} \sum_{k=0}^{n-1}n = \frac{1}{n} \cdot n^2 = n
+        \]
+    \item Le altre due somme sono uguali. Dunque, compattandole otteniamo:
+    \[
+    C(n) = n + \frac{2}{n} \sum_{i=0}^{n-1}C(i) \stackrel{C(0)=C(1)=0}{=} n + \frac{2}{n} \sum_{i=2}^{n-1}C(i)
+    \]
+\end{itemize}
+
+Dunque, riscriviamo l'equazione di ricorrenza in un altro modo:
+
+\[
+C(n)=
+\begin{cases}
+0 & \text{se }n\le 1\\
+n + \frac{2}{n} \sum_{i=2}^{n-1}C(i) & \text{altrimenti}
+\end{cases}
+\]
+
+Dimostriamo per induzione che \(C(n) \le 2n\ln n\).
+
+\begin{proof}
+Consideriamo:
+\begin{itemize}
+    \item \textbf{Caso base}: \(n=1\)
+    \[
+    C(1) = 0 \le 2 \ln 1 = 0
+    \]
+    \item \textbf{Induzione}:
+    \[
+    C(n) = n + \frac{2}{n} \sum_{i=2}^{n-1} C(i) \stackrel{\text{ip.ind}}{\le} n + \frac{4}{n} \sum_{i=2}^{n-1} i \ln i
+    \]
+
+    Per calcolare questa sommatoria, approssimiamo tramite un integrale:
+    \[
+    \sum_{i=1}^{n-1} i \ln i \le \int_{2}^{n} x \ln{x} \, dx
+    \]
+
+    Risolvendo l'integrale tramite parti\footnote{L'integrazione per parti è definita dall'equazione:
+    $$
+        \int f(x)g'(x)dx = f(x)g(x) - \int f'(x)g(x) dx
+    $$}:
+     $$
+        \int x\ln{x} dx = \frac {x^2}2\ln x - \int \frac 1x \frac{x^2}2dx = \frac{x^2}2\ln x - \frac{x^2}4
+    $$
+
+    Quindi:
+    $$
+    \int_{2}^{n}x\ln{x} dx = \Big[\frac {n^2}2\ln{x}-\frac {x^2}4\Big]^n_2 = \frac {n^2}2 \ln{n}-\frac {n^2}4 - 2\ln{2}+1
+    $$
+    Sapendo che $\ln{2} \approx  0.7$, possiamo dunque dire che: 
+    $$
+    \frac {n^2}2 \ln{n}-\frac {n^2}4 - 2\ln{2}+1\le \frac {n^2}2 \ln{n}-\frac{n^2}4
+    $$
+    Dunque: 
+    $$
+        \sum_{i=1}^{n-1}i\ln{i}\le \frac{n^2}2\ln{n}-\frac{n^2}4
+    $$
+
+    Riprendendo il calcolo iniziale:
+    $$
+        C(n) \le n+\frac 4n \cdot \frac{n^2}2\ln{n}-\frac{n^2}4= n+2n\ln{n}-1 = 2n\ln n
+    $$
+\end{itemize}
+\end{proof}
+
+Quindi, il caso medio è $C(n)\le 2n\ln{n}$. Se convertito in base due, il risultato è:
+$$
+C(n) \approx  1.39 n\lg_2 n
+$$
+
+\end{itemize}
+
+Dunque, \textbf{il caso migliore e il caso medio sono molto vicini}: si differenziano per un fattore molto piccolo. Per tale ragione, il caso peggiore risulta una casistica molto rara. Un modo per evitare di incappare nel caso peggiore è quello di rimescolare gli elementi dell'array. In questo caso, l'input viene trasformato in un'istanza, per la quale il caso medio diventa assai probabile. Un'ulteriore tecnica è quella di scegliere un ``pivot" random e scambiarlo con il primo elemento. Tuttavia, è consigliabile utilizzare entrambe le tecniche.
+
+\medskip
+\noindent Inoltre, nonostante tutti gli algoritmi trattati finora risultino stabili, il \texttt{quickSort} \textbf{non è un algoritmo stabile}, perché, durante la fase di partizione, gli scambi tra elementi possono invertire la precedenza di due elementi con chiave identica. Esistono delle varianti dell'algoritmo costruite per mantenere la stabilità, ma introducono un overhead tale da innalzare la costante che moltiplica $n\lg n$ nel costo medio dell'algoritmo, diventando quindi meno efficaci della versione originale con costante circa 1.39.
+
+\medskip
+\noindent Analizziamo la \textbf{complessità spaziale}. Un aspetto spesso dibattuto è se \texttt{quickSort} sia un algoritmo in-loco. Difatti, gli elementi vengono ordinati all'interno dell'array, senza l'ausilio di una struttura ausiliaria, differentemente da algoritmi non in-loco come \texttt{mergeSort}. Tuttavia, l'algoritmo usa memoria aggiuntiva non costante, dovuta alla ricorsione.
+
+Valutiamo la quantità di stack utilizzata dall'algoritmo. La funzione di partizione utilizza un numero fisso di indici, quindi richiede spazio costante. La procedura principale, \texttt{quickSort}, utilizza l'array globale e tre variabili ($i$, $f$, $m$) per ciascun record di attivazione, quindi lo spazio per ogni record è costante. La memoria aggiuntiva è proporzionale al numero massimo di record di attivazione contemporaneamente presenti nello stack.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Ordinamento/images/img37.png}
+    \caption{Stack di ricorsione nel \texttt{quickSort}}
+\end{figure}
+
+Il caso migliore si verifica quando la divisione è bilanciata, come in \texttt{mergeSort}, con altezza che cresce in maniera logaritmica. Nel caso peggiore, quando la partizione è totalmente sbilanciata, l'altezza raggiunge circa $n$.
+
+\begin{example}
+Consideriamo un array già ordinato: [1,2,3,4,5,6,7,8].
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img38.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img39.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img41.png}
+  \end{minipage}
+\end{figure}
+
+Dunque, le chiamate ricorsive portano l'altezza massima dello stack a circa $n$.
+\end{example}
+
+\begin{example}
+Consideriamo un array quasi ordinato: [8,1,2,3,4,5,6,7], con il numero più grande come primo elemento. 
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img42.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img43.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.30\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Capitoli/Ordinamento/images/img44.png}
+  \end{minipage}
+\end{figure}
+
+Il pivot termina nell'ultima posizione, portando a una crescita dello stack tutta a sinistra.
+\end{example}
+
+
+\noindent È possibile ridurre l'altezza dello stack a $\Theta(\lg n)$ trasformando la ricorsione in coda in iterazione senza utilizzare strutture aggiuntive.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{quickSort(array $A$, indice $i$, indice $f$)}{
+\SetAlgoVlined
+
+\While{$f-i>1$}{
+    $m\leftarrow partiziona(A,i,f)$\;
+    $quickSort(A,i,m)$\;
+    $i \leftarrow m+1$\;
+}
+}
+
+\caption{Procedura di \texttt{quickSort} senza ricorsione in coda}
+\end{algorithm}
+
+\noindent Torniamo agli esempi precedenti. Nel primo esempio, senza la seconda chiamata ricorsiva, la crescita della pila è costante, quindi l'altezza è $O(1)$. Nel secondo esempio, invece, l'altezza rimane grande, pari a $\Theta(n)$, poiché la crescita dipende dalla prima chiamata ricorsiva.
+
+Per ridurre l'altezza in ogni caso, è necessario ordinare ricorsivamente la parte più corta.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{quickSort(array $A$, indice $i$, indice $f$)}{
+\SetAlgoVlined
+
+\While{$f-i>1$}{
+    $m\leftarrow partiziona(A,i,f)$\;
+    \If(\tcp*[f]{la parte più corta è la prima parte}){$m-i<f-m$}{
+        $quickSort(A,i,m)$\;
+        $i \leftarrow m+1$\;
+    }
+    \Else(\tcp*[f]{la parte più corta è la seconda parte}){
+        $quickSort(A,m+1,m)$\;
+        $f \leftarrow m$\;
+    }   
+}
+}
+
+\caption{Procedura di \texttt{quickSort} senza ricorsione di coda, tenendo conto della parte più corta}
+\end{algorithm}
+
+In questo modo, una chiamata ricorsiva su un array di lunghezza $n$ genera un record di attivazione che occupa tutto l'array, da $0$ a $n$. La lunghezza dell'array al primo passo è quindi $n$. La chiamata ricorsiva successiva opererà su una parte più corta: la parte lunga meno sarà al massimo $n/2$. Alla divisione successiva, la parte più corta sarà al massimo $n/2^2$, e così via.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Ordinamento/images/img45.png}
+    \caption{Record di attivazione nell'algoritmo di \texttt{quickSort} aggiornato}
+\end{figure}
+
+Quindi, nel caso peggiore l'altezza della pila $\Theta (\lg n)$. Pertanto, essendo il record di attivazione costante $O(1)$, la complessità spaziale totale è $$\Theta(\lg n)$$
+Con questa versione ottimizzata di \texttt{quickSort}, siamo riusciti a migliorare significativamente l'utilizzo dello spazio senza alterare le prestazioni in termini di tempo di esecuzione o numero di confronti. L'algoritmo di partizionamento rimane invariato, garantendo che il numero di confronti effettuati sia lo stesso della versione originale.
+
+\begin{note}
+\textbf{Ricorda:} Esistono implementazioni più raffinate in cui, per sottosequenze di dimensione piccola (ad esempio con al massimo 10 elementi), si preferisce non applicare la ricorsione ma utilizzare un algoritmo immediato e semplice.
+Questo perché, per piccoli valori di \( n \), algoritmi con complessità peggiore nel caso generale (come \( O(n^2) \)) possono comunque risultare più efficienti in pratica rispetto a \( O(n \log n) \), a causa del minor overhead computazionale.
+In particolare, è comune che \texttt{quickSort} venga implementato in modo tale da:
+
+\begin{itemize}
+    \item fissare una soglia \( k \) (es. \( k = 10 \)),
+    \item se la lunghezza del sottoarray è minore o uguale a \( k \), applicare un algoritmo iterativo semplice (come \texttt{insertionSort}),
+    \item altrimenti, procedere con la normale ricorsione divide-et-impera.
+\end{itemize}
+
+\noindent Questa tecnica è un'ottimizzazione pratica molto diffusa anche in altri algoritmi basati sul paradigma divide-et-impera. La scelta della soglia \( k \) può essere determinata empiricamente oppure tramite un'analisi più fine dell'efficienza complessiva.
+\end{note}
+
+\section{Algoritmo di ordinamento basato su heap (\texttt{heapSort})}
+\label{sec:heapSort}
+
+L'algoritmo di ordinamento \texttt{heapSort} si distingue per la sua eleganza ed efficienza, facendo uso di una struttura dati fondamentale: lo \textbf{heap} (vedi il Capitolo~\ref{chapter:Heap}). Uno degli aspetti più interessanti di questo algoritmo è che garantisce, anche nel caso peggiore, un numero di confronti dell'ordine di $\Theta(n \log n)$, analogamente al \texttt{mergeSort}. Tuttavia, a differenza di quest'ultimo, \texttt{heapSort} non richiede memoria ausiliaria significativa e può essere realizzato \textit{in-place}.
+
+\medskip
+
+\noindent Per introdurre il funzionamento dell'algoritmo, presentiamo una versione preliminare in cui, dato un array di input, si costruisce uno heap (nello specifico, un \textit{max-heap}) e si utilizza quest'ultimo per estrarre ripetutamente il massimo elemento. Gli elementi estratti vengono poi inseriti in testa a una lista, che costituirà il risultato ordinato. Questo approccio sfrutta la proprietà fondamentale del max-heap: la chiave massima è sempre presente nella radice.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{heapSort(array $A$)$\rightarrow lista$}{
+\SetAlgoVlined
+
+crea uno heap $H$ a partire da A\;
+$X \leftarrow$ lista vuota\;
+\While{$H\ne \emptyset$}{
+    rimuovi da $H$ il valore della radice e aggiungilo all'inizio di $X$\;
+    rimuovi la foglia più a destra dell'ultimo livello e collocane il valore nella radice\;
+    $risistema(H)$
+}
+
+\Return{X}
+
+}
+\caption{Versione concettuale dell'algoritmo di ordinamento basato su heap (heapSort)}
+\end{algorithm}
+\smallskip
+
+\noindent Il passo ``crea uno heap $H$ a partire da $A$'' implica la costruzione di un albero binario quasi completo e la sua trasformazione in uno heap tramite la procedura \texttt{creaHeap}. La costruzione dell'albero binario quasi completo è estremamente semplice, poiché corrisponde alla disposizione degli elementi dell'array nella rappresentazione vettoriale dell'albero binario completo da sinistra verso destra e dall'alto verso il basso.
+
+\medskip
+\noindent
+Tuttavia, tale approccio risulta inefficiente dal punto di vista dell'uso della memoria, poiché richiede strutture ausiliarie (come una lista per gli elementi ordinati). Per questa ragione, è utile riformulare l'algoritmo in modo \textit{in loco}. A tal fine, rappresentiamo lo heap mediante un \textbf{vettore posizionale}: non costruiamo esplicitamente l'albero, ma lavoriamo direttamente sull'array. Questo consente di eseguire operazioni sui nodi — come accedere al figlio sinistro o destro — tramite semplici calcoli sugli indici (si veda la Sezione \ref{sec:HeapVect}).
+
+\medskip
+\noindent
+L'idea chiave è la seguente: una volta costruito il max-heap, si procede iterativamente scambiando la radice, che contiene la chiave massima (e quindi si trova in posizione $A[0]$), con l'ultimo elemento dello heap (cioè la foglia più a destra). Dopo ogni scambio, si riduce la dimensione dello heap di una unità e si applica la procedura \texttt{risistema} per ripristinare la proprietà di heap.
+Nel corso dell'esecuzione, l'array viene concettualmente suddiviso in due sezioni:
+\begin{center}
+\texttt{[Heap | Sequenza ordinata]}
+\end{center}
+dove:
+\begin{itemize}
+    \item la parte sinistra contiene lo heap (struttura dinamica che si riduce a ogni iterazione),
+    \item la parte destra rappresenta la sequenza degli elementi già ordinati in ordine crescente.
+\end{itemize}
+
+\medskip
+\noindent
+In questo approccio, si utilizzano direttamente sul vettore posizionale, le versioni su array delle procedure \texttt{creaHeap} e \texttt{risistema}. In particolare, ricordiamo che la procedura \texttt{risistema} prende in ingresso:
+\begin{itemize}
+    \item un array $A$;
+    \item un indice $r$, che rappresenta la radice del sottoalbero da risistemare;
+    \item un indice $l$, che rappresenta la prima posizione esclusa dallo heap (cioè la dimensione attuale dello heap).
+\end{itemize}
+
+\noindent
+All'inizio dell'esecuzione, si ha $l = n$, poiché l'intero array rappresenta lo heap. Dopo ogni estrazione del massimo, $l$ viene decrementato e lo heap si restringe progressivamente. 
+
+\medskip
+\noindent
+Il funzionamento può quindi essere descritto in questi termini: ad ogni iterazione si scambia il massimo, contenuto nella radice, in posizione $0$, con l'elemento in posizione $l-1$. Successivamente si richiama \texttt{risistema} sulla porzione \texttt{A[0..l-1]} per ripristinare l'invariante di heap. Questo processo continua fino a che lo heap non è ridotto a un solo elemento. Alla fine del processo, l'intero array risulterà ordinato in ordine crescente.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{heapSort(array $A$)}{
+\SetAlgoVlined
+
+$creaHeap(A)$\;
+\For{$l\leftarrow n-1$ {\bf down to} $1$ }{
+    scambia $A[0]$ con $A[l]$\;
+    $risistema(A,0,l)$
+}
+
+}
+\caption{Algoritmo di ordinamento basato su heap (\texttt{heapSort)}}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Supponiamo di voler ordinare il seguente array:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Ordinamento/images/img46.png}
+\end{figure}
+
+\noindent Costruiamo innanzitutto lo heap (max-heap) a partire dal vettore posizionale:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Ordinamento/images/img47.png}
+\end{figure}
+
+\noindent Procediamo quindi con il primo scambio: spostiamo il massimo (26) in fondo all'array, al posto dell'elemento 4:
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \raisebox{0.6\height}{\includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img48.png}}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img49.png}
+    \end{subfigure}
+\end{figure}
+
+\noindent Successivamente, applichiamo la procedura \texttt{risistema} per ripristinare la proprietà di heap. L'array aggiornato è il seguente:
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \raisebox{0.6\height}{\includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img50.png}}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img51.png}
+    \end{subfigure}
+\end{figure}
+
+\noindent Ripetiamo ora il procedimento: scambiamo nuovamente la radice (il massimo attuale) con l'ultima foglia disponibile:
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \raisebox{0.6\height}{\includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img52.png}}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img53.png}
+    \end{subfigure}
+\end{figure}
+
+\noindent Eseguiamo nuovamente la procedura \texttt{risistema}:
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \raisebox{0.6\height}{\includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img54.png}}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Capitoli/Ordinamento/images/img55.png}
+    \end{subfigure}
+\end{figure}
+
+\noindent Questo processo viene ripetuto fino a ottenere una sequenza completamente ordinata.
+\end{example}
+
+\noindent Quindi, l'algoritmo ottenuto lavora \textbf{in loco}. Lo heap viene utilizzato solo come concetto astratto per descrivere il comportamento dell'algoritmo, ma non viene mai costruito esplicitamente. L'intera struttura è “nascosta” nell'array stesso.
+
+\medskip
+\noindent Per quanto riguarda la \textbf{complessità spaziale}, utilizzando la procedura \texttt{creaHeap} in versione \textit{bottom-up}, l'algoritmo non utilizza strutture dati ausiliarie. Richiede solo un numero costante di variabili temporanee. Pertanto, l'uso della memoria aggiuntiva è:
+\[
+O(1)
+\]
+
+
+\medskip
+\noindent L'algoritmo \textbf{non è stabile}. A causa dei numerosi spostamenti interni durante la fase di “risistemazione” dello heap, \texttt{heapSort} non garantisce questa proprietà.
+
+\begin{example}
+Consideriamo l'array seguente, in cui due elementi hanno la stessa chiave ma sono distinguibili per etichetta:
+
+\begin{center}
+\texttt{[10A, 10B, 20]}
+\end{center}
+
+\noindent Durante la costruzione dello heap:
+\begin{itemize}
+    \item Applichiamo \texttt{creaHeap}, che porta il massimo (20) in radice.
+    \item Il nodo con chiave 10A scende nella struttura.
+\end{itemize}
+Otteniamo:
+\begin{center}
+\texttt{[20, 10B, 10A]}
+\end{center}
+
+Successivamente, iniziamo la fase di ordinamento:
+\begin{enumerate}
+    \item Scambiamo il massimo (20) con l'ultima foglia, ottenendo \texttt{[10A, 10B | 20]}.
+    \item Applichiamo \texttt{risistema} per ricostruire lo heap sui primi due elementi. Poiché sono uguali, l'array rimane \texttt{[10A, 10B | 20]}.
+\end{enumerate}
+
+Procedendo con l'ordinamento, scambiamo la radice (10A) con l'ultima foglia (10B). In questo modo otteniamo:
+
+\begin{center}
+\texttt{[10B, 10A, 20]}
+\end{center}
+
+\noindent Quindi l'ordine relativo tra 10A e 10B è stato invertito. Questo dimostra che \texttt{heapSort} \textbf{non è stabile}, poiché lo scambio continuo di elementi durante la procedura può alterare l'ordine originale anche tra chiavi uguali.
+\end{example}
+
+\noindent Analizziamo il \textbf{numero totale di confronti} eseguiti dall'algoritmo \texttt{heapSort}.
+
+\begin{itemize}
+    \item La procedura \texttt{creaHeap} richiede \(\Theta(n)\) operazioni, come già dimostrato in precedenza.
+    
+    \item Ogni chiamata della procedura \texttt{risistema} compie un numero di confronti proporzionale all'altezza dell'albero, ovvero
+    \(
+    O(\log n)
+    \).
+    Tuttavia, inserito all'interno di un ciclo \texttt{while}, l'operazione viene eseguito per il numero di nodi $n$. Dunque, il numero di confronti è:
+    $$
+    O(n\log n)
+    $$
+\end{itemize}
+
+Pertanto, il numero totale di confronti nel caso peggiore è dato da:
+\[
+\Theta(n) + O(n\log n)
+\]
+
+\noindent Poiché il termine dominante nella complessità è \( O(n \log n) \), e considerato che è possibile dimostrare che nessun algoritmo di ordinamento basato su confronti può eseguire meno di \( n \log n \) confronti nel caso peggiore, concludiamo che il numero totale di confronti effettuati da \texttt{Heapsort} nel caso peggiore è:
+
+\[
+\Theta(n \log n)
+\]
+
+\noindent Di conseguenza, assumendo che ciascun confronto abbia un costo costante, anche il \textbf{tempo di esecuzione complessivo} dell'algoritmo nel caso peggiore è
+\(
+\Theta(n \log n)
+\).
+
+\section{Limite inferiore per gli algoritmi di ordinamento basati su confronti}
+
+Abbiamo visto che algoritmi come \texttt{mergeSort} e \texttt{heapSort} riescono a ordinare in tempo \(O(n \log n)\). Ci si può chiedere se sia possibile realizzare un algoritmo di ordinamento che effettui un numero di confronti \emph{inferiore} a \(n \log n\) nel caso peggiore.
+La risposta è negativa: \textbf{nessun algoritmo di ordinamento basato su confronti può, nel caso peggiore, usare meno di \(n \log n\) confronti}. Dimostriamo questa affermazione.
+
+\medskip
+\noindent Quando parliamo di confronti, ci riferiamo a confronti tra elementi dell'input (chiavi), del tipo:
+\[
+x_i \le x_j
+\]
+Questi confronti restituiscono una risposta binaria (vero/falso). L'algoritmo, nel suo funzionamento interno, potrà eseguire anche altri tipi di controlli (ad esempio, su indici o condizioni di terminazione), ma non sono questi a influenzare il limite inferiore: contano solo i confronti tra chiavi.
+
+Per comprendere l'intuizione, consideriamo un gioco: penso un numero all'interno di un intervallo, mentre l'altra persona può fare domande del tipo: “è minore o uguale a \(k\)?”. Ogni domanda ha risposta sì/no e ha un costo. L'obiettivo è trovare il numero con il minor numero possibile di domande. La strategia ottimale è quella di dimezzare lo spazio di ricerca a ogni passo. In questo modo, si ottiene un albero binario bilanciato e si individua il numero con al massimo \(\log_2 n\) domande, dove $n$ è il numero massimo dell'intervallo.
+
+\medskip
+\noindent Possiamo dunque modellare un algoritmo di ordinamento basato su confronti come un \textbf{albero decisionale binario}:
+\begin{itemize}
+    \item Ogni nodo interno rappresenta un confronto tra due chiavi;
+    \item Ogni foglia rappresenta una permutazione possibile dell'input ordinato.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Ordinamento/images/img56.png}
+    \caption{Albero decisionale binario}
+\end{figure}
+
+Siccome il numero totale di possibili permutazioni di \( n \) elementi è dato da:
+
+\[
+n! = n \cdot (n - 1) \cdot (n - 2) \cdots 2 \cdot 1
+\]
+l'albero deve avere almeno \(n!\) foglie.
+L'altezza minima di un albero binario con \(n!\) foglie è:
+\[
+\log_2(n!)
+\]
+quindi, nel caso peggiore, qualunque algoritmo di ordinamento basato su confronti deve effettuare almeno \(\log_2(n!)\) confronti.
+
+Usando la formula di Stirling per approssimare \(n!\):
+\[
+n! \approx \sqrt{2 \pi n} \left(\frac{n}{e}\right)^n
+\]
+Otteniamo:
+$$
+\log_2(n!) \approx \log_2\left(\sqrt{2 \pi n} \left(\frac{n}{e}\right)^n\right)
+$$ 
+
+$$
+= \log_2\sqrt{2\pi} + \frac 12 \log_2 n + n\log_2 n - n\log_2e = \Theta(n\log n)
+$$
+Pertanto:
+\[
+\text{Numero minimo di confronti nel caso peggiore} = \Theta(n \log n)
+\]
+
+\noindent Dunque, qualunque algoritmo di ordinamento basato esclusivamente su confronti deve eseguire, nel caso peggiore, almeno \(\Theta(n \log n)\) confronti.
+
+\medskip
+\noindent Questa è la ragione per cui \texttt{HeapSort}, con complessità \(O(n \log n)\) nel caso peggiore, è ottimale tra gli algoritmi di ordinamento basati su confronti.
+
+\section{Riepilogo}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Ordinamento/images/img57.png}
+    \caption{Tabella riassuntiva degli algoritmi di ordinamento su confronti}
+\end{figure}
+
+\begin{note}
+\textbf{Nota bene:} Sulla carta, \texttt{heapSort} ha un caso peggiore migliore rispetto a \texttt{quickSort}. Tuttavia, in pratica:
+\begin{itemize}
+    \item \texttt{quickSort} ha costanti molto più piccole nel caso medio (\(\approx 1.39 n \log n\));
+    \item \texttt{quickSort} è più semplice da implementare in modo efficiente
+\end{itemize}
+
+Inoltre, gli studi sperimentali mostrano che, su dati casuali e ben distribuiti, \texttt{quickSort} batte \texttt{heapSort} in prestazioni reali, a meno di incorrere nel raro caso peggiore.
+\end{note}
+
+
+\section{Algoritmi di ordinamento non basati su confronti}
+
+Gli algoritmi di ordinamento basati su confronti confrontano due chiavi da ordinare. Come già affermato in precedenza, ogni algoritmo di ordinamento basato su confronti richiede, nel caso peggiore, almeno $n\log n$ confronti. Se ciascun confronto ha un costo costante, il tempo di esecuzione sarà almeno proporzionale a $O(n \log n)$.
+
+\medskip
+\noindent Tuttavia, esistono algoritmi di ordinamento più veloci per alcune classi di chiavi, perché non fanno uso di confronti. Tra questi, tratteremo l'\texttt{IntegerSort}, il \texttt{BucketSort} e il \texttt{RadixSort}.
+
+\subsection{IntegerSort}
+
+Supponiamo di voler ordinare $n$ interi, ciascuno appartenente all'intervallo $[0, b - 1]$. Utilizziamo un array ausiliario $Y$ di dimensione $b$, in cui ogni posizione funge da contatore per i corrispondenti valori interi. Inizializziamo tutte le celle di $Y$ a zero.
+
+Si visita l'array da ordinare $A$ e per ogni elemento presente, 
+si incrementa il contatore nella posizione corrispondente nell'array ausiliario. In altre parole, contiamo quante volte ciascun numero appare nell'array.
+
+Per ricostruire l'array $A$ in ordine crescente, eseguiamo una scansione di $Y$. Per ogni indice $i$ tale che $Y[i] = k$, inseriamo $k$ copie del valore $i$ in $A$.
+
+\begin{example}
+    Supponiamo che $b = 5$ e che gli array $A$ e $Y$ siano inizialmente come segue:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Ordinamento/images/img58.png}
+    \end{figure}
+
+    Scandiamo l'array $A$ e aggiorniamo l'array $Y$ incrementando i contatori corrispondenti:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Ordinamento/images/img59.png}
+    \end{figure}
+
+    Infine, ricostruiamo l'array ordinato scrivendo ciascun valore il numero di volte indicato in $Y$:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Ordinamento/images/img60.png}
+    \end{figure}
+\end{example}
+
+\noindent Questo algoritmo è detto \textbf{IntegerSort} e consente di ottenere l'array ordinato senza confrontare direttamente gli elementi tra loro, ma sfruttando la loro distribuzione e il conteggio delle loro frequenze. Tuttavia, è importante notare che non conserva eventuali campi associati agli interi, quindi non è stabile né adatto a ordinamenti complessi basati su più criteri.
+
+
+\subsection{BucketSort}
+
+Supponiamo di voler ordinare $n$ record con chiavi intere in $[0..b-1]$. Estendiamo l'idea dell'\texttt{IntegerSort} per gestire anche gli altri campi associati alle chiavi. L'idea fondamentale dell'algoritmo \textbf{BucketSort} è la seguente: dato un array $A$ di elementi da ordinare, si costruisce un array ausiliario $Y$ composto da code (bucket), e non da semplici contatori. 
+
+Ogni bucket rappresenta una possibile chiave, e gli elementi vengono inseriti nella coda corrispondente alla propria chiave. L'inserimento avviene nell'ordine di apparizione degli elementi in $A$, caratteristica che garantisce la \emph{stabilità} dell'algoritmo.
+
+Una volta riempiti tutti i bucket, questi vengono svuotati in ordine crescente di indice e gli elementi vengono copiati sequenzialmente nell'array $A$. Si inizia dal bucket $0$ fino al bucket $b - 1$, dove $b$ rappresenta il numero totale di bucket.
+
+
+\begin{example}
+Supponiamo che le chiavi vadano da $0$ a $b - 1$, con $b = 5$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Ordinamento/images/img61.png}
+\end{figure}
+
+In questa fase, scandiamo l'array $A$ e, per ciascun elemento, lo inseriamo nella coda corrispondente alla sua chiave:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Ordinamento/images/img62.png}
+\end{figure}
+
+Svuotiamo l'array $Y$ e inseriamo gli elementi nell'array $A$:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Ordinamento/images/img63.png}
+\end{figure}
+
+\end{example}
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{bucketSort(array $A[0..n-1]$, intero $b$)}{
+\SetAlgoVlined
+
+\tcc{Predisposizione bucket}
+Sia $Y[0..b-1]$ un array\;
+\For{$i\leftarrow 0$ \KwTo $b-1$}{
+    $Y[i]\leftarrow$ coda vuota
+}
+
+\tcc{Riempimento bucket}
+\For{$i\leftarrow 0$ \KwTo $n-1$}{
+    $x\leftarrow A[i].chiave$\;
+    $Y[x].enqueue(A[i])$
+}
+
+\tcc{Riempimento array ordinato}
+$j\leftarrow0$\;
+\For{$i\leftarrow 0$ \KwTo $b-1$}{
+    \WhileNot{$Y[i].isEmpty()$}{
+        $A[j]\leftarrow Y[i].dequeue()$\;
+        $j\leftarrow j+1$
+    }
+}
+}
+\caption{Algoritmo di BucketSort}
+\end{algorithm}
+\smallskip
+
+\noindent Analizziamo il numero di passi:
+
+\begin{itemize}
+    \item \textbf{Preparazione dei bucket:} viene allocato un array di $B$ code vuote $\Rightarrow \Theta(b)$
+    \item \textbf{Riempimento dei bucket:} ogni elemento di $A$ viene inserito in tempo costante $\Rightarrow \Theta(n)$
+    \item \textbf{Svuotamento dei bucket:}
+        \begin{itemize}
+            \item Controllo del ciclo \texttt{for}: $\Theta(b)$
+            \item Il numero di trasferimenti dai bucket all'array $A$: $\Theta(n)$
+        \end{itemize}
+\end{itemize}
+
+Il numero totale di passi dell'algoritmo risulta quindi:
+\[
+\Theta(n) + \Theta(n) + \Theta(b+n)= \Theta(b+n)
+\]
+
+In particolare:
+\begin{itemize}
+    \item se $b = O(n)$, allora il tempo dell'algoritmo diventa $\Theta(n)$, ottimale rispetto a ordinamenti basati su confronto.
+    \item se $b = \Theta(n^2)$, il tempo diventa $\Theta(n^2)$, peggiore di algoritmi come \texttt{heapsort}.
+\end{itemize}
+
+\noindent Facciamo alcune considerazioni sull'algoritmo. L'algoritmo \textbf{non è in loco}, perché richiede un array ausiliario $Y$. Per quanto riguarda la stabilità, l'algoritmo risulta \textbf{stabile}: grazie all'uso di code, l'ordine relativo degli elementi con chiave uguale viene mantenuto.
+
+\medskip
+\noindent L'algoritmo sfrutta l'\textbf{accesso diretto} per scandire e riscrivere l'array $A$. Tuttavia, l'algoritmo può essere utilizzato per ordinare liste manipolando direttamente i puntatori. In questo caso, si prelevano gli elementi dalla lista e si inseriscono nei bucket, implementati tramite lista. Infine, manipoliamo i puntatori dei bucket e concateniamo le liste una dopo l'altra.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Ordinamento/images/img64.png}
+    \caption{BucketSort su liste}
+\end{figure}
+
+\begin{note}
+    \textbf{Nota bene:} l'utilizzo del bucketSort per ordinare una lista non comporta alcuna alterazione nella complessità dell'algoritmo.
+\end{note}
+
+\begin{example}
+Supponiamo di avere un elenco di persone con giorno e mese di nascita e di voler ordinare l'elenco in base alla data di compleanno, ovvero dalla persona che compie gli anni per prima nell'anno solare fino all'ultima.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.25\textwidth]{Capitoli/Ordinamento/images/img67.png}
+\end{figure}
+
+Una possibile strategia consiste nell'ordinare prima per mese e, successivamente, per giorno all'interno di ciascun mese. Questo approccio, però, richiede la creazione di 12 elenchi distinti (uno per ogni mese), che vanno poi ordinati separatamente.
+
+Un'alternativa più efficiente consiste nell'invertire l'ordine: si ordina prima per giorno e poi per mese, sfruttando la \textbf{stabilità} dell'\textit{BucketSort}. In particolare, il procedimento è il seguente:
+
+\begin{enumerate}
+    \item \textbf{Primo passo:} ordinamento per giorno. Si creano 31 bucket (uno per ciascun giorno del mese) e si distribuiscono le persone nei bucket in base al giorno.
+    \item \textbf{Secondo passo:} ordinamento per mese. Si creano 12 bucket (uno per ciascun mese) e si distribuiscono gli elementi, già ordinati per giorno, nei rispettivi bucket in base al mese.
+\end{enumerate}
+
+La stabilità del \textit{BucketSort} assicura che l'ordinamento effettuato sul giorno venga preservato anche dopo l'ordinamento per mese, ottenendo così un ordinamento complessivo corretto secondo le date di compleanno.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{Capitoli/Ordinamento/images/img68.png}
+\end{figure}
+
+Analizziamo ora le differenze tra le due strategie. Con il nostro approccio, eseguiamo un unico ordinamento tramite \textit{BucketSort} su tutti gli elementi rispetto al \textit{giorno} (31 bucket), seguito da un unico ordinamento su tutti gli elementi rispetto al \textit{mese} (12 bucket). In questo modo, non è necessario suddividere i dati in liste separate.
+
+Viceversa, se si adotta la strategia di ordinare prima per mese e poi per giorno, è necessario:
+
+\begin{itemize}
+    \item ordinare l'intera sequenza inizialmente rispetto al mese;
+    \item creare 12 elenchi separati (uno per ciascun mese);
+    \item ordinare ciascun elenco separatamente rispetto al giorno.
+\end{itemize}
+
+In altre parole, la seconda strategia comporta l'applicazione dell'ordinamento \textbf{12 volte} nella seconda fase, mentre il nostro approccio mantiene tutti gli elementi in un'unica struttura, risultando molto più semplice, compatto ed efficiente.
+\end{example}
+
+
+\subsection{Radix Sort}
+
+Utilizziamo adesso un'altra strategia, simile a quella già vista per le date di nascita, che permette di abbattere notevolmente i tempi di ordinamento. Supponiamo di voler ordinare un insieme di dati con chiavi intere.
+
+\medskip
+\noindent
+Nel caso precedente, se avessimo usato \textit{BucketSort} direttamente, avremmo dovuto creare un array di dimensioni pari alla massima chiave presente, il che non è efficiente. In alternativa, possiamo usare \textbf{RadixSort}, che applica ripetutamente Bucket Sort.
+In particolare, supponiamo di lavorare in base 10: ordiniamo i numeri secondo le cifre, iniziando dalle unità (cifra meno significativa), poi le decine, le centinaia e così via.
+
+\begin{example}
+    Supponiamo di voler riordinare i seguenti valori:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.1\linewidth]{Capitoli/Ordinamento/images/img69.png}
+    \end{figure}
+
+    Iniziamo l'ordinamento, partendo dalle unità. Successivente per le decine, centinaia e infine per migliaia.
+    Il risultato è il seguente:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\linewidth]{Capitoli/Ordinamento/images/img70.png}
+    \end{figure}
+
+    L'elemento fondamentale per la correttezza dell'algoritmo è la \textbf{stabilità} del \textit{bucketSort}, che garantisce che l'ordine relativo degli elementi con la stessa cifra rimanga invariato da un passo all’altro. RadixSort applica \textit{bucketSort}, tante volte quanto il numero di cifre massime delle chiavi.
+\end{example}
+
+Sia $A$ il vettore da ordinare e $Y$ il vettore utilizzato per rappresentare i \textit{bucket}, ovvero l'array di supporto temporaneo.
+La procedura funziona in questo modo:
+
+\begin{enumerate}
+    \item Dal vettore $A$, si distribuiscono gli elementi nei bucket in $Y$.
+    \item Si ricostruisce l'array $A$ a partire dai bucket ordinati in $Y$.
+    \item L'array $A$ viene quindi modificato a ogni passaggio, mentre $Y$ serve solo come supporto temporaneo e viene riutilizzato.
+\end{enumerate}
+
+L'algoritmo \texttt{BucketSort} che usiamo qui è una variante stabile di quello già visto in precedenza. Ha subito modifiche minime per adattarsi a RadixSort. I parametri principali sono:
+
+\begin{itemize}
+    \item $b$: è il numero di bucket. In questo contesto, però, $b$ rappresenta anche la base numerica utilizzata (es. $b = 10$ per la base decimale).
+    \item $t$: la posizione della cifra in base $b$ su cui stiamo ordinando (es. $t = 0$ per la cifra meno significativa).
+\end{itemize}
+
+\noindent Si procede quindi con la distribuzione degli elementi di $A$ nei bucket. Per ciascun elemento, si estrae la cifra di posizione $t$ (dalla meno significativa) nella rappresentazione in base $b$ della chiave. Dopo la distribuzione, si effettua il travaso degli elementi dai bucket all’array $A$, ricostruendo l'array in ordine stabilito. In questa implementazione si assume che $A$ sia un array, ma il ragionamento si estende anche al caso di una lista.
+
+Per determinare quando interrompere le iterazioni di \texttt{BucketSort} all'interno di \texttt{RadixSort}, dobbiamo stabilire una condizione di arresto adeguata. In particolare, è necessario continuare ad applicare \texttt{BucketSort} finché esiste almeno una chiave nell'array $A$ che contiene almeno $t + 1$ cifre nella rappresentazione in base $b$. 
+Formalmente, l'iterazione continua finché:
+\[
+\exists\, k \in A \;\text{t.c.}\; \left\lfloor \frac{k}{b^t} \right\rfloor \ne 0
+\]
+cioè, almeno una chiave ha una cifra significativa nella posizione $t$.
+
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{bucketSort(array $A[0..n-1]$, intero $b$, intero $t$)}{
+\SetAlgoVlined
+
+\tcc{Predisposizione bucket}
+Sia $Y[0..b-1]$ un array\;
+\For{$i\leftarrow 0$ \KwTo $b-1$}{
+    $Y[i]\leftarrow$ coda vuota
+}
+
+\tcc{Riempimento bucket}
+\For{$i\leftarrow 0$ \KwTo $n-1$}{
+    $x\leftarrow$ cifra di posto $t$ nella rappresentazione in base b di $A[i].chiave$\;
+    $Y[x].enqueue(A[i])$
+}
+
+\tcc{Riempimento array ordinato}
+$j\leftarrow0$\;
+\For{$i\leftarrow 0$ \KwTo $b-1$}{
+    \WhileNot{$Y[i].isEmpty()$}{
+        $A[j]\leftarrow Y[i].dequeue()$\;
+        $j\leftarrow j+1$
+    }
+}
+}
+
+\Alg{radixSort(array $A[0..n-1]$)}{
+\SetAlgoVlined
+    $t\leftarrow 0$\;
+    \While{$\exists$ chiave $k$ in $A$ t.c $\lfloor k/b^t\rfloor\ne 0$}{
+        $bucketSort(A,b,t)$\;
+        $t\leftarrow t+1$
+    }
+}
+
+\caption{Algoritmo di RadixSort}
+\end{algorithm}
+\smallskip
+
+\subsubsection{Considerazioni sulle basi e l'efficienza di \texttt{RadixSort}}
+Supponiamo di voler ordinare un insieme di chiavi numeriche comprese tra $0$ e $999\,999\,999$. Questo numero ha $9$ cifre in base $10$, quindi, utilizzando il Radix Sort con base $10$, sarebbero necessarie $9$ passate, una per ciascuna cifra.
+Tuttavia, è più efficiente raggruppare le cifre in gruppi di tre, trattando il numero come se fosse espresso in base $1000$. In questo modo, ogni passata del Radix Sort considera tre cifre decimali, riducendo il numero totale di passate a $3$. Con base $B = 1000$, sono necessari $1000$ bucket, che richiedono un array di supporto di dimensione $1000$, una dimensione gestibile in pratica.
+
+Per numeri rappresentati su $32$ o $64$ bit, che possono raggiungere valori fino a $2^{32} - 1$ o $2^{64} - 1$, potrebbe essere necessaria una passata aggiuntiva. Tuttavia, poiché il numero di passate $d$ rimane costante e la base $B$ è una costante, la complessità temporale complessiva dell'algoritmo rimane $O(n)$, dove $n$ è il numero di elementi da ordinare.
+
+\medskip
+\noindent Le divisioni necessarie per estrarre le cifre in una determinata base possono essere costose. Tuttavia, se la base $b$ è una potenza di due, queste operazioni possono essere implementate in modo efficiente utilizzando operazioni di bit shifting e mascheramento.
+Ad esempio, scegliendo $b = 2^8 = 256$, ogni cifra corrisponde a un byte. Per numeri a $32$ bit, sono sufficienti $4$ passate del RadixSort, ciascuna delle quali può essere implementata efficientemente utilizzando operazioni bitwise. L'array di supporto avrà dimensione $256$, che è gestibile.
+
+Se si sceglie una base più grande, come $b = 2^{16} = 65\,536$, il numero di passate si riduce a $2$, ma l'array di supporto diventa significativamente più grande, richiedendo più memoria.
+
+\medskip
+\noindent Quindi, utilizzando il RadixSort con una base $b$ costante e un numero di passate $d$ costante, il numero di passi dell'algoritmo è $$\Theta(n)$$
+Questo lo rende particolarmente efficiente per ordinare numeri interi di dimensione fissa, come i tipi interi standard a $32$ o $64$ bit, dove sia $b$ che $d$ possono essere considerati costanti.
+
+
+
+
+\subsubsection{Estrazione delle cifre}
+
+Analizziamo l'estrazione della cifra in posizione $t$ di una chiave numerica rappresentata in base $b$. L'operazione consiste nel calcolare:
+
+\[
+\text{cifra} = \left( \frac{x}{b^t} \right) \bmod b
+\]
+
+\begin{example}
+    Consideriamo un numero decimale ($b=10$), ad esempio $1234$, e vogliamo estrarre la cifra in posizione $t = 2$ (ossia la terza cifra da destra). Procediamo così:
+
+\begin{enumerate}
+    \item Dividiamo per $10^2 = 100$: otteniamo $\left\lfloor \frac{1234}{100} \right\rfloor = 12$.
+    \item Calcoliamo $12 \bmod 10 = 2$, che è appunto la cifra in posizione $t = 2$.
+\end{enumerate}
+\end{example}
+
+Supponiamo di usare una base $b = 2^k$. In questo caso:
+
+\begin{itemize}
+    \item Dividere per $b^t = 2^{kt}$ equivale a uno \texttt{shift} a destra di $kt$ bit.
+    \item Eseguire il modulo $b$ equivale a mascherare gli ultimi $k$ bit.
+\end{itemize}
+
+\begin{example}
+    Per esempio, per $b = 16 = 2^4$ e $x = 9999$, convertiamo $x$ in binario. Ogni cifra esadecimale corrisponde a 4 bit. In binario, per estrarre la cifra in posizione $t = 2$ (cioè dividere per $16^2 = 256$), possiamo:
+
+\begin{itemize}
+    \item Siccome $16^2 = 2^8$, applicare uno shift a destra di 8 posizioni. Il risultato ottenuto equivale a $\frac x{16^2}$
+    \item Effettuare un \texttt{AND} con la maschera con valore $b - 1 = 2^4 - 1 = 15$ (ossia \texttt{0b1111}), consentendo di isolare la cifra desiderata. Ciò equivare a fare il modulo di $16$
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{Capitoli/Ordinamento/images/img71.png}
+    \end{figure}
+\end{itemize}
+\end{example}
+
+
+\noindent Questo approccio consente di estrarre rapidamente le cifre, con operazioni poco costose. Pertanto, l’uso di basi come $b = 2^k$ (ad esempio $b = 256$, $b = 16$, ecc.) è molto diffuso nelle implementazioni pratiche di \texttt{RadixSort}.
+
+\begin{exercise}
+Ragionate sull'applicazione di \texttt{RadixSort} all'ordinamento di stringhe alfabetiche. Iniziate considerando stringhe di \emph{uguale lunghezza} e poi generalizzate al caso di \emph{lunghezze diverse}. Come potete adattare l'algoritmo per gestire correttamente l'ordinamento lessicografico? Progettate una versione modificata di \texttt{RadixSort} in grado di gestire stringhe in modo efficiente.
+\end{exercise}
+
+
+
+\begin{comment}
+Allora, m adesso facciamo delle considerazioni sui numeri. Vediamo, supponiamo, ragioniamo come abbiamo fatto in base 10. Allora, se io devo ordinare delle chiavi da 0 a questo numero qui, che cos'è questo numero qui? 999.999.999, se io lo faccio come ve l'ho raccontato prima, quanto faccio? Faccio le cifre, quante sono? Nove cifre, faccio nove iterazioni di bucket sort dei bucket molto piccoli. Ecco, è più realistico pensare queste cifre raggruppate a gruppi di tre e fare prima il bucket sort rispetto a queste tre, poi il bucket sort rispetto a queste tre e poi il bucket sort rispetto a queste tre. È come se il numero fosse pensato in base 1000. Se come base se come base B uso 1000 e qua ho scritto B maiuscolo doveva essere minuscolo per essere coerenti con quello prima. Allora, se la base se come B prendo 1000 ho 1000 bucket, quindi vi serve una re di supporto di grandezza 1000 che non è tanto grande e quindi avete 1000 code, vi bastano tre passate di bucket sort. Allora, questi questi numeri sono molto grandi e se volete dei numeri su 64 bit, su 32 bit, magari gli serve una passata in più perché allora qua arriviamo a dei 999 milioni sui numeri su 64 su 32 2 bit arrivate a rappresentare i miliardi. Bene, una passata in più non è male, però ricordatevi il tempo di ciascuna passata è o grande di N perché B è piccolo, è una costante. Se i numeri da ordinare sono molti, avete un lunghissimo elenco di numeri, come succede nella pratica, è molto buono. Ecco, in realtà le divisioni sono estrarre la cifra in base B. ci chiede di f delle divisioni. Adesso vediamo meglio come si fa. Le divisioni sono un po' costose. Allora, in generale le di noi, appunto, al volo vi ho detto facciamolo in base 10 perché perché la cifra la vediamo subito. Perché sappiamo estrarre al volo le cifre in base 10 allora la macchina in un certo senso sa estrarre al volo, sa estrarre velocemente le cifre in base due o in base potenza di due. Allora, adesso ragioniamo un attimo. E poi vediamo come si fanno ad estrare. Eh, conviene prendere delle basi che siano potenze di due. Allora, se prendete base 2^ 8, 2^ 8 cosa significa? Significa, mi pare, 256, no? Vi servono 256. Se avete numeri su 32 bit, vuol dire che prendete le 32 cifre e le raggruppate in gruppi di quattro. No, in gruppi, in gruppi di otto, in quattro gruppi di 8. dire che vi bastano quattro passate di bucket sort. Allora, su su 32 bit sono rappresentati cosa? Gli interi senza segno. Quindi con quattro passate ve la cavate con un array di supporto grande 256. Ecco, potete ridurre le passate se prendete B = 16, però in questo caso l'array di supporto è più grande sui 65.000 elementi. Ecco, in ogni caso, se voi sapete avete una stima anche con numeri molto grandi, il numero di passate risulta basso, per cui il tempo, il numero di passate è basso e fissato, il tempo è teta n.
+Applico un numero costante di volte, l'algoritmo bucket sort che in questo caso lavora in tempo teta n, per cui riesco a ordinare velocemente sfruttando proprio le proprietà delle chiavi, il fatto che le proprietà che le chiavi sono intere. 
+
+Allora Adesso vi dico una cosa sul come si estrae questa operazione qua. Dobbiamo fare questa divisione, ma soprattutto dobbiamo estrarre la cifra di posto t rispetto alla base. Allora, iniziamo a ragionare in base 10. Come fate a estrarre la cifra di posto due, quindi 0 1 2 rispetto alla base? Dato 1 2 3 4 Potete eh buttare via queste 3 4 vuol dire dividere per 10 al quadrato e vi resta 12. E poi prendete l'ultima cifra, vuol dire fare il resto della divisione per 10. Quindi lo stesso qua, 1000 12.345 di per 100, fate sparire queste due, poi fate il resto della divisione per 10 e vi resta solo 3. Allora, quindi è questa cosa qui in generale. Se volete la cifra in posizione t nella base b dovete fare x / b^ t con la divisione intera e poi fate modulo modulo b. Ecco, in base rivediamolo, facciamolo di nuovo con un numero 9 8 7 6 5 4 3 2 mettiamo t = 3 e base b = 10. Senò impazzisco. Cosa fate? Prendete il vostro numero, me lo ricopio. Allora, dividere per 10^ ter di 1000 cosa vuol dire? Vuol dire cancellare queste cifre qua, no? E poi fare modulo 10 vuol dire prendersi l'ultima cifra. Ecco, cancellare queste cifre è come fare uno shift. Quindi in base due si fa molto bene, in binario si fa molto velocemente perché il processore fa velocemente le operazioni di shift e di end. Ad esempio, base B po Allora, se faccio base due ho tante cifre. Allora, prendiamo una base Potenza di due, ad esempio, B = potenza 16, base 16, cioè 16 che cos'è? 2^ qu. Allora, prendete il nostro il vostro numero. Ad esempio, questo è 9999, lo scrivo in binario. Allora, ogni gruppo di quattro cifre rappresenta rappresenta una cifra esadecimale. Ecco, vuol dire che in binario per per fare la divisione per 16 faccio uno shift di otto posizioni. Ad esempio, in un linguaggio come il C avete addirittura l'operazione a disposizione. Faccio uno shift di otto posizioni verso destra e buttate fuori questa cosa qui. Quindi avete fatto il vostro numero diviso 16² divisione intera. Adesso dovete prendere fare modulo 16, prendere queste quattro cifre. Allora, modulo 16, come si fa? Modulo 16 vuol dire prendere le ultime cifre. Si fa una maschera con tutti zeri e uno sulle cifre che volete prendere, cioè una maschera che rappresenta 2^ 16 - 1, no? Che rappresenta no. Eh, allora qui che rappresenta 16 - 1, quindi 2^ 4 - 1, questa qui e questo vi sarà le cifre. Questo è un sistema avete fatto, mi risulta un ottimo corso di architetture e queste cose dovreste conoscerle molto bene come si fa. Quindi è molto semplice estrarre i numeri in in binario. Quindi in binario le divisioni che dobbiamo fare per estrarre delle cifre ci costano poco. Quindi nella pratica questa cosa viene usata, ma torniamo qui, con Base potenza di 2 e il numero di quindi divisioni ci costano poco, l'estrazione delle cifre ci costa poco e ci dà un tempo teta di n e quindi siamo riusciti a andare sotto gli algoritmi che lavorano per confronti e vedete confronti tra chiavi non ne ho fatte, ho usato le caratteristiche delle chiavi, ho smontato le chiavi. 
+
+Allora, si chiama radicort perché tante volte la base è chiamata anche radice perché è legato proprio alla rappresentazione del numero. Allora, m vi suggerisco alcune modifiche, alcune cose che potete pensare analoghe. Prima di tutto pensare magari una strategia eh come potresti trattare i numeri negativi. Anche qui io ve l'ho fatto con tutti i numeri positivi, ma potreste pensare a una strategia per vedere come trattare i numeri negativi. E poi un'altra cosa, m potremmo anziché ordinare dei numeri ordinare delle stringhe. Quindi ordinare delle stringhe, ordinare delle stringhe.
+Tenete conto che le stringhe possono avere lunghezza diversa e tenete conto che l'ordine tra le stringhe è un po' è un po' di tra dall'ordine da dai tra i numeri, quindi le stringhe di lunghezza diversa potreste le posizioni vuote pensare di imbottirle con un carattere particolare. 
+
+/begin{exercise}
+Però è utile un esercizio, è utile che ci pensiate sopra voi. Supponete di avere delle stringhe, appunto, che possono essere magari prima ragionate sulla lunghezza uguale, poi ragionate sulla lunghezza diversa, stringhe alfabetiche e pensare come utilizzare radicort per ordinarle efficientement una versione modificata di Rabicord. 
+/end{exercise}
+
+
+\end{comment}

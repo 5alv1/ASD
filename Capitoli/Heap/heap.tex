@@ -1,0 +1,657 @@
+\chapter{Heap}\label{chapter:Heap}
+
+Il termine "heap" può essere tradotto letteralmente come “mucchio”: si può pensare alle chiavi come a un'ammucchiata, dove quelle più grandi stanno sopra e “schiacciano” le più piccole.
+
+\begin{definition}[Heap]
+Uno \textbf{heap} (o \emph{maxHeap}) è un albero binario quasi completo in cui la chiave in ciascun nodo è maggiore o uguale alle chiavi contenute nei suoi figli.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Heap/images/img159.png}
+    \caption{Esempio di un heap}
+\end{figure}
+\end{definition}
+
+\noindent Per comodità, considereremo heap in cui le foglie dell'ultimo livello si trovano più a sinistra possibile.
+
+\medskip
+\noindent In questa trattazione, useremo i termini \textbf{heap} e \textbf{maxHeap} come sinonimi. Tuttavia, ricordiamo che esiste anche il \emph{minHeap}, in cui la chiave di ciascun nodo è minore o uguale a quella dei suoi figli.
+
+\begin{property}
+    In un heap, la chiave nella radice è la più grande dell'intero albero. 
+\end{property}
+
+\noindent Se vogliamo ordinare le chiavi presenti nello heap, possiamo ripetutamente rimuovere l'elemento massimo (la radice), inserendolo in un elenco ordinato a ritroso, ricostruire lo heap e ripetere il processo.
+
+\section{Cancellazione della radice}
+
+Supponiamo di rimuovere il valore massimo $26$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{Capitoli/Heap/images/img160.png}
+    \caption{Rimozione della radice}
+\end{figure}
+
+Una prima strategia naturale potrebbe essere: far salire il figlio più grande a sostituire la radice. Ad esempio, far salire $19$, poi $6$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{Capitoli/Heap/images/img161.png}
+    \caption{Propagazione verso l'alto dei figli maggiori}
+\end{figure}
+
+\noindent Tuttavia, questa strategia \textbf{non è corretta}. Lascia un buco nell'albero, rompendo la struttura "quasi completa" dello heap.
+
+\medskip
+\noindent Una \textbf{strategia alternativa} è:
+
+\begin{enumerate}
+    \item Rimuovere la radice (es. $26$) e metterla nell'elenco ordinato.
+    \item Prendere l'ultima foglia (es. $4$) e posizionarla temporaneamente nella radice.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.4\textwidth]{Capitoli/Heap/images/img162.png}
+            \caption{Rimozione della radice e posizionamento temporaneo dell'ultima foglia nella radice}
+        \end{figure}
+    \item Farla scendere lungo il percorso corretto confrontandola con i figli e scambiandola con il più grande tra essi finché si ristabilisce la proprietà di heap.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.4\textwidth]{Capitoli/Heap/images/img163.png}
+            \caption{Ristabilire la condizione dello heap}
+        \end{figure}
+\end{enumerate}
+
+\begin{example}
+    Proviamo a ripetere il processo:
+
+    \begin{itemize}
+        \item Rimuovo $19$, lo aggiungo all'elenco ordinato.
+        \item Porto $8$ (ultima foglia) nella radice.
+        \item Verifico i figli: $11$ e $6$. Salgo $11$, poi $10$, fino a trovare la posizione corretta per $8$.
+    \end{itemize}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\textwidth]{Capitoli/Heap/images/img164.png}
+        \caption{Esempio di più passaggi per sistemare la nuova radice}
+    \end{figure}
+\end{example}
+
+\noindent Ripetendo la procedura per ciascun nodo dello heap, si ottiene progressivamente lo svuotamento completo della struttura, producendo così la sequenza ordinata degli elementi.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{risistema(Heap $H$)}{
+\SetAlgoVlined
+
+
+$v \leftarrow H$\tcp*[r]{v: nodo in esame}
+$x\leftarrow v.chiave$\tcp*[r]{x: chiave da sistemare}
+$y \leftarrow v.altriCampi$\tcp*[r]{y: campi associati a x}
+$daCollocare \leftarrow true$\;
+\DoWhile{daCollocare}{
+    \If{$v$ è una foglia}{
+        $daCollocare \leftarrow false$
+    }
+    \Else{
+        $u\leftarrow$ figlio di $v$ di valore max\;
+        \If{$u.chiave>x$}{
+            $v.chiave \leftarrow u.chiave$\;
+            $v.altriCampi \leftarrow u.altriCampi$\;
+            $v\leftarrow u$
+        }
+        \Else{
+            $daCollocare\leftarrow false$
+        }
+    }
+
+}
+
+$v.chiave\leftarrow x$\;
+$v.altriCampi\leftarrow u$
+
+
+}
+\caption{"Risistema" (\texttt{fixHeap}) uno heap con una radice sbagliata}
+\end{algorithm}
+\smallskip
+
+\noindent Analizziamo il \textbf{numero totale di confronti}. A ogni passo del procedimento ci si muove lungo un ramo dell'albero, partendo dalla radice verso una foglia (o fermandosi prima, se si trova una posizione adatta). Ad ogni passo, facciamo un numero costante di confronti. Dunque, il numero totale di confronti è proporzionale all'altezza dell'albero:
+\[
+\Theta(h)
+\]
+
+\section{Costruzione di un heap}
+Partiamo da un \textbf{albero binario quasi completo} che contiene tutte le chiavi da ordinare, ma disposte in un ordine qualsiasi. L'obiettivo è quello di trasformare questa struttura in uno heap, cioè far sì che ogni nodo contenga un valore maggiore o uguale a quello dei suoi figli.
+
+\medskip
+\noindent Per ottenere questo, possiamo adottare due strategie distinte, che ora andremo a descrivere.
+\begin{itemize}
+    \item Tecnica divide-et-impera (strategia \textit{top-down})
+    \item Dai sottoalberi più piccoli a quelli più grandi (strategia \textit{bottom-up})
+\end{itemize}
+
+\subsection{Soluzione \emph{divide-et-impera}}
+Il procedimento ricorsivo sfrutta la definizione stessa di albero binario:
+\begin{itemize}
+    \item Se l'albero è vuoto, non c'è nulla da fare: si tratta di un heap
+    \item Se l'albero non è vuoto e sappiamo che è un albero binario \textit{quasi completo}, allora:
+    \begin{enumerate}
+        \item trasformiamo ricorsivamente in heap il sottoalbero sinistro;
+        \item trasformiamo ricorsivamente in heap il sottoalbero destro;
+        \item infine, risistemiamo la radice (che potrebbe essere l'unico elemento fuori posto) utilizzando una procedura chiamata \texttt{risistema}.
+    \end{enumerate}
+\end{itemize}
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{creaHeap(albero $T$)}{
+\SetAlgoVlined
+
+\If{$T\ne$ albero vuoto}{
+    $creaHeap(T.sx)$\;
+    $creaHeap(T.dx)$\;
+    $risistema(T)$
+}
+
+
+}
+\caption{Creazione di un heap (Soluzione con la tecnica \textit{divide-et-impera})}
+\end{algorithm}
+\smallskip
+
+
+\begin{example}
+Supponiamo di avere un albero binario quasi completo contenente le nostre chiavi in ordine arbitrario. Il nostro obiettivo è trasformarlo in uno heap.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img165.png}
+\end{figure}
+
+Applichiamo ricorsivamente la procedura. Inizialmente trasformiamo il sottoalbero sinistro in uno heap. Dopo un certo numero di chiamate ricorsive, il sottoalbero sinistro sarà correttamente sistemato.
+
+Facciamo lo stesso per il sottoalbero destro, che verrà anch'esso sistemato ricorsivamente.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Heap/images/img166.png}
+\end{figure}
+
+A questo punto, la radice dell'albero potrebbe essere l'unico nodo non conforme alla proprietà dello heap. Applichiamo quindi la procedura \texttt{risistema} per sistemarla. Il risultato finale sarà un albero che soddisfa completamente le proprietà dello heap.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img167.png}
+\end{figure}
+\end{example}
+
+\medskip
+
+\noindent In teoria, potremmo analizzare il numero di confronti effettuati da questa procedura. Tuttavia, poiché l'algoritmo fa uso dello \textbf{stack} (e quindi richiede memoria ausiliaria), preferiamo adottare un'altra soluzione più efficiente in termini di spazio.
+
+\subsection{Soluzione Bottom-Up}
+
+Un'altra tecnica per la costruzione di uno heap è la strategia \textbf{bottom-up}. Si tratta di un approccio che parte dai sottoalberi più piccoli e risale progressivamente fino alla radice. Questa strategia si basa nuovamente sulla procedura \texttt{risistema}.
+
+L'idea è quella di partire dalle foglie (che sono sottoalberi di dimensione 1, quindi già heap) e si risalgono i livelli dell'albero, applicando \texttt{risistema} per sistemare ciascun sottoalbero.
+
+\begin{example}
+Consideriamo un albero binario quasi completo.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img168.png}
+\end{figure}
+
+
+\begin{itemize}
+    \item Iniziamo dalle foglie, da destra verso sinistra. Poiché ciascuna foglia è un heap triviale, non è necessario intervenire.
+    
+    \item Procediamo con i nodi il cui sottoalbero comprende solo foglie. Ad esempio:
+    \begin{itemize}
+        \item Il nodo con valore $4$ ha come figlio $18$. Poiché $4 < 18$, applichiamo la procedura \texttt{risistema}, che scambia $4$ e $18$, facendo salire il maggiore.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img169.png}
+        \end{figure}
+    \end{itemize}
+    
+    \item Il nodo con valore $25$ ha figli minori di lui, quindi soddisfa già la proprietà di maxHeap. Non è necessario alcun intervento.
+    
+    \item Passiamo al nodo $8$, che ha figli $16$ e $10$. Poiché $8 < 16$, facciamo salire $16$ e scendere $8$.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img170.png}
+    \end{figure}
+
+    \item Proseguiamo ora con il nodo $3$, i cui sottoalberi sono già heap:
+    \begin{itemize}
+        \item Il maggiore tra i figli è $18$, quindi $18$ sale e $3$ scende.
+        \item Poiché $3$ è ancora più piccolo del suo nuovo figlio $4$, applichiamo nuovamente \texttt{risistema}: sale $4$, scende $3$.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img171.png}
+    \end{figure}
+    
+    \item Consideriamo ora il nodo con valore $9$. I suoi figli sono $25$ e $8$, già heap:
+    \begin{itemize}
+        \item Il maggiore tra i figli è $25$, sale $25$ e scende $9$ 
+        \item $9$ è più piccolo di $20$: facciamo salire anche $20$ e infine collochiamo $9$ in una foglia.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img172.png}
+    \end{figure}
+    
+    \item Infine, sistemiamo la radice dell'albero. La radice contiene $17$, mentre i suoi figli radicano due heap:
+    \begin{itemize}
+        \item Confrontiamo $17$ con i figli $25$ e $18$. Sale il maggiore, $25$, e $17$ scende.
+        \item Confrontiamo $17$ con i nuovi figli $20$ e $16$. Sale $20$ e $17$ scende ulteriormente.
+        \item Infine, $17$ ha come figli $9$ e $7$, che sono più piccoli: può essere lasciato in quella posizione.
+    \end{itemize}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{Capitoli/Heap/images/img173.png}
+        \end{figure}
+    
+\end{itemize}
+
+Alla fine del processo, l'intero albero è stato trasformato in uno heap valido.
+\end{example}
+
+\begin{note}
+    \textbf{Nota bene:} È importante osservare che, in ogni passo, ci si assicura che i sottoalberi sinistro e destro siano già stati trasformati in heap. Questo permette di applicare \texttt{risistema} solo sulla radice corrente, in modo corretto e senza usare memoria aggiuntiva. Se invece si procedesse dall'alto verso il basso, si rischierebbe di compromettere il lavoro già svolto sui sottoalberi, generando una struttura che non rispetta più la proprietà di heap.
+\end{note}
+
+\noindent Lo pseudocodice è il seguente:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{creaHeap(albero $T$)}{
+\SetAlgoVlined
+
+$h\leftarrow $ altezza di $T$\;
+\For{$p\leftarrow h$ {\bf down to} $0$}{
+    \ForEach{nodo $x$ di profondità $p$}{
+        $risistema($sottoalbero di radice $x)$
+    }
+}
+
+
+}
+\caption{Creazione di un heap (soluzione bottom-up)}
+\end{algorithm}
+\smallskip
+
+\noindent In realtà si può iniziare a sistemare i nodi a partire dal livello $h-1$, poiché al livello $h$ si trovano soltanto foglie, che sono già, per definizione, heap validi.
+
+\medskip
+\noindent Un ulteriore vantaggio di questo approccio è che l'algoritmo \textbf{non utilizza chiamate ricorsive}, quindi \textbf{non richiede memoria aggiuntiva}. È sufficiente poter accedere direttamente ai nodi da sistemare, e come vedremo, ciò non comporta problemi pratici.
+
+\medskip
+\noindent Vogliamo ora stimare il \textbf{numero di confronti} effettuati dall'algoritmo \texttt{creaHeap}. 
+
+\begin{itemize}
+    \item Il numero totale di chiamate a \texttt{risistema} corrisponde al numero di nodi dell'albero, quindi $n$.
+    \item Ogni chiamata a \texttt{risistema}, nel caso peggiore, può effettuare al massimo $\Theta(h')$ confronti, dove $h'$ è l'altezza del sottoalbero radicato nel nodo da sistemare.
+    \item Dato che l'altezza massima di un albero binario quasi completo di $n$ nodi è $h = \lfloor \log_2 n \rfloor$, possiamo concludere che il numero totale di confronti è al più:
+    \[
+    O(n \cdot h) = O(n \log n).
+    \]
+\end{itemize}
+
+\noindent Effettuando un'analisi più raffinata (che omettiamo qui), è possibile mostrare che il numero effettivo di confronti effettuati da \texttt{creaHeap} è:
+\[
+\Theta(n),
+\]
+ovvero lineare nel numero di nodi. Dunque, la costruzione dello heap è estremamente efficiente e non rappresenta il collo di bottiglia dell'algoritmo.
+
+\section{Rappresentazione tramite vettore posizionale}\label{sec:HeapVect}
+Lo heap viene solitamente rappresentato tramite un array. Ad esempio, 
+supponiamo di costruire un albero binario leggendo un array secondo la visita in profondità:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Heap/images/img174.png}
+    \caption{Albero binario costruito tramite riempimento in ampiezza con indici dell'array}
+\end{figure}
+
+Osserviamo che la struttura ottenuta è un \textbf{albero binario quasi completo}, in cui le foglie dell'ultimo livello si trovano nella parte più a sinistra possibile.
+
+\medskip
+\noindent Dalla struttura ottenuta, supponendo che gli indici dell'array partano da $0$, osserviamo che \textbf{i figli del nodo} di indice $i$ si trovano agli indici:
+\[
+    \text{sinistro: } 2i + 1,\quad \text{destro: } 2i + 2.
+    \]
+
+\noindent Ad esempio, i figli di $0$ (la radice di chiave 26) sono $1$ (il nodo di chiave 11) e $2$ (il nodo di chiave 19); i figli di $1$ (il nodo di chiave 11) sono $3$ (il nodo di chiave 10) e $4$ (il nodo di chiave 5).
+
+\medskip
+\noindent Di conseguenza, il \textbf{padre del nodo} di indice $i$ (con $i > 0$) si trova a:
+    \[
+    \left\lfloor \frac{i - 1}{2} \right\rfloor.
+    \]
+
+\noindent Ad esempio, il padre di $9$ (il nodo di chiave 4) è $\left\lfloor \frac{9 - 1}{2} \right\rfloor = 4$ (il nodo di chiave 5); il padre di $8$ (il nodo di chiave 8) è $\left\lfloor \frac{8 - 1}{2} \right\rfloor = 3$ (il nodo di chiave 10).
+
+\medskip
+\noindent Questa rappresentazione prende il nome di \textbf{vettore posizionale}, perché la struttura dell'albero binario è dedotta implicitamente dalle posizioni degli elementi nell'array. I ``puntatori” ai figli o al padre non devono essere memorizzati esplicitamente, ma sono calcolabili tramite le formule sopra.
+La rappresentazione funziona correttamente proprio perché l'albero è binario quasi completo. Se l'albero non avesse questa struttura (ad esempio, con buchi in posizioni intermedie), la rappresentazione diventerebbe più complessa e richiederebbe l'uso di indicatori di posizione vuota.
+
+\subsection{Risistemazione di un heap rappresentato tramite vettore posizionale}
+Ridefiniamo la procedura \texttt{risistema}, adattata per lavorare direttamente sugli array.
+
+La procedura riceve in ingresso:
+\begin{itemize}
+    \item un array $A$ che rappresenta lo heap;
+    \item un indice $r$, che rappresenta la radice del sottoalbero da risistemare;
+    \item un indice $l$, che rappresenta il primo indice \emph{dopo} la parte dell'array usata come heap. Quindi, $l$ è la prima posizione che \emph{non appartiene} allo heap, cioè il limite superiore escluso.
+\end{itemize}
+
+Quando si chiama \texttt{risistema}, si considera il nodo con indice $r$ e si sistema il sottoalbero con radice in $r$, facendo ``scendere" il valore in posizione $r$ fino alla posizione corretta per mantenere la proprietà dello heap.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{risistema(array $A[0..n-1]$, intero $r$, intero $l$)}{
+\SetAlgoVlined
+
+$v \leftarrow r$\tcp*[r]{v: nodo in esame}
+$x\leftarrow A[v]$\tcp*[r]{x: chiave da sistemare}
+\tcc{per semplicità viene indicata solo la chiave}
+$daCollocare \leftarrow true$\;
+\DoWhile{daCollocare}{
+    \If(\tcp*[f]{$v$ è una foglia}){$2v+1\ge l$}{
+        $daCollocare \leftarrow false$
+    }
+    \Else{
+        $u\leftarrow$ figlio di $v$ di valore max\;
+        \If{$A[u]>x$}{
+            $A[v] \leftarrow A[u]$\;
+            $v\leftarrow u$
+        }
+        \Else{
+            $daCollocare\leftarrow false$
+        }
+    }
+
+    $A[v] \leftarrow x$
+
+}
+
+$v.chiave\leftarrow x$\;
+$v.altriCampi\leftarrow u$
+
+
+}
+\caption{"Risistema" (\texttt{fixHeap}) uno heap rappresentato da un array}
+\end{algorithm}
+\smallskip
+
+\begin{note}
+    \textbf{Nota bene:} Nel calcolo dei figli del nodo con indice $i$ in un array rappresentante un albero binario, se $2i + 1 \ge l$, il nodo $i$ non ha figli nello heap e dunque è una foglia.
+\end{note}
+
+\subsection{Creazione di un heap rappresentato tramite vettore posizionale}
+Vediamo ora la procedura \texttt{creaHeap} di uno heap rappresentato tramite array. Il procedimento si basa sulla costruzione dello heap procedendo all'indietro, cioè partendo dagli ultimi nodi dell'array verso la radice. Nel dettaglio, per ogni nodo $i$ dall'indice $n{-}1$ fino a $0$, si considera il sottoalbero con radice in $i$ e lo si sistema chiamando la procedura \texttt{risistema}. Questo garantisce che tutti i sottoalberi vengano progressivamente trasformati in heap.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Proc{creaHeap(array $A[0..n-1]$)}{
+\SetAlgoVlined
+
+\For{$i\leftarrow n-1$ {\bf down to} $0$}{
+    $risistema(A,i,n)$
+}
+
+
+}
+\caption{Creazione di un heap rappresentato da un vettore posizionale}
+\end{algorithm}
+\smallskip
+
+\begin{note}
+    \textbf{Osservazione:} Nella realtà, è possibile ottimizzare il ciclo evitando di chiamare \texttt{risistema} sui nodi foglia, poiché non hanno figli da confrontare. 
+
+    Le foglie sono tutti i nodi con indice maggiore o uguale a $\left\lfloor \frac{n}{2} \right\rfloor$, quindi è sufficiente iniziare il ciclo da
+    \[
+        i = \left\lfloor \frac{n}{2} \right\rfloor - 1
+    \]
+    anziché da $n{-}1$.
+\end{note}
+
+\section{Operazioni su Heap}
+Sfruttando l'implementazione tramite vettore posizionale, introduciamo alcune operazioni fondamentali sugli heap.
+
+\subsection{Ricerca dell'elemento di chiave massima}
+Come già affermato, in un maxHeap l'elemento di chiave massima si trova nella \textbf{radice}. Se vogliamo solo sapere il valore massimo senza rimuoverlo, basta consultare la radice. Dunque, il numero di passi è nell'ordine di $O(1)$.
+
+\subsection{Rimozione dell'elemento di chiave massima}
+Se vogliamo cancellare l'elemento di chiave massima, dobbiamo:
+    \begin{enumerate}
+        \item Prelevare il valore dalla radice (chiave massima).
+        \item Inserire alla radice l'ultima foglia.
+        \item Ripristinare la proprietà di heap scendendo lungo l'albero.
+    \end{enumerate}
+    Questa procedura segue un cammino dalla radice verso le foglie. Nel caso peggiore, la profondità percorsa è dunque $\Theta(\log n)$ passi, dove $n$ è il numero di chiavi.
+
+\subsection{Inserimento di un nuovo elemento}
+
+L'inserimento di un nuovo elemento in uno heap consiste nell'aggiunta di una nuova foglia nella posizione più a sinistra disponibile, seguita da una procedura di risistemazione dello heap \textit{dal basso verso l'alto}. Questa procedura si contrappone a quella vista in precedenza, dove la risistemazione avveniva \textit{dall'alto verso il basso}, partendo dalla radice e scendendo verso le foglie.
+
+Nel caso del risistema dal basso, si procede nel seguente modo:
+
+\begin{itemize}
+    \item Si confronta il nuovo nodo con il suo genitore.
+    \item Se il nuovo valore è maggiore del padre (nel caso di maxHeap), si scambia il padre con il nuovo valore.
+    \item Si ripete il confronto risalendo lungo l'albero, fino a trovare una posizione compatibile o a raggiungere la radice.
+\end{itemize}
+
+\begin{example}
+Supponiamo di voler inserire il valore \texttt{40}. Creiamo una nuova foglia nella prima posizione libera e vi inseriamo il valore \texttt{40}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img175.png}
+    \caption{Inserimento della nuova foglia con valore 40}
+\end{figure}
+
+Il nodo appena inserito potrebbe non rispettare la proprietà di heap. Tuttavia, poiché il resto della struttura è già un heap valido, è sufficiente applicare la procedura di \textbf{risistemazione dal basso}, che parte dalla nuova foglia e risale verso la radice, ripristinando le proprietà di heap a ogni passo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img176.png}
+    \caption{Risalita del nodo 40 per ripristinare la struttura di heap}
+\end{figure}
+\end{example}
+
+\noindent L'inserimento si compone quindi di due fasi:
+
+\begin{itemize}
+    \item \textbf{Inserimento} del nuovo valore nella prima posizione libera: operazione che richiede tempo costante $O(1)$.
+    \item \textbf{Ripristino} della proprietà di heap: questa comporta uno spostamento lungo un cammino che, nel caso peggiore, può arrivare fino alla radice.
+\end{itemize}
+
+\noindent Poiché l'altezza di uno heap binario è $\Theta(\log n)$, il numero massimo di passi necessari è anch'esso $\Theta(\log n)$.
+
+\subsection{Cancellazione di un elemento con chiave \texttt{x}}
+
+Supponiamo di voler rimuovere un elemento avente chiave \texttt{x}, assumendo di conoscere già la sua posizione all'interno dello heap. Come osservato in precedenza, la foglia più a destra (ossia l'ultima nel vettore che rappresenta lo heap) è la posizione più semplice da gestire per mantenere la struttura di albero quasi completo. Per questo motivo, la cancellazione viene sempre effettuata sostituendo il nodo da eliminare con l'ultima foglia.
+
+Dopo questa sostituzione, è necessario ripristinare la proprietà di heap. A seconda della relazione tra la nuova chiave (indicata con $f$, proveniente dalla foglia) e la chiave originale $x$, possono presentarsi due casi:
+
+\begin{itemize}
+    \item \textbf{Se $f < x$}: la nuova chiave $f$ potrebbe violare la proprietà di heap rispetto ai figli del nodo in cui si trova. In tal caso, si applica la procedura di \emph{risistemazione dall'alto}.
+    
+    \item \textbf{Se $f > x$}: la nuova chiave $f$ potrebbe violare la proprietà di heap rispetto al padre. In tal caso, si applica la procedura di \emph{risistemazione dal basso}.
+\end{itemize}
+
+\begin{example}
+Consideriamo il caso in cui si desideri eliminare il nodo contenente la chiave \texttt{33}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img177.png}
+\end{figure}
+
+Sostituiamo \texttt{33} con la chiave dell'ultima foglia, ad esempio \texttt{17}, e rimuoviamo la foglia:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img178.png}
+\end{figure}
+
+Poiché $17 < 33$, è necessario eseguire una \textbf{risistemazione verso il basso}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img179.png}
+\end{figure}
+
+\medskip
+Consideriamo ora la cancellazione del nodo con chiave \texttt{18}. Sostituiamo la chiave \texttt{18} con quella dell'ultima foglia, ad esempio \texttt{30}, ed eliminiamo l'ultima foglia:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img180.png}
+\end{figure}
+
+In questo caso, poiché $30 > 18$, è necessario eseguire una \textbf{risistemazione verso l'alto}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img181.png}
+\end{figure}
+\end{example}
+
+\noindent Il numero massimo di passi necessari per ristabilire la proprietà di heap è proporzionale all'altezza dell'albero, ossia $\Theta(\log n)$, dove $n$ è il numero di nodi nello heap.
+
+\begin{note}
+\textbf{Nota bene:} Se la posizione del nodo da eliminare non è nota a priori, è necessario cercarlo all'interno dello heap. Tuttavia, poiché lo heap non è un albero binario di ricerca, non è possibile sfruttare proprietà di ordinamento per ottimizzare la ricerca: nel caso peggiore, è necessario scansionare l'intera struttura. Per ovviare a questo limite, è comune impiegare strutture ausiliarie che memorizzano le posizioni dei nodi nello heap, facilitando l'accesso diretto.
+\end{note}
+
+\subsection{Modifica della chiave di un elemento}
+
+Supponiamo di voler aggiornare la chiave di un elemento già presente nello heap, senza rimuoverlo né reinserirlo. Assumiamo inoltre di conoscere già la posizione dell'elemento nel vettore posizionale. L'operazione consiste semplicemente nel sostituire la chiave attuale con una nuova chiave e, successivamente, ripristinare la proprietà dello heap, se necessario.
+
+\begin{itemize}
+    \item Se la nuova chiave è \textbf{minore} della precedente (la chiave decresce), la violazione può avvenire rispetto ai \textit{figli}. In questo caso, si effettua una \textbf{risistemazione dall'alto il basso}.
+    \item Se la nuova chiave è \textbf{maggiore} della precedente (la chiave cresce), la violazione può avvenire rispetto al \textit{genitore}. In tal caso, si esegue una \textbf{risistemazione dal basso} .
+\end{itemize}
+
+\begin{example}
+    Consideriamo un heap in cui si vuole modificare la chiave del nodo contenente il valore \texttt{30}, portandola a \texttt{15}.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img182.png}
+    \end{figure}
+    
+    Siccome la chiave ha subito una decrescita (da $30$ a $15$), risistemiamo lo heap dall'alto verso il basso: si confronta \texttt{15} con i figli, spostandolo verso il basso, e continuando finché la nuova chiave trova la collocazione corretta.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img183.png}
+    \end{figure}
+
+    \medskip
+    Adesso, supponiamo di modificare la chiave \texttt{8} portandola a \texttt{60}.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img184.png}
+    \end{figure}
+    
+    Subendo una crescita della chiave (da $8$ a $60$), risistemiamo lo heap dal basso verso l'alto: si confronta \texttt{60} con il padre \texttt{26}, spostandolo verso l'alto, e continuando finché la nuova chiave trova la collocazione corretta.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Heap/images/img185.png}
+    \end{figure}
+\end{example}
+
+\noindent Il numero di passi necessari per la modifica della chiave  è proporzionale all'altezza dello heap, ovvero $\Theta(\log n)$, dove $n$ è il numero di nodi presenti. Tale analisi assume di poter accedere direttamente alla posizione del nodo da modificare.
+
+\medskip
+\noindent Queste operazioni sono particolarmente utili nell'implementazione delle \textbf{code con priorità}, per le quali gli \texttt{heap} — in particolare i \texttt{minHeap} — rappresentano una struttura dati ideale.
+
+\section{Code con priorità}
+
+Una \emph{coda con priorità} è una struttura dati simile a una coda ordinaria, ma in cui ogni elemento è associato a una chiave che rappresenta la sua \textbf{priorità}. A differenza delle code tradizionali (come le code FIFO), nelle code con priorità l'ordine di estrazione non segue l'ordine d'inserimento, ma dipende dal valore della chiave associata: \textbf{un valore più basso indica una priorità maggiore}.
+
+\medskip
+\noindent Si può pensare al funzionamento di una coda con priorità come a un sistema di numerazione progressiva (come i bigliettini per fare la fila): l'elemento con il numero più basso (cioè la priorità più alta) viene servito per primo.
+
+Un altro esempio è quello dei pronto soccorso, in cui i pazienti vengono classificati in base a un codice colore. Possiamo associare ai colori i seguenti valori numerici:
+
+\begin{itemize}
+    \item Rosso: $0$ (massima priorità),
+    \item Giallo: $1$,
+    \item Verde: $2$,
+    \item Bianco: $3$ (priorità più bassa).
+\end{itemize}
+
+In ogni momento, viene selezionato per primo l'elemento con la chiave minima.
+
+\subsection{Operazioni fondamentali}
+
+Le operazioni principali di coda con priorità sono:
+
+\begin{itemize}
+    \item \texttt{findMin()}: restituisce l'elemento con chiave minima, senza rimuoverlo dalla struttura.
+    \item \texttt{deleteMin()}: restituisce e rimuove l'elemento con chiave minima.
+    \item \texttt{insert(elemento $e$, chiave $k$)}: inserisce l'elemento $e$ associandogli la priorità $k$.
+    \item \texttt{delete(elemento $e$)}: rimuove l'elemento $e$ dalla coda
+    \item \texttt{changeKey(elemento $e$, chiave $d$)}: modifica la priorità dell'elemento $e$, assegnando un nuovo valore $d$
+\end{itemize}
+
+\subsection{Implementazione mediante \texttt{minHeap}}
+
+Una coda con priorità può essere implementata in diversi modi. Una delle implementazioni più comuni ed efficienti nei contesti algoritmici consiste nell'uso di un \texttt{minHeap}, ovvero una struttura ad albero binario in cui ogni nodo ha un valore maggiore o uguale a quello del padre.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Heap/images/img186.png}
+    \caption{Esempio di \texttt{minHeap}}
+\end{figure}
+
+\noindent Esistono anche implementazioni più avanzate, come gli \emph{heap di Fibonacci}, in cui un nodo può avere un numero variabile di figli e le operazioni sono progettate per avere costi ammortizzati più bassi. Tuttavia, per gli algoritmi che tratteremo, l'implementazione tramite \texttt{minHeap} è più che sufficiente.
+
+\medskip 
+\noindent Indicando con $n$ il numero di elementi attualmente presenti nello heap, analizziamo il numero di passi nelle operazioni delle code con priorità, implementate tramite \texttt{minHeap}:
+
+\medskip
+\noindent
+Sia $n$ il numero di elementi attualmente presenti nello \texttt{heap}. Analizziamo ora la complessità in termini di numero di passi per ciascuna delle operazioni fondamentali di una \textbf{coda con priorità}, quando questa è implementata tramite un \texttt{minHeap}:
+
+\begin{itemize}
+    \item \texttt{findMin()}: restituisce l'elemento con chiave minima, che si trova sempre nella radice dello heap. L'accesso è diretto, quindi il numero di passi è pari a $\Theta(1)$.
+    
+    \item \texttt{deleteMin()}: rimuove l'elemento con chiave minima (la radice). L'operazione prevede lo scambio tra la radice e l'ultima foglia, l'eliminazione di quest'ultima e una successiva \textbf{risistemazione verso il basso} per ristabilire la proprietà di heap. Poiché il numero di passi dipende dall'altezza dello heap, la complessità è $\Theta(\log n)$.
+    
+    \item \texttt{insert(elemento $e$, chiave $k$)}: inserisce un nuovo elemento $e$ con chiave $k$. L'elemento viene aggiunto in fondo allo heap e viene eseguita una \textbf{risistemazione verso l'alto} per mantenere la proprietà di heap. Anche in questo caso, il numero di passi dipende dall'altezza dello heap, risultando pari a $\Theta(\log n)$.
+    
+    \item \texttt{delete(elemento $e$)}: elimina l'elemento $e$, assumendo che la sua posizione nello heap sia nota. L'elemento viene sostituito con l'ultima foglia, che viene poi rimossa. A seconda del confronto tra la nuova chiave e quelle dei nodi adiacenti, si esegue una risistemazione verso l'alto o verso il basso. Il numero di passi è proporzionale all'altezza dello heap, quindi $\Theta(\log n)$.
+    
+    \item \texttt{changeKey(elemento $e$, chiave $d$)}: modifica la chiave associata all'elemento $e$, di cui si conosce la posizione. Se la nuova chiave $d$ è minore della precedente, si esegue una \textbf{risistemazione verso l'alto}; se è maggiore, si esegue una \textbf{risistemazione verso il basso}. Anche in questo caso, il numero di passi dipende dall'altezza dello heap ed è pari a $\Theta(\log n)$.
+\end{itemize}
+
+
+
+
+\begin{comment}
+
+\end{comment}

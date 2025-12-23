@@ -1,0 +1,597 @@
+\chapter{Tecnica divide-et-impera}
+
+\section{Tecnica \textit{divide-et-impera}}
+La tecnica \textbf{\textit{divide-et-impera}} è una tecnica algoritmica utilizzata per risolvere problemi complessi, strettamente legata alla ricorsione. 
+
+\medskip
+\noindent Generalmente, risolvere problemi su input più piccoli è più facile rispetto a input grandi. L'idea algoritmica è infatti quella di suddividere il problema in sottoproblemi più piccoli, risolverli separatamente e poi combinare le soluzioni per ottenere la soluzione del problema originale.
+Il nome stesso ("\textit{divide et impera}") deriva dall'antico motto di Cesare che suggerisce che è più facile vincere tenendo separati i propri nemici piuttosto che affrontarli tutti insieme. 
+
+\medskip
+\noindent In generale, dati un problema $P$ e un'istanza $I$ di $P$, lo schema generale della tecnica "divide et impera" prevede i seguenti passi:
+\begin{enumerate}
+    \item \textbf{Caso base}: Se l'istanza $I$ è piccola o "corta", si risolve il problema su questa istanza direttamente.
+    \item \textbf{\textit{Divide}}: Se l'istanza $I$ è grande, la si divide in una o più istanze di lunghezza minore rispetto all'istanza originale. $I$ criteri per questa divisione dipendono dal problema specifico.
+    \item \textbf{Risoluzione ricorsiva}: Ogni singola sottoistanza viene risolta ricorsivamente
+    \item \textbf{\textit{Impera}}: La soluzione del problema originale sull'istanza $I$ viene ricavata combinando opportunamente le soluzioni ottenute dalle istanze più piccole.
+\end{enumerate}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{risolviP(istanza $I$) $\rightarrow soluzione$}{
+\SetAlgoVlined
+
+\If(\tcp*[f]{caso base}){$|I|\le C$}{
+    risolvi $P$ su $I$ direttamente\;
+    \Return{soluzione trovata}
+}
+\Else{
+    \tcp{divide}
+    dividi $I$ in $m$ istanze ridotte $I_1, I_2, \dots I_m$ con $|I_j|<|I|$ per $j> 1,\dots, m$\;
+    $sol_1 \leftarrow risolviP(I_1)$\;
+    $sol_2 \leftarrow risolviP(I_2)$\;
+    $\dots$\;
+    $sol_m \leftarrow risolviP(I_m)$\;
+    \;
+    \tcp{impera}
+    \Return{$combina(sol_1, sol_2\dots sol_m)$}
+}
+
+}
+
+\caption{Tecnica divide-et-impera}
+\end{algorithm}
+
+\begin{note}
+  \textbf{Nota bene:} \(C\) è una costante fissata. Ponendo la lunghezza dell'istanza minore di \(C\), distinguiamo i casi di dimensione “piccola” da quelli di dimensione “grande”.
+\end{note}
+
+Per stimare il tempo di esecuzione di un algoritmo \textit{divide-et-impera} su un'istanza \(I\) di dimensione \(n\), si scrive un'equazione di ricorrenza che distingue due casi:
+
+\begin{itemize}
+  \item \textbf{Caso base:} Se \(\lvert I\rvert \le c\) (per qualche costante \(c\)), l'istanza è sufficientemente piccola da poter essere risolta direttamente in tempo costante.
+  \item \textbf{Caso ricorsivo:} se \(n > c\), l'algoritmo esegue:
+    \begin{enumerate}
+      \item una fase di \emph{divisione} dell'istanza in sottoproblemi di dimensione \(n_1, n_2, \dots\), con costo $T_{dividi}(I)$;
+      \item la risoluzione ricorsiva dei sottoproblemi, per un costo complessivo
+        \(T(I_1)+\dots + T(I_m)\);
+      \item una fase di \emph{combinazione} delle soluzioni dei sottoproblemi, con costo \(T_{combina}(sol_1, \dots, sol_m)\).
+    \end{enumerate}
+\end{itemize}
+
+L'equazione di ricorrenza assume quindi la forma:
+    $$
+    T(I) = 
+    \begin{cases} 
+      costante & \text{se } |I|\le C\\
+      T_{dividi}(I)+T(I_1)+\dots + T(I_m)+ T_{combina}(sol_1, \dots, sol_m) & \text{altrimenti}
+    \end{cases} 
+    $$
+
+\subsection{Esempio: calcolo del minimo e del massimo in un vettore}
+Consideriamo il problema di trovare simultaneamente il valore minimo e il valore massimo in un array \(A[0\ldots n-1]\), con \(n>0\).
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{minMax(array $A[0,\dots, n-1]$) $\rightarrow (elemento, elemento)$}{
+\SetAlgoVlined
+
+$\min \leftarrow A[0]$\;
+$\max \leftarrow A[0]$\;
+
+\For{$i\leftarrow1$ \KwTo $n-1$}{
+    \lIf{$A[i]<min$}{$min \leftarrow A[i]$}
+    \lIf{$A[i]>max$}{$max \leftarrow A[i]$}
+}
+
+\Return{$(min,max)$}
+
+}
+
+\caption{Algoritmo per calcolare il massimo e minimo in un vettore}
+\end{algorithm}
+
+\smallskip
+\noindent Calcoliamo il numero di confronti tra chiave. Ad ogni iterazione del ciclo esterno si eseguono due confronti tra chiavi (\(A[i]<\min\) e \(A[i]>\max\)), per un totale di
+\[
+2\,(n-1) \;=\; 2n - 2
+\]
+confronti nel caso di array di lunghezza \(n\).
+
+\medskip
+\noindent Possiamo ridurre il numero di confronti sfruttando la tecnica \emph{divide-et-impera}, mantenendo però la complessità lineare. L'idea è quella di porre come casi base $n=1$ e $n=2$: 
+
+\begin{itemize}
+    \item \(n=1\): restituiamo immediatamente la coppia \((A[0],A[0])\), poiché l'unico elemento è sia minimo sia massimo
+    \item \(n=2\): un singolo confronto tra \(A[0]\) e \(A[1]\) permette di stabilire quale sia il minimo e quale il massimo.
+\end{itemize}
+Quando \(n>2\), dividiamo l'array in due sottovettori contigui di lunghezza approssimativa \(\lfloor n/2\rfloor\) e \(\lceil n/2\rceil\). Su ciascun sottovettore troviamo le coppie \((\min_1,\max_1)\) e \((\min_2,\max_2)\). Infine, scegliamo il minimo tra \(\min_1\) e \(\min_2\) e il massimo tra \(\max_1\) e \(\max_2\), ottenendo così \((\min,\max)\) per l'intero array.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=11cm]{Capitoli/Divide-et-impera/images/img01.png}
+    \caption{Struttura dell'algoritmo utilizzando la tecnica \textit{divide-et-impera}}
+\end{figure}
+
+\noindent Allora, scriviamo questo algoritmo. 
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Func{minMax(array $A$, indice $i$, indice $f$) $\rightarrow (elemento, elemento)$}{
+\SetAlgoVlined
+
+\lIf{$f-i = 1$}{\Return{$A[i], A[i]$}}
+\ElseIf{$f-i=2$}{
+    \lIf{$A[i]<A[i+1]$}{\Return{$A[i],A[i+1]$}}
+    \lElse{\Return{$A[i+1], A[i]$}}
+}
+\Else{
+    $m\leftarrow (i+f)/2$\;
+    $(min_1, max_1) \leftarrow minMax(A,i,m)$\;
+    $(min_2, max_2) \leftarrow minMax(A,m,f)$\;
+    \lIf{$min_1 < min_2$}{$min \leftarrow min_1$}
+    \lElse{$min \leftarrow min_2$}
+
+    \lIf{$max_1 > max_2$}{$max \leftarrow max_1$}
+    \lElse{$max \leftarrow max_2$}
+
+    \Return{$(min,max)$}
+}
+}
+
+\Alg{minMax(array $A[0..n]$) $\rightarrow (elemento, elemento)$}{
+    \Return{$minMax(A,0,n)$}
+}
+
+\caption{Algoritmo per calcolare il massimo e minimo in un vettore con la tecnica \textit{divide-et-impera}}
+\end{algorithm}
+
+\smallskip
+\noindent Adesso andiamo a valutare il numero di confronti $C(n)$ per un vettore di lunghezza $n$. 
+\begin{itemize}
+    \item $n = 1$, non è necessario alcun confronto ($C(1)=0$)
+    \item $n = 2$, è necessario un confronto per decidere chi è minimo e chi massimo ($C(2)=1$)
+    \item $n>2$: i confronti vengono effettuate nelle chiamate ricorsive di lunghezza approssimamente \(\lfloor n/2\rfloor\) e \(\lceil n/2\rceil\). In aggiunta, vengono eseguiti esattamente due confronti aggiuntivi (uno per il minimo fra \(\min_1,\min_2\) e uno per il massimo fra \(\max_1,\max_2\)). 
+\end{itemize}
+Otteniamo dunque l'equazione di ricorrenza:
+$$
+C(n)=
+\begin{cases}
+0 & \text{se } n=1\\
+1 & \text{se } n=2\\
+C(\lfloor\frac n2\rfloor) + C(\lceil\frac n2\rceil) + 2 & \text{altrimenti}
+\end{cases}
+$$
+Per semplicità supponiamo ora \(n\) pari, in modo da eliminare le parti intere:
+\[
+C(n)=
+\begin{cases}
+0, & n=1,\\
+1, & n=2,\\
+2\,C\bigl(n/2\bigr)\;+\;2, & n>2.
+\end{cases}
+\]
+Risolvendo per sostituzione:
+$$C(n) = 2C\Big(\frac n2\Big)+2 = 2\Big[2C\Big(\frac n{2^2}\Big)+2\Big]+2 = 2^2C\Big(\frac n{2^2}\Big)+2^2+2$$
+$$
+= 2^2\Big[2C\Big(\frac n{2^3}+2\Big)\Big]+2^2+2 = 2^3C\Big(\frac n{2^3}\Big)+2^3+2^2+2
+$$
+Per k passi otteniamo:
+$$
+= 2^kC\Big(\frac n{2^k}\Big)+\sum_{i=1}^k2^i
+$$
+Sapendo che $\sum_{i=0}^k2^i = 2^{k+1}-1$ e siccome la sommatoria dell'espressione precedente inizia da $1$, avremo che:
+$$
+\sum_{i=1}^k2^i = 2^{k+1}-2
+$$
+Sostituendo, otteniamo che:
+$$
+C(n) = 2^kC\Big(\frac n{2^k}\Big)+2^{k+1}-2
+$$
+Se il caso base è raggiunto quando la dimensione del vettore \(n\) si riduce a 2, cerchiamo il numero di passi \(k\) necessari in cui, partendo da \(n\), dividiamo ripetutamente per 2 finché non otteniamo 2:
+$$\frac n{2^k} = 2 \Rightarrow \frac n2 = 2^k \Rightarrow k=\lg_2\frac n2 = \lg_2n -1$$
+
+Dunque:
+$$
+C(n)=\frac n2C(2)+n-2 = \frac n2 +n-2 = \frac 32 n -2
+$$
+
+\noindent Pertanto, se \(n\) è una potenza di 2, questo algoritmo permette di risparmiare circa il $25\%$ dei confronti rispetto alla versione standard. Tuttavia, questo risparmio comporta un costo logaritmico in termini di memoria, dovuto principalmente alla gestione dello stack della ricorsione. L'uso di questo algoritmo diventa interessante nei casi in cui i confronti siano operazioni particolarmente costose, ad esempio quando confrontare due elementi richiede elaborazioni complesse o lunghe. In questi contesti, ridurre il numero di confronti può migliorare significativamente l'efficienza complessiva dell'algoritmo.
+
+Attraverso un metodo sofisticato, è possibile dimostrare che, anche quando \(n\) non è una potenza di 2, il numero di confronti è:
+\[
+C(n) = \left\lfloor \frac{3}{2}n \right\rfloor - 2
+\]
+
+\begin{exercise}
+Ipotizzando che $n$ non sia potenza di 2, dimostrate per induzione che il numero di confronti nel caso generale è dato da:
+\[
+C(n) = \left\lfloor \frac{3}{2}n \right\rfloor - 2
+\]
+
+Il metodo che sta alla base consiste nel dividere \(n\) in due parti come segue:
+\begin{itemize}
+    \item Scrivi \(n\) come somma di due numeri: \(n = n' + n''\), con:
+    \begin{itemize}
+        \item \(n'\) = la più grande potenza di 2 minore di \(n\)
+        \item \(n''\) = il rimanente per completare \(n\)
+    \end{itemize}
+    Ad esempio, se \(n = 30\), allora \(n' = 16\) e \(n'' = 14\).
+    \item La prima parte avrà lunghezza \(n'\) e la seconda parte lunghezza \(n''\).
+\end{itemize}
+\end{exercise}
+
+\section{Teorema fondamentale delle equazioni di ricorrenza (\textit{Master Theorem})}
+
+Introduciamo uno strumento utilizzato nell'analisi degli algoritmi per risolvere facilmente molte equazioni di ricorrenza comuni, ossia il \textbf{teorema fondamentale delle equazioni di ricorrenza} (o \textit{Master Theorem}). L'importanza del \textit{Master Theorem} risiede nel fatto che permette di ottenere la complessità asintotica (espressa con la notazione $\Theta$) della funzione $F(n)$. Non fornisce il risultato esatto dell'equazione (che si otterrebbe con metodi come la sostituzione), ma è sufficiente per capire il comportamento dell'algoritmo per grandi valori di $n$. 
+
+Il teorema si basa sul confronto tra il numero di sottoproblemi ($m$) e il costo della parte non ricorsiva ($bn^c$) rispetto alla riduzione della dimensione del problema ($a$). 
+
+\begin{definition}[Teorema fondamentale delle equazioni di ricorrenza (Master Theorem)]
+Siano $m, a,b,c \in \mathbb{R^+}$ con $a>1$. L'equazione
+
+$$
+F(n)=
+\begin{cases}
+b & \text{se } n=1\\
+mF(\frac na)+bn^c & \text{se } n>1
+\end{cases}
+$$
+
+soddisfa le seguenti relazioni:
+
+$$
+F(n)=
+\begin{cases}
+\Theta(n^c) & \text{se } m<a^c\\
+\Theta(n^c \log n) & \text{se } m=a^c\\
+\Theta(n^{\log_a m}) & \text{se } m>a^c
+\end{cases}
+$$
+
+Il risultato può essere esteso anche nel caso in cui per $n>1$ l'equazione data sia della forma:
+$$
+F(n)= m_1F\Big(\Big\lfloor \frac na \Big\rfloor\Big) + m_2F\Big(\Big\lceil \frac na \Big\rceil\Big) + bn^c
+$$
+con $m = m_1+m_2$
+
+\end{definition}
+
+Analizziamo l'equazione di ricorrenza iniziale. L'idea è quella di aver diviso il problema in $m$ problemi di lunghezza $\frac na$. 
+
+\begin{example}
+Supponiamo di avere la seguente equazione:
+
+$$
+T(n)=
+\begin{cases}
+1 & \text{se } n=1\\
+8T(\frac n2)+n^2 & \text{se } n>1
+\end{cases}
+$$
+
+Allora, scriviamo di nuovo i parametri in questa equazione: $b=1$, $m=8$, $a=2$, $c=2$. Quindi, $a^c=4$ e $m>4$. Dunque, $$T(n)=\Theta(n^{\lg_2 8}) = \Theta(n^3)$$
+
+\end{example}
+
+\begin{example}
+Supponiamo di avere la seguente equazione:
+
+$$
+T_1(n)=
+\begin{cases}
+1 & \text{se } n=1\\
+7T(\frac n2)+n^2 & \text{se } n>1
+\end{cases}
+$$
+
+Allora, scriviamo i parametri di questa equazione: $b=1$, $m=7$, $a=2$, $c=2$. Quindi, $a^c=4$ e $m>4$. Dunque, $$T_1(n)=\Theta(n^{\lg_2 7}) = \Theta(n^{2.81})$$
+
+\medskip
+\noindent Se $b=6$, il risultato è lo stesso. Infatti, con $b=6$, $m=7$, $a=2$, $c=2$, abbiamo che $a^c=4$ e $m>4$. Dunque, $$T_2(n)=\Theta(n^{\lg_2 7}) = \Theta(n^{2.81})$$
+
+\medskip
+\noindent Se invece dovessimo avere:
+$$
+T_3(n)=
+\begin{cases}
+1 & \text{se } n=1\\
+8T(\frac n2)+6n^2 & \text{se } n>1
+\end{cases}
+$$
+
+\(T_3(n)\) può risultare leggermente superiore a \(T_1(n)\) e inferiore a \(T_2(n)\), poiché in \(T_2\) entrambe le costanti \(b\) sono più grandi.  
+  Pertanto, per le prime due versioni si ottiene
+  \[
+    T_3(n) =\Theta(n^{2.81}),
+  \]
+  e lo stesso ordine di crescita vale anche per la terza versione.
+
+
+\end{example}
+\section{Esempio: somma di matrici \(n \times n\)}
+
+Consideriamo il seguente problema. Siano 
+\(
+A = [a_{ij}], B = [b_{ij}],
+\)
+due matrici quadrate di interi, entrambe di dimensione \(n \times n\). Definiamo la matrice somma
+\[
+C = [c_{ij}] = A + B,
+\]
+L'obiettivo è quello di calcolare il numero di operazioni "elementari" necessarie e sufficienti per calcolare $C$.
+
+\medskip
+\noindent Innanzitutto, applichiamo la definizione di somma di matrici, ossia $c_{ij}=a_{ij}+b_{ij}$. Per ciascuna delle \(n^2\) posizioni \((i,j)\) dobbiamo eseguire una singola addizione di interi. Dunque, il numero di operazioni è esattamente $n^2$. 
+
+Non è possibile usare meno di \(n^2\) operazioni, perché la matrice risultante ha \(n^2\) elementi da determinare, e per ciascuno serve almeno un'operazione elementare.
+
+\section{Esempio: prodotto di matrici $n \times n$}
+Siano\(A = [a_{ij}]\) e \(B = [b_{ij}]\) due matrici quadrate di interi, ciascuna di dimensione \(n\times n\). Definiamo la matrice prodotto
+\[
+C = [c_{ij}] = A \cdot B,
+\]
+L'obiettivo è quello di calcolare il numero di operazioni "elementari" necessarie e sufficienti per calcolare $C$.
+
+\medskip
+\noindent Innanzitutto, applichiamo la definizione di prodotto "righe per colonne" di matrici, ossia
+\(
+c_{ij} \;=\; \sum_{k=1}^{n} a_{ik}\,\cdot\,b_{kj}.
+\). Per calcolare un singolo elemento \(c_{ij}\) si eseguono $n$ somme e $n$ prodotti, ossia $n^2$ operazioni elementari. Considerando un'intera matrice, il numero totale di operazioni elementari è $2n\cdot n^2$, ossia $$2n^3 \Rightarrow O(n^3)$$
+
+\medskip
+\noindent Siccome, la matrice risultante ha \(n^2\) elementi e ciascuno di essi deve essere almeno “toccato” da un confronto o da un'operazione aritmetica, il limite inferiore per il \emph{problema} del prodotto di due matrici \(n\times n\) è
+\(
+\Omega(n^2),
+\).
+
+Tuttavia, il divario tra il lowerbound ($\Omega(n^2),$) e l'upperbound ($O(n^3)$) è notevole. Pertanto, per colmare questo distacco, sfruttiamo la tecnica \textit{divide-et-impera}. 
+
+\subsection{Divide-et-impera “immediato”}
+
+L'idea è di sfruttare la struttura a quadranti di una matrice quadrata di lato \(n\), partizionandola in quattro sottomatrici di dimensione \(\tfrac n2\times\tfrac n2\).  
+
+\medskip
+Ad esempio, dati  
+\[
+A = \begin{bmatrix}
+1 & 2 & 0 & 4\\
+5 & 8 & 9 & 10\\
+14 & 16 & 2 & 2\\
+1 & 8 & 9 & 10
+\end{bmatrix},
+\]
+
+le suddividiamo in
+\[
+A_{11} = \begin{bmatrix}1 & 2\\5 & 8\end{bmatrix},
+A_{12} = \begin{bmatrix}0 & 4\\9 & 10\end{bmatrix},
+A_{21} = \begin{bmatrix}14 & 16\\1 & 8\end{bmatrix},
+A_{22} = \begin{bmatrix}2 & 2\\9 & 10\end{bmatrix}.
+\]
+
+\noindent Per cui, se
+$
+A = \begin{bmatrix}
+A_{11} & A_{12}\\[6pt]
+A_{21} & A_{22}
+\end{bmatrix}
+$
+e
+$
+B = \begin{bmatrix}
+B_{11} & B_{12}\\[6pt]
+B_{21} & B_{22}
+\end{bmatrix}
+$
+con $A_{ij}$, $B_{ij}$ matrici $\frac n2\times \frac n2$, allora:
+\smallskip
+$$
+C = A \cdot B = 
+\begin{bmatrix}
+A_11 \cdot B_11 + A_12 \cdot B_21 & A_11 \cdot B_12 + A_12 \cdot B_22\\
+A_21 \cdot B_11 + A_22 \cdot B_21 & A_21 \cdot B_12 + A_22 \cdot B_22
+\end{bmatrix}
+$$
+
+\medskip
+\noindent
+Ne deriva un algoritmo di \textit{divide-et-impera}:
+
+\smallskip
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplica(Matrici $n\times n$ $A,B$) $\rightarrow Matrice$}{
+\SetAlgoVlined
+
+\lIf{$n = 1$}{\Return{$
+\begin{bmatrix}
+    a_{11} & b_{11}
+\end{bmatrix}$}}
+
+\Else{
+    decomponi $A$ e $B$ in matrici $\frac{n}{2}\times \frac{n}{2} $
+    $A = \begin{bmatrix}
+    A_{11} & A_{12}\\
+    A_{21} & A_{22}
+    \end{bmatrix}$ e $B = 
+    \begin{bmatrix}
+    B_{11} & B_{12}\\
+    B_{21} & B_{22}
+    \end{bmatrix}$\;
+    calcola le seguenti matrici $\frac{n}{2}\times \frac{n}{2}$:\;
+    $C_{11} = A_{11}\cdot B_{11} + A_{12} \cdot B_{21}$\;
+    $C_{12} = A_{11}\cdot B_{12} + A_{12} \cdot B_{22}$\;
+    $C_{21} = A_{21}\cdot B_{11} + A_{22} \cdot B_{21}$\;
+    $C_{22} = A_{21}\cdot B_{12} + A_{22} \cdot B_{22}$\;
+    \Return{$C = 
+    \begin{bmatrix}
+    C_{11} & C_{12}\\
+    C_{21} & C_{22}
+    \end{bmatrix}$}
+}
+
+}
+
+\caption{Prodotto di metrici con la tecnica \textit{divide-et-impera} "immediato"}
+\end{algorithm}
+
+\noindent Calcoliamo il numero di operazioni:
+\begin{itemize}
+    \item \textbf{Caso base}: se $n=1$, eseguo una sola moltiplicazione.
+    \item \textbf{Caso ricorsivo}: Nel caso ricorsivo, devo considerare i prodotti e le somme tra le sottomatrici.  
+    Osserviamo che il prodotto di matrici \( \frac{n}{2} \times \frac{n}{2} \) si verifica otto volte.  
+    Infatti, i prodotti presenti nelle espressioni dei quadranti di \(C\) richiedono \textbf{otto chiamate ricorsive}. 
+    
+    Inoltre, devo sommare quattro coppie di matrici delle dimensioni \(\frac{n}{2} \times \frac{n}{2}\).  
+    Essendo il costo di una somma tra due matrici \(n \times n\) nell'ordine di \(O(n^2)\), per matrici di dimensione \(\frac{n}{2} \times \frac{n}{2}\), il costo sarà:  
+    \[
+    \left(\frac{n}{2}\right)^2 = \frac{n^2}{4}
+    \]  
+    Poiché devo eseguire quattro somme, il costo totale per questa operazione è:
+    \[
+    4 \times \frac{n^2}{4} = n^2
+    \]  
+\end{itemize}
+
+Supponendo che il costo delle operazioni sia costante e combinando tutto, otteniamo l'equazione di ricorrenza:
+$$
+T(n)=
+\begin{cases}
+1 & \text{se } n=1\\
+8T(\frac n2)+n^2 & \text{altrimenti}
+\end{cases}
+$$
+
+Per il \textit{Master Theorem}, otteniamo che $$T(n)=\Theta(n^3)$$ Nonostante l'uso della tecnica divide-et-impera, non abbiamo ottenuto alcun vantaggio in termini di complessità rispetto all'algoritmo precedente.
+
+\subsection{Divide-et-impera migliorato - Algoritmo di Strassen}
+Se $A = \begin{bmatrix}
+    A_{11} & A_{12}\\
+    A_{21} & A_{22}
+    \end{bmatrix}$ e $B = 
+    \begin{bmatrix}
+    B_{11} & B_{12}\\
+    B_{21} & B_{22}
+    \end{bmatrix}$ calcolo le matrici:
+
+\begin{itemize}
+    \item $M_1=(A_{21}+A_{22}-A_{11})\cdot(B_{22}-B_{12}+B_{11})$
+    \item $M_2=A_{11}\cdot B_{11}$
+    \item $M_3=A_{12}\cdot B_{21}$
+    \item $M_4=(A_{11}-A_{21})\cdot(B_{22}-B_{11})$
+    \item $M_5=(A_{21}+A_{22})\cdot(B_{12}-B_{11})$
+    \item $M_6=(A_{12}-A_{21}+A_{11}-A_{22})\cdot B_{22}$
+    \item $M_7=A_{22}\cdot(B_{11}+B_{22}-B_{12}-B_{21})$
+\end{itemize}
+
+Allora:
+$$
+C=A\cdot B= 
+\begin{bmatrix}
+    M_2+M_1 & M_1+M_2+M_5+M_6\\
+    M_1+M_2+M_4-M_7 & M_1+M_2+M_4+M_5
+\end{bmatrix}
+$$
+
+Ne deriva un algoritmo di \textit{divide-et-impera}, che prende il nome di \textbf{Algoritmo di Strassen}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{moltiplica(Matrici $n\times n$ $A,B$) $\rightarrow Matrice$}{
+\SetAlgoVlined
+
+\lIf{$n = 1$}{\Return{$
+\begin{bmatrix}
+    a_{11} & b_{11}
+\end{bmatrix}$}}
+
+\Else{
+    decomponi $A$ e $B$ in matrici $\frac{n}{2}\times \frac{n}{2} $
+    $A = \begin{bmatrix}
+    A_{11} & A_{12}\\
+    A_{21} & A_{22}
+    \end{bmatrix}$ e $B = 
+    \begin{bmatrix}
+    B_{11} & B_{12}\\
+    B_{21} & B_{22}
+    \end{bmatrix}$\;
+    calcola le seguenti matrici $\frac{n}{2}\times \frac{n}{2}$:\;
+    $M_1=(A_{21}+A_{22}-A_{11})\cdot(B_{22}-B_{12}+B_{11})$\;
+    $M_2=A_{11}\cdot B_{11}$\;
+    $M_3=A_{12}\cdot B_{21}$\;
+    $M_4=(A_{11}-A_{21})\cdot(B_{22}-B_{11})$\;
+    $M_5=(A_{21}+A_{22})\cdot(B_{12}-B_{11})$\;
+    $M_6=(A_{12}-A_{21}+A_{11}-A_{22})\cdot B_{22}$\;
+    $M_7=A_{22}\cdot(B_{11}+B_{22}-B_{12}-B_{21})$\;
+    e\;
+    $C_{11} = M_2 + M_3$\;
+    $C_{12}=M_1+M_2+M_5+M_6$\;
+    $C_{21}=M_1+M_2+M_4-M_7$\;
+    $C_{22}=M_1+M_2+M_4+M_5$
+    \Return{$C = 
+    \begin{bmatrix}
+    C_{11} & C_{12}\\
+    C_{21} & C_{22}
+    \end{bmatrix}$}
+}
+
+}
+
+\caption{Prodotto di metrici con l'algoritmo di Strassen}
+\end{algorithm}
+
+\noindent Calcoliamo il numero di operazioni:
+\begin{itemize}
+  \item \textbf{Caso base:} \(n=1\). Si esegue una sola moltiplicazione
+  \item \textbf{Caso ricorsivo:} per matrici \(n\times n\) (supponendo \(n\) pari), si effettuano \(7\) prodotti fra matrici \(\tfrac n2\times\tfrac n2\) ricorsivamente, ognuno con costo temporale \(T(\tfrac n2)\).
+
+    Inoltre, si calcolano \(24\) somme o sottrazioni di matrici \(\tfrac n2\times\tfrac n2\).  Poiché ciascuna somma costa \(\bigl(\tfrac n2\bigr)^2\), il costo complessivo di queste operazioni è
+        \[
+          24 \times \bigl(\tfrac n2\bigr)^2 \;=\; 6\,n^2.
+        \]
+    \end{itemize}
+
+Supponendo che il costo temporale delle operazioni elementari siano costanti, l'equazione di ricorrenza che si ottiene è:
+$$
+T(n)=
+\begin{cases}
+1 & \text{se } n=1\\
+7T(\frac n2)+6n^2 & \text{altrimenti}
+\end{cases}
+$$
+
+Risolvendo l'equazione con il \textit{Master Theorem} otteniamo:
+$$
+T(n) = \Theta(n^{\lg_2 7}) = \Theta(n^{2.81})
+$$
+Questo risultato è di grande importanza pratica e teorica: per matrici di dimensione elevata si ottiene un vantaggio asintotico evidente rispetto all'algoritmo classico.
+
+\medskip
+\noindent In letteratura esistono versioni ancora più sofisticate per il prodotto di matrici. Queste abbassano ulteriormente l'esponente, raggiungendo circa
+\(
+\Theta\bigl(n^{2.3\ldots}\bigr).
+\)
+Rimane però un problema aperto se sia possibile arrivare a un algoritmo in \(\Theta(n^2)\).
+
+\begin{note}
+\textbf{Nota bene}: per applicare la ricorsione in Strassen è necessario che, ad ogni passo, la dimensione \(n\) della matrice sia pari (idealmente una potenza di 2).  
+Se \(n\) non è una potenza di 2, si può “riempire” la matrice fino alla potenza di 2 successiva aggiungendo righe e colonne di zeri.  
+
+Questo approccio è valido, perché, siccome la potenza di 2 successiva a \(n\) è al più \(2n\), nella stima asintotica ciò non altera l'esponente.  
+\end{note}
+
+\begin{comment}
+
+\end{comment}

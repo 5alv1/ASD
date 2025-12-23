@@ -1,0 +1,85 @@
+\chapter{Introduzione}
+
+Gli algoritmi sono una parte centrale dell'informatica.
+
+Il termine \textbf{\textit{informatica}} deriva dall'unione delle parole \textit{informazione} e \textit{automatica}. È la disciplina che si occupa dell'informazione e del suo trattamento in maniera automatica. 
+
+Negli Stati Uniti, a differenza dell'Europa, viene utilizzato il termine \textit{Computer Science}, tradotto in italiano come "Scienza dei computer". Tuttavia, questa definizione può risultare riduttiva, poiché si concentra solo sulla parte fisica (hardware). Senza il software, i computer sarebbero inutili. Per questo motivo, molti preferiscono sostituire il termine \textit{computer} con \textbf{\textit{computing}}. Parlando quindi di \textbf{\textit{scienze dell'elaborazione}}, andiamo a riferirci non solo alle architetture, ma anche agli strumenti software, che si basano su procedimenti di elaborazione, ossia gli \textbf{algoritmi}.
+
+\section{Algoritmi}
+Un algoritmo è una strategia o un procedimento per la risoluzione dei problemi. 
+Il concetto di algoritmo va oltre l'informatica: in molti campi, siamo tenuti a risolvere dei problemi, impostando delle strategie risolutive. Una volta individuato un algoritmo efficace, è possibile applicarlo ogni volta che si ripresenta il medesimo problema.
+
+Nonostante ci siano diverse strategie per risolvere lo stesso problema, siamo interessati a ricercare quella migliore. Inoltre, alcuni problemi sono intrinsecamente difficili e richiedono l'uso di algoritmi che, nonostante siano corretti, risultano poco efficienti.
+
+\medskip
+\noindent Esistono tre aspetti fondamentali nello studio degli algoritmi:
+\begin{itemize}
+    \item \textbf{Sintesi di algoritmi} (risoluzione di problemi): consiste nella progettazione di un algoritmo a partire da un problema, ossia nella ricerca e utilizzo di una strategia che sia in grado di risolvere il problema
+    \item \textbf{Analisi} (trovare delle strategie "buone"): data una strategia, misurare la sua bontà
+    \item \textbf{Classificazione}: determinare problemi di facile o di difficile risoluzione
+\end{itemize}
+
+\section{Algoritmica}
+\begin{definition}[Algoritmica]
+    L'algoritmica è la parte di informatica che si occupa di tutti gli aspetti legati agli algoritmi. 
+\end{definition}
+
+\noindent L'algoritmica include i seguenti ambiti:
+\begin{itemize}
+    \item \textbf{Progettazione} degli algoritmi
+    \item Studio delle \textbf{strutture dati} da esse utilizzate: la rappresentazione dei dati influisce sul progetto di algoritmi
+    \item \textbf{Analisi} della loro efficienza
+    \item Studio delle \textbf{limitazione inerenti} e \textbf{complessità dei problemi}
+    \item Definizione di \textbf{nuovi modelli di calcolo}
+\end{itemize}
+
+\subsection{Analisi di un algoritmo}
+La progettazione di un algoritmo parte dall'analisi del problema da risolvere. Nell'\textbf{analisi} di un algoritmo è essenziale considerare due aspetti principali:
+\begin{itemize}
+    \item \textbf{Correttezza}: un requisito fondamentale. Dobbiamo chiederci: "L'algoritmo risolve effettivamente il problema per cui è stato progettato?"
+    \item \textbf{Efficienza}: riguarda le prestazioni dell'algoritmo, concentrandosi sulle risorse impiegate (\textit{analisi o complessità degli algoritmi}). Le risorse possono essere molteplici, ma le più comuni sono il \textbf{tempo} e lo \textbf{spazio}:
+    \begin{itemize}
+        \item Il \textbf{tempo} indica la velocità di esecuzione dell'algoritmo, un fattore cruciale poiché, una volta trascorso, non può essere recuperato.
+        \item Lo \textbf{spazio} riguarda la quantità di memoria necessaria per l'esecuzione. 
+
+        Altre risorse possono includere l'uso della \textbf{rete}, il numero di \textbf{processori} utilizzati o il consumo di \textbf{energia}. Ottimizzare tutte le risorse simultaneamente è spesso difficile, quindi è necessario decidere su quale risorsa concentrarsi o trovare un compromesso (\textit{trade-off}) che bilanci le diverse esigenze.
+    \end{itemize}
+\end{itemize}
+
+\noindent Molti algoritmi devono elaborare grandi quantità di dati, e la loro efficienza dipende in modo significativo dalla struttura utilizzata per organizzare i dati. Per questo motivo, è fondamentale scegliere la struttura dati più adatta per ciascun algoritmo.
+
+\subsection{Sintesi di un algoritmo}
+Per progettare algoritmi efficienti, sono state sviluppate diverse \textbf{metodologie di progettazione} che aiutano a migliorare le prestazioni e a risolvere problemi in modo ottimale.
+
+Alcuni problemi possono essere risolti solo con algoritmi inefficienti, e questi problemi sono considerati \textbf{intrinsecamente difficili}. È importante distinguere tra problemi facili e difficili, poiché esistono situazioni in cui, pur essendo molto utile trovare una soluzione pratica, i migliori algoritmi disponibili richiedono comunque un tempo eccessivo.
+
+Un esempio classico è il problema del \textbf{\textit{commesso viaggiatore}}. Un rappresentante deve visitare $n$ città in un giorno, cercando di minimizzare la distanza totale percorsa. Quante possibilità ci sono? Per la prima città ha $n$ opzioni, per la seconda $n-1$, per la terza $n-2$, e così via. Il numero totale di percorsi possibili è dato da $n!$, ovvero il numero di permutazioni di $n$ oggetti. Se deve visitare 5 città, ci sono 120 percorsi possibili; con 6 città diventano 720, con 7 città arrivano a 5.040, e così via. Questa funzione \textbf{cresce} rapidamente: con 10 città ci sono già 3.628.800 possibilità. La crescita è esponenziale, rendendo il tempo di calcolo proibitivo per un numero elevato di città. Pertanto, un algoritmo che esegue una ricerca esaustiva diventa inutilizzabile nella pratica per grandi dimensioni del problema.
+
+\medskip
+\noindent Quando ci si confronta con problemi complessi, si ricorre spesso a soluzioni approssimate, che mirano a trovare una soluzione accettabile anziché ottimale, riducendo così il tempo necessario per il calcolo.
+
+Per quanto riguarda la definizione dei modelli di calcolo, esistono alcuni tipi di problemi, come quelli presenti nella biologia computazionale, che possiedono caratteristiche specifiche e richiedono elaborazioni particolari. Per questi problemi, può essere utile adottare modelli di calcolo specializzati.
+
+\subsection{Perché studiare l'algoritmica?}
+Una risposta immediata è la necessità di \textbf{scrivere programmi}: per creare software, è fondamentale progettare prima gli algoritmi risolutivi.
+
+Sebbene siano strettamente legati, esistono due aspetti distinti:
+\begin{itemize}
+    \item Aspetti \textbf{pratici}: riguardano la risoluzione di problemi in diverse aree, la risoluzione i problemi in maniera efficiente, imparare a progettare e l'analisi dell'efficienza di algoritmi. I computer, infatti, sono inutili senza algoritmi.
+    \item Aspetti \textbf{teorici}: gli algoritmi costituiscono la base dell'informatica. Tali aspetti rappresentano uno strumento mentale e metodologico per affrontare i problemi.
+\end{itemize}
+
+\noindent Donald Knuth, famoso informatico che ha intrapreso un importante lavoro di organizzazione e catalogazione degli algoritmi, afferma che quando si studia un problema e si sviluppa una strategia risolutiva, questa viene interiorizzata completamente solo quando viene formalizzata come algoritmo. Scrivere un algoritmo è quindi un esercizio che migliora la comprensione dei problemi che si stanno affrontando.
+
+\section{Algoritmi nella vita quotidiana}
+Oggi si parla spesso di algoritmi, talvolta in modo sproporzionato. Sebbene siano strumenti progettati per risolvere problemi, vengono spesso presentati come fonte di problemi. Frasi come "L'algoritmo ha deciso che..." sono comuni, ma bisogna ricordare che dietro ogni algoritmo c'è una persona che l'ha progettato e configurato. L'algoritmo esegue semplicemente una strategia impostata da qualcuno.
+
+Gli algoritmi sono diventati parte integrante della nostra vita quotidiana. Ad esempio, in passato, per raggiungere un luogo sconosciuto si usava una mappa della città e si cercava di orientarsi. Oggi, strumenti come Google Maps ci consigliano i percorsi più convenienti, tenendo conto delle condizioni del traffico per i viaggi in auto o della combinazione ottimale di mezzi pubblici.
+
+Anche l'uso dei motori di ricerca è comune a tutti. Tuttavia, dietro di essi si celano algoritmi che classificano i risultati delle nostre ricerche e decidono cosa mostrarci. Le grandi compagnie influenzano la nostra percezione del mondo attraverso questi algoritmi, fornendo risultati personalizzati in base alle nostre attività online.
+
+
+\begin{comment}
+
+\end{comment}

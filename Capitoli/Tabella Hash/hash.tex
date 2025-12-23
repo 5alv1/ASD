@@ -1,0 +1,1110 @@
+\chapter{Tabelle Hash}
+
+Le strutture dati che abbiamo studiato finora (array ordinati, alberi binari di ricerca, alberi AVL, alberi 2-3) condividono una caratteristica comune: seguono regole precise per l'inserimento degli elementi, che impongono un certo ordine.
+Nel caso degli array ordinati, l'ordine è esplicito sulla chiave. Negli alberi, invece, esistono vincoli strutturali che determinano dove un elemento può essere inserito. In tutti questi casi, l'organizzazione ordinata sembra essere necessaria per rendere efficiente la ricerca.
+Tuttavia, non è necessario mantenere l'ordine per effettuare ricerche in maniera rapida. Le \textbf{tabelle hash} dimostrano che è possibile ottenere efficienza anche (e soprattutto) attraverso il \textbf{disordine controllato}. L'idea è di \emph{sparpagliare} gli elementi nella memoria usando una funzione che assegna a ogni chiave una posizione, idealmente unica.
+
+\section{Struttura delle tabelle hash}
+
+La struttura base che utilizziamo è una \textbf{tabella}, implementata tramite array. L'idea alla base è la seguente: ogni elemento è associato a una \textbf{chiave}, e la ricerca è sempre basata su questa chiave. La posizione dell'elemento nella tabella viene determinata applicando una funzione che, presa la chiave, restituisce l'\textbf{indice} in cui l'elemento dovrebbe trovarsi all'interno della tabella. Tale funzione prende il nome di \textbf{funzione hash}.
+
+\medskip
+\noindent Formalizziamo con un po' di notazione. Supponiamo di avere:
+
+\begin{itemize}
+    \item $U$: l'\textbf{universo delle chiavi}. Ad esempio, se le chiavi sono numeri interi, allora $U = \mathbb{Z}$; se le chiavi sono stringhe, $U$ sarà l'insieme delle stringhe, e così via.
+    \item Una tabella implementata come un array, con indici che vanno da $0$ a $m - 1$, dove $m$ è la \textbf{dimensione} della tabella.
+    \item Una \textbf{funzione hash} $h$, che ha dominio $U$ e codominio $\{0, 1, \ldots, m-1\}$. Essa associa ogni chiave a un indice della tabella.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/01.png}
+    \caption{Tabella hash}
+\end{figure}
+
+\noindent Consideriamo ora il caso più semplice possibile: supponiamo che l'universo delle chiavi $U$ coincida esattamente con l'insieme degli indici della tabella, ovvero $U = \{0, 1, \ldots, m-1\}$. In questo caso, possiamo usare come funzione hash la \textbf{funzione identità}, cioè:
+
+\[
+h(i) = i
+\]
+
+\noindent In questo scenario, il record con chiave $i$ viene semplicemente collocato nella posizione $i$ dell'array. Naturalmente, non è detto che tutte le chiavi siano presenti, quindi alcune celle della tabella possono rimanere vuote.
+
+\begin{itemize}
+    \item La \textbf{ricerca} di un elemento funziona in questo modo: conoscendo la chiave $i$, si accede direttamente alla posizione $i$ dell'array. Se la cella è vuota, allora l'elemento non è presente; altrimenti, lo si è trovato. L'operazione avviene in \textbf{tempo costante}, cioè in tempo ${O}(1)$.
+    \item Lo stesso vale per l'\textbf{inserimento}: conoscendo la chiave, si sa immediatamente dove posizionare il record. 
+    \item Similmente all'inserimento, anche la cancellazione opera in $O(1)$, per lo stesso motivo.
+    
+\end{itemize}
+
+\noindent Tuttavia, sebbene questa situazione ci permetta di operare in ${O}(1)$  per inserimento, per ricerca e per cancellazione, essa non sempre è realistica. 
+
+\begin{note}
+    \textbf{Ricorda:} il termine \emph{hash} significa letteralmente ``sminuzzare'', ``fare a pezzetti''. È una parola usata, ad esempio, anche per indicare la carne tritata e mescolata con altri ingredienti. 
+
+L'idea dietro una funzione hash è simile: prendere la chiave in input, scomporla in parti, rimescolarla e riorganizzarla in modo da ottenere un valore numerico più semplice, che può essere usato come indice in una struttura dati come una tabella hash.
+
+Idealmente, la funzione cerca di non buttare via nulla dell'informazione contenuta nella chiave originale. Tuttavia, nella pratica, qualcosa va perso: lo spazio delle chiavi ($U$) è solitamente molto ampio, mentre lo spazio dei valori hash (ad esempio $\{0, \dots, m-1\}$) è molto più ristretto. Di conseguenza, inevitabilmente alcune informazioni vengono scartate.
+
+\end{note}
+
+
+\subsection{Fattore di carico}
+A questo punto introduciamo il concetto di \textbf{fattore di carico}, indicato con la lettera greca $\alpha$. Questo parametro misura il grado di riempimento della tabella:
+
+\[
+\alpha = \frac{n}{m}
+\]
+
+dove:
+\begin{itemize}
+    \item $n$ è il numero di elementi effettivamente presenti nella tabella;
+    \item $m$ è la capacità della tabella, ovvero il numero totale di celle disponibili.
+\end{itemize}
+
+\noindent In particolare:
+\begin{itemize}
+    \item Se $\alpha = 1$, la tabella è completamente piena;
+    \item Se $\alpha = 0$, la tabella è completamente vuota.
+\end{itemize}
+
+\noindent Quando il numero di elementi $n$ è molto inferiore alla dimensione della tabella $m$, il fattore di carico $\alpha$ è vicino a zero e questo porta a un grande spreco di spazio e, potenzialmente, a gravi problemi prestazionali legati all'uso della memoria virtuale. È necessario trovare tecniche migliori per gestire questo squilibrio.
+
+\begin{example}
+Supponiamo di voler classificare degli studenti del corso di Algoritmi.
+La chiave che utilizzeremo è il numero di matricola. Per semplicità, ipotizziamo che i numeri di matricola di un'università variano da $0$ a $999.999$. 
+
+Formalizziamo:
+\[
+U = \{0, 1, 2, \ldots, 999.999\}
+\]
+\[
+m = 1.000.000
+\]
+
+Supponiamo ora che gli studenti iscritti al corso di Algoritmi siano meno di 200; per semplicità fissiamo:
+\[
+n = 200
+\]
+
+In questo caso, potremmo utilizzare direttamente il numero di matricola come indice nella tabella. Cioè, per ogni studente con matricola $i$, inseriamo il record nella posizione $i$ dell'array.
+Questo metodo è semplice ed efficiente, ma ha un grande svantaggio: la tabella avrà dimensione $m = 1.000.000$, mentre solo $n = 200$ posizioni verranno effettivamente utilizzate. Le restanti saranno vuote.
+
+\medskip
+Calcoliamo quindi il \textbf{fattore di carico}:
+\[
+\alpha = \frac{n}{m} = \frac{200}{1.000.000} = \frac{1}{5.000} = 0.0002 = 0.02\%
+\]
+
+Quindi solo lo 0.02\% della tabella è occupata: la tabella è praticamente vuota. Questo rappresenta un grande spreco di spazio.
+
+\medskip
+Per ridurre lo spreco, potremmo \textbf{restringere il dominio delle chiavi}. Supponiamo, ad esempio, che le matricole degli studenti dell'università siano comprese tra:
+
+\[
+[950.000, 999.000]
+\]
+
+Questo range ha ampiezza massima:
+\[
+m = 999.000 - 950.000 = 50.000
+\]
+
+In questo caso possiamo definire una nuova funzione hash:
+\[
+h(i) = i - 950.000
+\]
+
+che mappa la matricola $i$ alla posizione $i - 950.000$ nell'array, riducendo di molto la dimensione necessaria della tabella.
+
+Ricalcoliamo ora il fattore di carico:
+\[
+\alpha = \frac{n}{m} = \frac{200}{50.000} = 0.004 = 0.4\%
+\]
+
+Quindi, anche se abbiamo ridotto sensibilmente la dimensione della tabella (da 1 milione a circa 50.000), stiamo ancora sprecando molto spazio. Un'occupazione dello 0.4\% è ancora troppo bassa per essere considerata efficiente.
+
+\bigskip
+Potremmo pensare di usare una tabella più piccola, ad esempio di $m = 1.000$ posizioni, per ridurre lo spreco di memoria. L'universo delle chiavi resta lo stesso, ma ora dobbiamo trovare una nuova funzione hash:
+
+\[
+h'(x) = x \bmod 1000
+\]
+
+Questa funzione mappa ogni numero di matricola in un intero compreso tra $0$ e $999$, ossia:
+
+\[
+h': U \rightarrow \{0, 1, \dots, 999\}
+\]
+
+Fissiamo $n = 200$ come numero di studenti nel corso di Algoritmi.
+Il \textbf{fattore di carico} diventa:
+
+\[
+\alpha = \frac{n}{m} = \frac{200}{1000} = \frac{1}{5} = 0.2 = 20\%
+\]
+
+Questa volta la tabella è occupata al 20\%. Non è ancora un riempimento completo, ma è sicuramente meglio del caso precedente (dove eravamo allo 0.02\% o allo 0.4\%).
+\end{example}
+
+\noindent Introdurre nuove funzioni hash può causare un problema importante: le \textbf{collisioni}. Infatti, nel nostro esempio, due studenti hanno le \textbf{ultime tre cifre} del numero di matricola uguali, verranno mappati nella stessa posizione della tabella. Ad esempio, se due studenti hanno matricola che termina con \texttt{415}, entrambi verranno mappati nella cella $415$: all'inserimento del secondo studente, la cella risulterà occupata.
+
+\subsection{Funzioni Hash Perfette}
+
+\begin{definition}[Funzione Hash perfetta]
+    Una funzione hash $h: U \rightarrow \{0, \dots, m-1\}$ si dice \textbf{perfetta} quando è \textbf{iniettiva}, ovvero quando a chiavi diverse corrispondono posizioni diverse nella tabella. Formalmente:
+
+    \[
+    u \ne v \Rightarrow h(u) \ne h(v)
+    \]
+\end{definition}
+
+
+In altre parole, una funzione hash perfetta non genera collisioni.
+
+
+\begin{example}
+Supponiamo di avere un universo $U$ composto da 20 persone, e di voler classificare queste persone in base al \textbf{cognome}. La chiave, quindi, è il cognome.
+Definiamo una funzione hash basata sull'iniziale del cognome:
+
+\begin{itemize}
+    \item Se l'iniziale è \texttt{A}, allora $h(x) = 0$
+    \item Se l'iniziale è \texttt{B}, allora $h(x) = 1$
+    \item $\dots$
+    \item Se l'iniziale è \texttt{Z}, allora $h(x) = 25$
+\end{itemize}
+
+Formalmente, possiamo definire:
+
+\[
+h(x) = \texttt{ord}(\text{iniziale di } x)
+\]
+
+Dove \texttt{ord} è una funzione che associa ad ogni lettera dell'alfabeto un numero tra $0$ e $25$.
+
+\medskip
+
+In questo caso:
+\begin{itemize}
+    \item $m = 26$ (una posizione per ogni lettera)
+    \item $n = 20$ (numero di chiavi effettive)
+\end{itemize}
+
+A prima vista sembra un buon compromesso, ma in realtà questa funzione \textbf{non è perfetta}, perché risulta difficile trovare 20 cognomi con iniziali tutte diverse. Inoltre, alcune lettere sono molto più comuni di altre (es. iniziali come \texttt{B}, \texttt{C}, \texttt{S} sono molto più frequenti).
+Di conseguenza, molte chiavi finiranno nella stessa posizione generando collisioni.
+\end{example}
+
+Nella pratica, salvo casi particolari, si adottano le seguenti considerazioni generali:
+
+\begin{itemize}
+    \item \textbf{L'universo delle chiavi $U$ è di solito molto grande.}  
+    Pensate, ad esempio, al numero di possibili cognomi in una città come Milano: potrebbero essere migliaia, se non milioni. Questo rende l'universo delle chiavi potenzialmente vastissimo.
+    
+    \item \textbf{La dimensione della tabella ($m$) viene scelta in maniera proporzionale al numero di chiavi attese}: non conosciamo in anticipo tutte le chiavi che verranno utilizzate.
+\end{itemize}
+
+Quindi, la funzione hash perfetta è difficile da costruire ed è raramente utile nella pratica.
+Se si volesse adottare una \textbf{funzione hash perfetta}, bisognerebbe creare una tabella \textbf{sovradimensionata}, con una posizione distinta per ogni possibile chiave dell'universo. Questo approccio risulta inefficiente, soprattutto quando si sa che verranno usate solo una piccola parte delle chiavi.
+
+\medskip
+\noindent Le \textbf{funzioni hash perfette} si utilizzano solo in contesti molto specifici, ad esempio:
+\begin{itemize}
+    \item Quando l'insieme delle chiavi è \textbf{fissato e noto a priori}.
+    \item Quando non è previsto alcun aggiornamento (inserimento o cancellazione di chiavi).
+    \item Quando si desidera la massima efficienza in lettura, come in strutture dati statiche.
+\end{itemize}
+
+\subsection{Collisioni}
+
+\begin{definition}[Collisione]
+    Una \textbf{collisione} si verifica quando due chiavi diverse, $x$ e $y$, vengono mappate nella stessa posizione della tabella hash:
+
+    \[
+    x \ne y \quad \text{e} \quad h(x) = h(y)
+    \]
+\end{definition}
+
+Formalmente, una collisione si verifica nel momento in cui vogliamo inserire una chiave $x$ nella tabella, e la posizione $h(x)$ è già occupata da un'altra chiave $y$ con $x \ne y$. Questo può influenzare anche le operazioni di ricerca: potremmo cercare una chiave e trovarne un'altra nello stesso slot.
+
+\medskip
+\noindent Per affrontare il problema delle collisioni, ci sono due approcci fondamentali:
+
+\begin{enumerate}
+    \item \textbf{Minimizzare la probabilità di collisione}.  
+    Questo si ottiene scegliendo una funzione hash che \emph{sparpagli} bene le chiavi, ovvero che le distribuisca in modo il più possibile uniforme tra tutte le posizioni della tabella. Una funzione hash mal progettata tende a concentrare le chiavi in pochi slot, lasciandone molti altri inutilizzati.
+
+    \item \textbf{Gestire le collisioni quando avvengono}.  
+    Anche con una buona funzione hash, qualche collisione è inevitabile. Serve quindi una strategia per trattarle correttamente.
+\end{enumerate}
+
+\begin{note}
+    \textbf{Ricorda:} Le \textbf{collisioni sono un fenomeno inevitabile} quando si lavora con funzioni hash non perfette. Tuttavia, con una progettazione adeguata della funzione hash e l'adozione di strategie di gestione efficaci, è possibile minimizzare il loro impatto sulle prestazioni.
+\end{note}
+
+
+
+\section{Funzioni Hash}
+
+Ci concentriamo sul trovare un modo per far sì che le collisioni avvengano raramente. Una buona funzione hash deve soddisfare due requisiti fondamentali:
+
+\begin{itemize}
+    \item Deve essere \textbf{uniforme}
+    \item Deve essere \textbf{veloce da calcolare}
+\end{itemize}
+
+Il motivo per la quale una buona funzione di hash deve essere \textit{veloce da calcolare} è legato al funzionamento stesso delle tabelle hash: una volta ottenuta la chiave, l'accesso alla posizione corrispondente deve avvenire in tempo costante. Tuttavia, per arrivare a questa posizione è necessario calcolare la funzione hash. Se tale calcolo richiede troppo tempo, si perde il vantaggio dell'accesso diretto, che costituisce uno dei principali punti di forza delle tabelle hash.
+
+Pertanto, nella progettazione o scelta di una funzione hash, è essenziale bilanciare l'uniformità con la semplicità ed efficienza del calcolo.
+
+\subsection{Sparpagliamento e uniformità}
+Analizziamo il motivo per cui una buona funzione di hash deve essere \textit{uniforme}. Innanzitutto, introduciamo il concetto di \textbf{funzione hash uniforme}.
+
+\begin{definition}[Funzione Hash uniforme]
+    Siano:
+\begin{itemize}
+    \item $h: U \rightarrow \{0, \dots, m-1\}$ la funzione hash, dove $U$ è l'universo delle chiavi e $m$ la dimensione della tabella.
+    \item Per $x \in U$, $P(x)$ la probabilità di selezionare $x$ scegliendo una chiave a caso da $U$.
+    \item Per $i = 0, \dots, m-1$: 
+    \[
+        Q(i) = \sum_{x:h(x)=i} P(x)
+    \]
+    è la probabilità che una chiave scelta a caso venga mappata nell'indice $i$.
+\end{itemize}
+
+La funzione $h$ si dice \textbf{uniforme} se $Q(i) = \frac{1}{m}$ per ogni $i = 0, \dots, m-1$, ovvero se ogni posizione della tabella ha la stessa probabilità di essere scelta.
+\end{definition}
+
+In definitiva, possiamo dire che una funzione hash è uniforme se, al variare delle chiavi, le immagini $h(x)$ si distribuiscono il più possibile in maniera bilanciata tra gli $m$ possibili valori.
+
+\begin{note}
+    \textbf{Nota bene:} In realtà, la proprietà di uniformità dipende dalla combinazione tra la \textbf{distribuzione delle chiavi} nell'universo $U$ e il \textbf{comportamento della funzione} $h$. Ad esempio, nella lingua italiana alcune stringhe (es. con molte consonanti consecutive o terminanti in consonante) sono molto meno probabili: questo influisce sull'effettiva uniformità del risultato.
+\end{note}
+
+\begin{example}
+Consideriamo un caso in cui le chiavi siano equiprobabili. Supponiamo di avere numeri reali nell'intervallo $[0, 1)$, cioè la retta reale da 0 incluso a 1 escluso. Vogliamo trasformare questi numeri reali in interi nell'intervallo $\{0, \dots, 9\}$, ovvero poniamo $m = 10$.
+
+Una possibile funzione hash è definita come:
+\[
+h(x) = \lfloor 10x \rfloor
+\]
+
+Poiché $x < 1$, allora $10x < 10$ e quindi la parte intera di $10x$ è sempre un numero intero compreso tra 0 e 9.
+
+In dettaglio:
+\begin{itemize}
+    \item Se $x \in [0.0, 0.1)$, allora $h(x) = 0$
+    \item Se $x \in [0.1, 0.2)$, allora $h(x) = 1$
+    \item $\dots$
+    \item Se $x \in [0.9, 1.0)$, allora $h(x) = 9$
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/02.png}
+\end{figure}
+
+In questo esempio, la linea continua rappresenta l'intervallo da cui viene scelta la chiave ($[0,1)$), e l'intervallo dei risultati (da 0 a 9) rappresenta l'immagine della funzione hash.
+
+\medskip
+Se i numeri reali di partenza sono distribuiti uniformemente in $[0,1)$, allora anche i risultati della funzione $h(x) = \lfloor 10x \rfloor$ sono distribuiti uniformemente in $\{0, \dots, 9\}$. Dunque, la funzione è uniforme.
+
+\end{example}
+
+\begin{example}
+Riprendiamo l'esempio dell'universo dei cognomi. Supponiamo di costruire una funzione hash che mappa ogni cognome sulla base della sua prima lettera, con $m = 25$.
+
+Poiché in italiano alcune lettere iniziali sono molto più comuni di altre (ad esempio ``R'', ``B'', ``S''), la distribuzione dei valori hash risultanti non sarà uniforme. Di conseguenza, questa funzione hash non è uniforme.
+\end{example}
+
+\noindent Vediamo ora alcune funzioni hash e analizziamole rispetto ai due criteri, ossia \textbf{uniformità} e \textbf{facilità di calcolo}.
+
+\subsection{Metodo della divisione}
+Il procedimento è il seguente:
+\begin{itemize}
+    \item La chiave viene trasformata in intero
+    \item Il risultato viene diviso per la dimensione della tabella e considero il resto 
+    \[
+    h(x) = x \bmod m
+    \]
+\end{itemize}
+
+Solitamente, il metodo della divisione opera su chiavi di tipo stringa, ma può essere applicato su qualsiasi altro tipo.
+
+\medskip
+\noindent L'operazione di divisione può essere costosa, ma se la dimensione della tabella $m$ è una potenza di due, il calcolo del modulo può essere implementato in modo molto \textbf{efficiente}: basta estrarre gli ultimi bit.
+
+Ad esempio, se $m = 2^{10}$, allora $x \bmod m$ corrisponde semplicemente agli ultimi 10 bit della rappresentazione binaria di $x$. Questo approccio è pratico perché all'interno del computer le chiavi sono già rappresentate in forma binaria. In linguaggi come il \texttt{C}, accedere alla rappresentazione binaria è semplice grazie alla possibilità di lavorare a basso livello. Non è quindi necessario effettuare trasformazioni complesse: possiamo operare direttamente sulla rappresentazione binaria della chiave.
+
+
+\begin{example}
+Supponiamo di avere la stringa \texttt{gatto}. Consideriamo la sua codifica ASCII, assumendo 8 bit per carattere. La stringa sarà allora rappresentata da 5 caratteri $\times$ 8 bit = 40 bit.
+
+\begin{center}
+    \texttt{x = GATTO = 0100011101000001010101000101010001001111}
+\end{center}
+
+Per calcolare $h(x)$ con $m = 2^{10}$, basta estrarre gli ultimi 10 bit di questa rappresentazione. Questo processo è computazionalmente molto semplice e rapido.
+\end{example}
+
+Dal punto di vista dell'efficienza, questa funzione è ottima: il calcolo è banale e immediato. Analizziamo l'\textbf{uniformità}. Riflettiamo su cosa viene effettivamente considerato nel calcolo: la funzione guarda solo agli \textbf{ultimi bit della rappresentazione} della chiave. Se la chiave è una stringa, allora i bit finali rappresentano i caratteri finali della parola. Nel caso della lingua italiana, molte parole terminano con una vocale, e alcune vocali sono molto più frequenti di altre. Questo significa che gli ultimi 8 o 16 bit - che determinano il risultato della funzione - avranno una distribuzione altamente non uniforme.
+
+Di conseguenza, molte parole finiranno mappate nelle stesse poche posizioni della tabella hash. Possiamo dunque concludere che, sebbene questa funzione sia estremamente \emph{efficiente}, dal punto di vista dell'\textbf{uniformità} è altamente inadeguata.
+
+\medskip
+\noindent Per ottenere una funzione hash più uniforme, è importante che essa \textbf{prenda in considerazione l'intera chiave}, non solo una sua parte. Ecco un esempio di funzione che considera tutti i caratteri della stringa:
+
+$$
+h(s) = \left( \sum_{i=0}^{n-1} s_i \cdot 31^{n-i-1} \right) \bmod m
+$$
+
+\begin{example}
+Riprendiamo la stringa \texttt{gatto}. 
+
+Numeriamo i caratteri:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Capitoli/Tabella Hash/images/03.png}
+\end{figure}
+
+A ciascun carattere viene associato un peso, in base alla sua posizione. Questo approccio attribuisce maggiore peso ai caratteri iniziali della stringa, che spesso sono più distintivi. Si calcola poi la somma pesata dei caratteri e si esegue il modulo con $m$, la dimensione della tabella.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Capitoli/Tabella Hash/images/04.png}
+\end{figure}
+\end{example}
+
+\noindent Abbiamo scelto di utilizzare $31^{n-i-1}$, perché si preferisce usare numeri primi per evitare collisioni strutturali dovute a proprietà algebriche dei numeri. Usare potenze di due, ad esempio, potrebbe causare la perdita di informazione a causa di cancellazioni nei bit meno significativi. Al contrario, l'uso di numeri primi rompe molte di queste simmetrie e distribuisce i valori residui in modo più uniforme. Inoltre, si assegna un \textbf{peso decrescente} alle lettere della stringa, rendendo più significativa la parte iniziale della chiave — spesso più informativa rispetto a quella finale. Questo è ottenuto utilizzando potenze decrescenti di 31.
+
+\medskip
+\noindent Dunque, questa seconda funzione ha un'\textbf{ottima uniformità}, in quanto utilizza l'intera chiave e la distribuisce su più posizioni della tabella. Tuttavia, presenta uno svantaggio importante: è \textbf{computazionalmente più costosa}. Richiede il calcolo di potenze e moltiplicazioni per ogni carattere, rendendola meno adatta in contesti in cui le prestazioni sono critiche.
+
+\subsection{Metodo del ripiegamento}
+
+Esistono diverse varianti di funzioni hash basate su questo approccio; qui ne presenteremo una semplice, con l'obiettivo principale di trasmetterne l'idea di base.
+
+Il concetto fondamentale è quello di lavorare in \textbf{binario}. Supponiamo che la dimensione della tabella hash sia $m = 2^k$, cioè una potenza di due:
+\begin{itemize}
+    \item Consideriamo la chiave $k$ e la rappresentiamo come una sequenza di bit. 
+    \item Successivamente, dividiamo questa sequenza in \textbf{blocchi} $x_1, \dots, x_l$  \textbf{di lunghezza $k$}, 
+    \item Una volta suddivisa la chiave in blocchi di $k$ bit, si esegue il \textbf{XOR bit a bit} (OR esclusivo) di tutti questi blocchi. Per ogni colonna (bit in posizione fissa), si conta il numero di $1$: se è pari, si scrive $0$; se è dispari, si scrive $1$. Il risultato finale è una stringa di $k$ bit che rappresenta l'indice della tabella hash.
+    \[
+    h(k) = x_1 \oplus x_2 \oplus \dots \oplus x_r
+    \]
+    
+    dove $x_i$ è il $i$-esimo blocco di $k$ bit e $\oplus$ rappresenta l'operazione di XOR bit a bit.
+\end{itemize}
+
+\medskip
+\noindent Nella funzione hash vista in precedenza, utilizzavamo soltanto un blocco della chiave. In questo metodo, invece, vogliamo considerare \textbf{tutti i blocchi}, in modo da sfruttare l'intera informazione contenuta nella chiave. L'idea è quella di ``tritare'' la chiave in blocchi e poi ``ricomporla'' in una forma diversa, più equilibrata.
+
+\medskip
+\noindent Se la lunghezza della chiave non è un multiplo di $k$, si possono \textbf{aggiungere zeri} per completare l'ultimo blocco. Questa funzione ha diversi vantaggi:
+
+\begin{itemize}
+    \item Considera tutta la chiave, evitando di privilegiare alcune parti rispetto ad altre.
+    \item È computazionalmente efficiente: l'uso di operatori bitwise come XOR consente implementazioni rapide, senza ricorrere a moltiplicazioni o potenze, che risultano più costose.
+    \item Ha una buona uniformità nella distribuzione degli hash.
+\end{itemize}
+
+\begin{example}
+Riprendiamo l'esempio precedente e dividiamo la parola \texttt{gatto} in blocchi di lunghezza 10:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Capitoli/Tabella Hash/images/05.png}
+\end{figure}
+
+Per ogni blocco, calcoliamo lo XOR:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Tabella Hash/images/06.png}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/07.png}
+\end{figure}
+    
+\end{example}
+
+\section{Gestione delle collisioni}
+
+Anche se possiamo costruire una funzione hash \textbf{uniforme} e ben progettata, non possiamo escludere completamente la possibilità di \textbf{collisioni}, ovvero situazioni in cui due chiavi differenti vengono mappate sulla stessa posizione della tabella. Una buona funzione hash può ridurre la probabilità di collisioni, ma non può eliminarle del tutto.
+
+\medskip
+\noindent Quando si verifica una collisione, è necessario applicare una \textbf{strategia di gestione delle collisioni}. Esistono due categorie principali di tecniche:
+
+\begin{itemize}
+    \item \textbf{Strategie esterne}: utilizzano strutture ausiliarie esterne alla tabella. In pratica, quando una posizione della tabella è occupata, si ricorre a uno ``spazio esterno di appoggio'', come ad esempio una lista associata a ciascuna posizione della tabella.
+    
+    \item \textbf{Strategie interne}: le collisioni vengono gestite direttamente all'interno della tabella, senza l'uso di memoria ausiliaria.
+\end{itemize}
+
+\noindent C'è una differenza fondamentale tra i due approcci:
+
+\begin{itemize}
+    \item Con le \textbf{strategie esterne}, il numero di elementi memorizzabili ($n$) può essere maggiore della dimensione della tabella ($m$), poiché si utilizza memoria aggiuntiva esterna.
+    
+    \item Con le \textbf{strategie interne}, invece, non disponiamo di spazio extra, quindi il numero di record $n$ è sempre minore o al massimo uguale alla dimensione della tabella ($n \leq m$).
+\end{itemize}
+
+\subsection{Agglomerazione}
+
+Prima di approfondire le due categorie di tecniche, introduciamo il concetto di \textbf{agglomerazione}. Parliamo di agglomerazione quando si verificano zone della tabella hash in cui \textbf{si concentrano molti dati}, lasciando altre zone praticamente vuote. Questo fenomeno è particolarmente problematico, perché degrada le prestazioni delle operazioni di inserimento, ricerca e cancellazione.
+
+\medskip
+\noindent Un esempio tipico si verifica quando la funzione hash non distribuisce uniformemente le chiavi. Consideriamo, ad esempio, una funzione hash che si basa solo sull'iniziale del \textbf{cognome}. Alcune lettere (come \texttt{M}, \texttt{B}, \texttt{S}) sono statisticamente molto più frequenti come iniziali, mentre altre lettere (come \texttt{Q}, \texttt{Z}) sono rare. Di conseguenza, la funzione hash provocherà una forte concentrazione di chiavi su poche posizioni della tabella e molte posizioni resteranno vuote.
+
+Ancora peggio sarebbe utilizzare l'\textbf{ultimo carattere} del cognome come base per la funzione hash: in questo caso si otterrebbe un'agglomerazione quasi esclusivamente su vocali, in particolare su alcune più frequenti, mentre le restanti posizioni risulterebbero inutilizzate.
+
+\medskip
+\noindent Un buon disegno della funzione hash deve quindi evitare l'agglomerazione, cercando di \textbf{sparpagliare le chiavi uniformemente} in tutta la tabella.
+
+\subsection{Gestione delle collisioni esterna}
+
+Nelle tecniche \textbf{esterne} di gestione delle collisioni la tabella hash è implementata come un \textbf{array di puntatori}, dove ogni posizione punta a una \textbf{lista} (tipicamente una lista concatenata). Ogni lista contiene tutti gli elementi che condividono lo stesso valore hash, ovvero che sono stati mappati sulla stessa posizione dalla funzione $h(k)$. Le liste così ottenute sono chiamate \textbf{liste di collisione} e la tecnica prende il nome di \textbf{concatenamento esterno}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Capitoli/Tabella Hash/images/08.png}
+    \caption{Liste di collisione}
+\end{figure}
+
+\noindent Ad esempio, se una posizione contiene due elementi, significa che due chiavi diverse hanno restituito lo stesso valore di hash e sono state memorizzate nella stessa lista. Alcune posizioni possono non contenere nessun elemento. 
+
+\begin{example}
+    Supponiamo di avere una tabella con 26 posizioni, indicizzate da 0 a 25. L'universo delle chiavi è costituito da stringhe di lettere. La funzione hash utilizzata estrae la prima lettera della stringa: se è \texttt{A}, la mappa sulla posizione 0; se è \texttt{B}, sulla posizione 1; e così via fino a \texttt{Z}, che viene mappata sulla posizione 25.
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.3\linewidth]{Capitoli/Tabella Hash/images/09.png}
+    \end{figure}
+    
+    Inseriamo in sequenza le seguenti stringhe: \texttt{Pippo}, \texttt{Paperino}, \texttt{Topolino}, \texttt{Qui}, \texttt{Pluto}, \texttt{Quo}, \texttt{Qua}, \texttt{Paperone}.
+    
+    
+    \begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.24\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/10.png}
+            \caption{Inserimento Pippo}
+        \end{subfigure}
+        \begin{subfigure}{0.24\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/11.png}
+            \caption{Inserimento Paperino}
+        \end{subfigure}
+        \begin{subfigure}{0.24\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/12.png}
+            \caption{Inserimento Topolino}
+        \end{subfigure}
+        \begin{subfigure}{0.24\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/13.png}
+            \caption{Inserimento Pluto}
+        \end{subfigure}
+        \begin{subfigure}{0.30\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/14.png}
+            \caption{Inserimento Qui}
+        \end{subfigure}
+        \begin{subfigure}{0.30\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/15.png}
+            \caption{Inserimento Quo}
+        \end{subfigure}
+        \begin{subfigure}{0.30\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{Capitoli/Tabella Hash/images/16.png}
+            \caption{Inserimento Qua}
+        \end{subfigure}
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/17.png}
+            \caption{Inserimento Paperone}
+        \end{subfigure}
+    \end{figure}
+    
+    Ora supponiamo di voler cercare \texttt{Paperino}. Applichiamo la funzione hash: otteniamo 15 (prima lettera \texttt{P}). Accediamo alla posizione 15 e percorriamo la lista fino a trovare \texttt{Paperino}. Se invece cerchiamo \texttt{Paperoga}, anche in questo caso otterremo 15, ma percorrendo la lista non troveremo la chiave, quindi possiamo concludere che non è presente.
+\end{example}
+
+\noindent Analizziamo dunque il numero di passi nelle operazioni eseguibili:
+
+\begin{itemize}
+    \item \textbf{Inserimento(elemento $e$, chiave $k$)}: si calcola $h(k)$ (tempo trascurabile), si accede alla posizione corrispondente e si inserisce nella lista. Se l'inserimento avviene all'inizio della lista (come nelle pile), il numero di passi è ${O}(1)$.
+    
+    \item \textbf{Ricerca(chiave $k$) $\rightarrow$ elemento}: il numero di passi dipende dalla lunghezza della lista in cui ci troviamo. Se la chiave è presente, la troviamo dopo un certo numero di confronti; se non è presente, dobbiamo attraversare tutta la lista.
+    
+    \item \textbf{Cancellazione(chiave $k$)}: comporta prima la ricerca della chiave e poi la rimozione dalla lista. Il numero di passi quindi è lo stesso della ricerca.
+\end{itemize}
+
+\noindent Nel caso peggiore, tutti gli $n$ elementi finiscono nella stessa lista: una lista ha $n$ elementi, tutte le altre sono vuote. In questo caso, le operazioni di ricerca e cancellazione richiedono tempo ${O}(n)$.
+
+Questo può accadere per due motivi:
+\begin{enumerate}
+    \item Estrema sfortuna nel set di chiavi.
+    \item Scelta sbagliata della funzione hash, che non distribuisce bene le chiavi.
+\end{enumerate}
+
+\noindent Nel caso medio, se la funzione hash distribuisce bene le chiavi, la lunghezza media delle liste sarà:
+\[
+\text{Lunghezza media} = \frac{n}{m} = \alpha
+\]
+dove $\alpha$ è il \textbf{fattore di carico}.
+
+Poiché almeno un confronto è necessario in ogni operazione, possiamo esprimere il tempo medio di ricerca/cancellazione come:
+\[
+T_{avg}(n) = {O}\left(\max\left(1, \frac{n}{m}\right)\right)
+\]
+
+Questa forma è usata per evidenziare che, anche se $\frac{n}{m} < 1$, almeno un passo è comunque necessario. Equivalentemente, possiamo anche scrivere:
+\[
+T_{avg}(n) = {O}\left(1 + \frac{n}{m}\right)
+\]
+
+\noindent In conclusione, il numero di passi necessari per effettuare un'operazione di ricerca o cancellazione è proporzionale alla \textbf{lunghezza media delle liste} di collisione. È importante ricordare che almeno un confronto è sempre necessario, anche nel caso più favorevole.
+
+Questo mette in evidenza l'importanza fondamentale di una buona distribuzione delle chiavi: se la funzione hash \textbf{distribuisce bene} le chiavi (cioè le \emph{sparpaglia} uniformemente tra le posizioni della tabella), allora ci troviamo in una situazione prossima al \textbf{caso medio}, in cui le prestazioni sono accettabili.
+Viceversa, se le chiavi si concentrano in poche posizioni — o peggio ancora, in un'unica lista — la struttura \textbf{degenera} e le prestazioni peggiorano drasticamente. In casi estremi, una funzione hash mal progettata rende inutile l'uso delle tabelle hash: sarebbe stato più efficiente usare semplici liste non ordinate, come quelle viste nei primi approcci ai dizionari prima di introdurre le tabelle hash.
+
+\subsection{Gestione delle collisioni interna}
+
+Nel contesto dell'indirizzamento aperto, tutte le chiavi vengono memorizzate direttamente all'interno della tabella. Quando si desidera inserire una chiave $k$, si calcola innanzitutto la sua posizione iniziale attraverso una funzione hash $h(k)$. Se la posizione $h(k)$ risulta libera, l'inserimento può avvenire direttamente in tale cella. Qualora la posizione fosse già occupata da un'altra chiave, è necessario ricorrere a una strategia di esplorazione alternativa per individuare la successiva posizione disponibile.
+
+\medskip
+\noindent A tal fine si introduce una funzione ausiliaria, che indichiamo con $c(k, i)$, la quale restituisce l'indice della $i$-esima posizione da esaminare durante la ricerca di uno slot libero. Essa dipende sia dalla chiave $k$ sia dal numero di tentativi $i$ effettuati.
+Dove $m$ rappresenta la dimensione della tabella. La strategia generale di inserimento consiste nel verificare successivamente le celle:
+
+\[
+c(k, 0),\ c(k, 1),\ c(k, 2),\ \dots
+\]
+
+fino a trovare una posizione libera. È fondamentale che la funzione $c(k, i)$ soddisfi le seguenti proprietà:
+
+\begin{enumerate}
+    \item La prima posizione da controllare corrisponde al valore restituito dalla funzione hash: $c(k, 0) = h(k)$.
+    \item L'intera sequenza di posizioni generate da $c(k, i)$ per $i = 0, 1, \dots, m-1$ deve essere una permutazione dell'intervallo $\{0, 1, \dots, m-1\}$, in modo tale che, se esiste almeno una cella libera, questa verrà necessariamente raggiunta.
+
+    \[
+    \{c(k, 0),\ c(k, 1),\ \dots,\ c(k, m-1)\} = \{0, 1, \dots, m - 1\}
+    \]
+    
+\end{enumerate}
+
+Esistono diverse strategie di esplorazione per definire la funzione $c(k, i)$, ciascuna con caratteristiche e prestazioni differenti. Nel seguito, verranno illustrati alcuni esempi.
+
+
+\subsubsection{Scansione lineare}
+
+Una delle strategie più semplici per la gestione delle collisioni mediante indirizzamento aperto è la \textbf{scansione lineare}. In questo approccio, qualora la posizione iniziale $h(k)$ risultasse occupata, si procede esaminando sequenzialmente le celle successive della tabella, fino a trovare una posizione libera dove inserire la chiave.
+
+La tabella è da considerarsi \textit{circolare}: una volta raggiunta l'ultima posizione, la scansione riprende dalla prima. Se, dopo aver esplorato tutte le $m$ posizioni, non si trova alcuna cella libera, si conclude che la tabella è piena.
+
+La funzione di esplorazione utilizzata in questo caso è:
+\[
+c(k,i) = (h(k) + i) \bmod m
+\]
+dove $i$ rappresenta il numero di tentativi effettuati, ovvero il numero di passi effettuati in avanti.
+
+\begin{note}
+    \textbf{Nota bene:} una funzione di esplorazione meno accurata (ad esempio un incremento pari a 2 su una tabella di dimensione pari) potrebbe non coprire tutte le posizioni, limitando quindi la capacità di inserimento.
+\end{note}
+
+\noindent La seguente pseudostruttura descrive l'inserimento in una tabella di hash con scansione lineare:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{inserimento(elemento $e$, chiave $k$)}{
+\SetAlgoVlined
+Sia $V$ la tabella di hash rappresentata tramite array\;
+\While{$i<m$ {\bf and} $v[c(k,i)]$ è occupata}{
+    $i\leftarrow i+1$
+}
+\lIf(\tcp*[f]{inserisci elemento}){$i<m$}{$v[c(k,i)]\leftarrow (e,k)$}
+\lElse(\tcp*[f]{tabella piena}){errore}
+
+
+}
+\caption{Inserimento con scansione lineare}
+\end{algorithm}
+\smallskip
+
+
+\begin{example}
+Consideriamo una tabella hash di dimensione $m = 26$ e supponiamo di utilizzare la funzione hash basata sulla posizione nell'alfabeto della prima lettera del nome. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Tabella Hash/images/09.png}
+\end{figure}
+
+Utilizzando la scansione lineare, vogliamo inserire i seguenti elementi nell'ordine indicato: \texttt{Pippo}, \texttt{Paperino}, \texttt{Topolino}, \texttt{Qui}, \texttt{Pluto}, \texttt{Quo}, \texttt{Qua}, \texttt{Paperoga}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/18.png}
+        \caption{Inserimento Pippo}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/19.png}
+        \caption{Inserimento Paperino}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/20.png}
+        \caption{Inserimento Topolino}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/21.png}
+        \caption{Inserimento Qui}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/22.png}
+        \caption{Inserimento Pluto}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/23.png}
+        \caption{Inserimento Quo}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/24.png}
+        \caption{Inserimento Qua}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/25.png}
+        \caption{Inserimento Paperoga}
+    \end{subfigure}
+\end{figure}
+\end{example}
+
+\noindent Osserviamo che più chiavi con hash simili (in questo caso iniziali comuni come 'P' e 'Q') si accumulano in una stessa zona della tabella, causando un fenomeno noto come \textbf{agglomerazione primaria}. Questa situazione si verifica quando gruppi di chiavi si concentrano in regioni contigue, aumentando la probabilità di future collisioni e rallentando le operazioni di inserimento, ricerca e cancellazione.
+
+\medskip
+\noindent La procedura di ricerca segue la stessa logica dell'inserimento. Si calcola la posizione iniziale $h(k)$ e si confronta il contenuto della cella con la chiave cercata. In caso di mancata corrispondenza, si prosegue con la scansione lineare fino a trovare la chiave cercata. Se durante la ricerca ci imbattiamo in una cella vuota, in tal caso la chiave non è presente nella cella.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{ricerca(chiave $k$)$\rightarrow $ elemento}{
+\SetAlgoVlined
+Sia $V$ la tabella di hash rappresentata tramite array\;
+\While{$i<m$ {\bf and} $V[c(k,i)]$ è occupata {\bf and} $V[c(k,i)].chiave\ne k$}{
+    $i\leftarrow i+1$
+}
+\If{$i=m$ {\bf or} $V[c(k,i)]$ è libera}{
+    \tcp*[r]{non c'è}
+    \Return{null}
+}
+\Else{
+    \tcp*[r]{trovato}
+    \Return{$V[c(k,i)].elemento$}
+}
+
+
+}
+\caption{Ricerca di una chiave in una tabella hash con scansione lineare}
+\end{algorithm}
+\smallskip
+
+
+\begin{example}
+\begin{itemize}
+  \item \texttt{Topolino}: $h(\texttt{Topolino}) = 19$, posizione 19 contiene \texttt{Topolino} $\Rightarrow$ trovato immediatamente.
+  \item \texttt{Paperino}: $h = 15$, posizione 15 contiene \texttt{Pippo} $\Rightarrow$ non corrisponde, si prosegue. Posizione 16 contiene \texttt{Paperino} $\Rightarrow$ trovato.
+  \item \texttt{Qua}: $h = 16$, si percorrono le posizioni 16 $\rightarrow$ 17 $\rightarrow$ 18 $\rightarrow$ 19 $\rightarrow$ 20 $\rightarrow$ 21 $\Rightarrow$ trovato.
+  \item \texttt{Paperone}: $h = 15$, si percorrono le posizioni 15 $\rightarrow$ 16 $\rightarrow$ 17 $\rightarrow$ 18 $\rightarrow$ 19 $\rightarrow$ 20 $\rightarrow$ 21 $\rightarrow$ 22 $\rightarrow$ 23 (vuota) $\Rightarrow$ elemento non presente.
+\end{itemize}
+\end{example}
+
+\noindent La cancellazione richiede particolare attenzione. Se, una volta trovato l'elemento, si rende la cella vuota, si compromette il corretto funzionamento della ricerca. Infatti, un elemento collocato più avanti nella sequenza di esplorazione potrebbe non essere raggiunto se si incontra una cella vuota prematuramente.
+
+Per ovviare a questo problema si ricorre alla \textbf{cancellazione logica}: si marca l'elemento come cancellato, ad esempio tramite un bit di stato, ma si evita di rendere la cella effettivamente vuota. In questo modo:
+\begin{itemize}
+  \item la ricerca continua correttamente ignorando gli elementi cancellati;
+  \item l'inserimento potrà eventualmente riutilizzare le celle marcate come cancellate.
+\end{itemize}
+
+\noindent Una riorganizzazione completa della tabella potrà essere effettuata in un secondo momento, eliminando definitivamente gli elementi marcati come cancellati.
+
+\subsubsection{Scansione quadratica}
+
+Un miglioramento rispetto alla scansione lineare è rappresentato dalla \textbf{scansione quadratica}, una strategia che cerca di distribuire meglio le chiavi nella tabella. In questo approccio, la posizione di inserimento viene calcolata secondo la seguente formula:
+
+\[
+c(k, i) = \left\lfloor h(k) + c_1 i + c_2 i^2 \right\rfloor \bmod m
+\quad \text{con } c_1, c_2 \text{ opportuni (es. } c_1 = c_2 = 0.5 \text{)}
+\]
+
+Qui $c_1$ e $c_2$ sono coefficienti che influenzano la distanza tra i tentativi successivi. A differenza della scansione lineare, che avanza di un passo alla volta, la scansione quadratica effettua salti via via più grandi nella tabella (ad esempio: $+1$, $+4$, $+9$, $+16$, ecc.), riducendo così il rischio di creare \textit{nuvoloni} di chiavi concentrate in poche celle adiacenti.
+
+Questa tecnica, pur non garantendo automaticamente l'esplorazione di tutte le posizioni nella tabella (dipende dalla scelta dei coefficienti e dalla dimensione $m$), è in genere efficace nel ridurre le collisioni localizzate. Infatti, si parla in questo contesto di \textbf{agglomerazione secondaria}, dove le collisioni tendono a distribuirsi in piccoli gruppi sparsi, invece che in una sola area della tabella.
+
+Tuttavia, la scansione quadratica presenta ancora una limitazione: se due chiavi $k_1$ e $k_2$ hanno lo stesso valore hash, ovvero $h(k_1) = h(k_2)$, allora la sequenza di celle esplorate sarà identica per entrambe. Questo implica che le collisioni tra chiavi con lo stesso valore hash seguono percorsi sovrapposti, analogamente a quanto avveniva nella gestione con concatenamento esterno, dove più chiavi venivano inserite nella stessa lista. Ad esempio, se due parole iniziano con la stessa lettera (es. la ``P''), esse seguiranno esattamente la stessa sequenza di celle nella scansione, formando implicitamente una ``lista'' nascosta all'interno della tabella.
+
+
+\subsubsection{Hashing doppio}
+
+Per evitare che due chiavi con lo stesso valore hash seguano lo stesso percorso nella tabella, si può utilizzare una tecnica chiamata \textbf{hashing doppio}. Questa tecnica impiega una seconda funzione di hash.
+
+Oltre alla prima funzione di hash $h(k)$, si definisce una seconda funzione $h'(k)$. La prima funzione determina la posizione iniziale in cui inserire (o cercare) una chiave, mentre la seconda funzione stabilisce l'\textit{incremento} da applicare in caso di collisione.
+
+\[
+c(k, i) = \left(h(k) + i \cdot h'(k)\right) \bmod m
+\]
+dove $h' : U \rightarrow \{1, \dots, m-1\}$ è la seconda funzione hash.
+
+\begin{example}
+    Supponiamo che $h(k) = 10$ e che $h'(k) = 15$. In tal caso, si tenterà prima di inserire la chiave nella posizione 10. Se quella posizione è occupata, si proverà nelle posizioni:
+    \[
+    10 + 15, \quad 10 + 2 \cdot 15, \quad 10 + 3 \cdot 15, \quad \ldots
+    \]
+    sempre modulo $m$.
+\end{example}
+
+\noindent È auspicabile che, nel caso in cui due chiavi abbiano lo stesso valore di hash primario, abbiano valori diversi di hash secondario:
+\[
+h(k_1) = h(k_2) \quad \Rightarrow \quad h'(k_1) \neq h'(k_2)
+\]
+Questo garantisce che le due chiavi seguano percorsi diversi nella tabella, riducendo le collisioni.
+
+Sebbene questa proprietà non sia sempre garantita, è sufficiente che si verifichi nella maggior parte dei casi. Per questo motivo, la seconda funzione $h'$ dovrebbe essere scelta in modo indipendente e sufficientemente diversa dalla prima.
+
+\medskip
+\noindent Anche con l'hashing doppio, possono verificarsi fenomeni di \textbf{agglomerazione secondaria}. Tuttavia, rispetto alla scansione quadratica, tale agglomerazione tende a essere più contenuta e distribuita in modo più uniforme nella tabella.
+
+\medskip
+\noindent Come per la \textit{scansione lineare} e la \textit{scansione quadratica}, anche nel caso dell'\textbf{hashing doppio} il percorso seguito durante le operazioni di \textbf{inserimento} e \textbf{ricerca} è identico: nel caso dell'hashing doppio si applicano le due funzioni hash $h$ e $h'$ per scandire le celle della tabella.
+
+Per quanto riguarda la \textbf{cancellazione}, anche l'hashing doppio adotta la \textit{cancellazione logica}, marcando l'elemento come eliminato senza rimuoverlo fisicamente dalla tabella. Questo consente di mantenere corretto il percorso di scansione durante le operazioni successive.
+
+\begin{example}
+Supponiamo di avere una funzione di hash, simile a quella mostrata in precedenza, ma con una tabella leggermente più piccola. In questo esempio la dimensione della tabella è $2^4 = 16$ (come accennato, spesso si usano potenze di due per semplicità).
+
+\medskip
+Useremo la \textbf{scansione lineare} per gestire le collisioni. Inseriamo le seguenti chiavi in questo ordine (l'ordine è importante, poiché l'hashing aperto è sensibile all'ordine di inserimento):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Capitoli/Tabella Hash/images/26.png} 
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/27.png}
+        \caption{Inserimento "salmone"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/28.png}
+        \caption{Inserimento "tonno"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/29.png}
+        \caption{Inserimento "rombo"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/30.png}
+        \caption{Inserimento "aringa"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/31.png}
+        \caption{Inserimento "cernia"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/32.png}
+        \caption{Inserimento "aragosta"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/33.png}
+        \caption{Inserimento "totano"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/34.png}
+        \caption{Inserimento "ostrica"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/35.png}
+        \caption{Inserimento "nasello"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/36.png}
+        \caption{Inserimento "palombo"}
+    \end{subfigure}
+\end{figure}
+
+Questo esempio mostra l'\textit{agglomerazione primaria} che si verifica con la scansione lineare: le sequenze contigue di celle occupate si fondono in “nuvole” di collisione.
+
+\medskip
+Passiamo ora all'esempio con \textbf{hashing doppio}. Useremo le stesse chiavi e la stessa funzione $h$, ma aggiungeremo una seconda funzione $g$ per determinare lo spostamento in caso di collisione.
+La funzione $g(k)$ viene calcolata come il più piccolo numero primo maggiore o uguale al valore restituito dalla funzione hash $h(k)$ sulla \textbf{terza lettera} della chiave $k$. Questo assicura che $g(k)$ sia coprimo con la dimensione della tabella, garantendo l'esplorazione completa della tabella.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/37.png}
+        \caption{Inserimento "salmone"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/38.png}
+        \caption{Inserimento "tonno"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/39.png}
+        \caption{Inserimento "rombo"}
+    \end{subfigure}
+    \begin{subfigure}{0.24\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/40.png}
+        \caption{Inserimento "aringa"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/41.png}
+        \caption{Inserimento "cernia"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/42.png}
+        \caption{Inserimento "aragosta"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/43.png}
+        \caption{Inserimento "totano"}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/44.png}
+        \caption{Inserimento "ostrica"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/45.png}
+        \caption{Inserimento "nasello"}
+    \end{subfigure}
+    \begin{subfigure}{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Capitoli/Tabella Hash/images/46.png}
+        \caption{Inserimento "palombo"}
+    \end{subfigure}
+\end{figure}
+
+Ora proviamo alcune ricerche:
+\begin{itemize}
+    \item \textbf{anguilla}: $h = 0$ (occupato), terza lettera= \texttt{g} $\Rightarrow$ $g=6$, $(0 + 6) = 6$, posizione libera $\Rightarrow$ \textbf{non presente}.
+    \item \textbf{acciuga}: $h = 0$ (occupato), terza lettera = \texttt{c} $\Rightarrow$ $g=2$. Tentativi: $0 \rightarrow 2 \rightarrow 4 \rightarrow 6$ (libera) $\Rightarrow$ \textbf{non presente}.
+    \item \textbf{tonno}: $h = 13$ (occupato, ma non corrisponde), $g=11$, $(13 + 11) \bmod 16 = 8$ $\Rightarrow$ trovato!
+\end{itemize}
+
+Questo esempio mostra come l'\textbf{hashing doppio} permette di evitare l'agglomerazione primaria, pur richiedendo un'attenzione maggiore nella scelta della funzione $g$, specialmente per garantire che lo spostamento sia sempre coprimo con la dimensione della tabella.
+\end{example}
+
+\noindent Ora passiamo ad analizzare i \textbf{costi delle operazioni} nelle tabelle hash. Non affronteremo i calcoli nel dettaglio, poiché si tratta di analisi matematiche complesse, spesso basate sulla probabilità. Tuttavia, riportiamo i risultati noti ottenuti da queste analisi. Come già osservato nel caso della gestione esterna, se le funzione di hash sono veloci da calcolare, i costi di \textbf{ricerca}, \textbf{inserimento} e \textbf{cancellazione} dipendono dal numero di posizioni che devono essere visitate per trovare (o inserire) una chiave. 
+
+Nel \textbf{caso peggiore}, in presenza di agglomerazione (collisioni) o distribuzioni non uniformi, si rischia di dover visitare molte posizioni, fino ad arrivare a \(\Theta(n)\) passi.
+
+\medskip
+\noindent L'analisi che segue assume l'uso di una funzione hash ben bilanciata e si concentra sul \textbf{caso medio}, utilizzando il \textbf{fattore di carico} \(\alpha = \frac{n}{m}\), dove \(n\) è il numero di chiavi inserite, mentre \(m\) è la dimensione della tabella.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Numero di passi} & \textbf{Scansione Lineare} & \textbf{Scansione Quadratica / Hashing Doppio} \\
+        \hline
+        \textbf{Chiave trovata} & $\frac{1}{2} + \frac{1}{2(1-\alpha)}$ & $-\frac{1}{\alpha} \log_e (1-\alpha)$ \\
+        \hline
+        \textbf{Chiave non trovata} & $\frac{1}{2} + \frac{1}{2(1-\alpha)^2}$ & $\frac{1}{1-\alpha}$ \\
+        \hline
+    \end{tabular}
+    \caption{Confronto tra scansione lineare e scansione quadratica/hash doppio}
+    \label{tab:comparison}
+\end{table}
+
+\noindent È importante notare che le formule non dipendono direttamente da \(n\), bensì da \(\alpha\). Questo implica che il numero di passi medi dipende da quanto la tabella è piena, e non dal numero assoluto di elementi.
+
+\medskip
+\noindent Analizziamo la formula nel caso di \textbf{chiave non trovata} con \textbf{scansione quadratica o hashing doppio}, dove il numero medio di passi è:
+
+\[
+\frac{1}{1 - \alpha}
+\]
+
+Se \(\alpha = \frac{1}{2}\), ovvero la tabella è piena al 50\%, allora:
+\(
+\frac{1}{1 - \frac{1}{2}} = 2
+\)
+Questo è un risultato estremamente significativo: il numero medio di passi è costante e non dipende dal numero assoluto di chiavi \( n \). Ad esempio, sia che la tabella contenga 500.000 chiavi su 1.000.000 di posizioni, sia che contenga 250 chiavi su 500 posizioni, il numero medio di passi rimane 2.
+Questo evidenzia un principio fondamentale: \textbf{le prestazioni dipendono solo dal fattore di carico} \( \alpha = \frac{n}{m} \), ovvero da quanto la tabella è piena, e non dal numero di chiavi in sé.
+
+Supponiamo ora \( \alpha = \frac{3}{4} \): in una tabella di 1000 posizioni con 750 chiavi, il numero medio di passi sarà:
+\(
+\frac{1}{1 - \frac{3}{4}} = 4
+\)
+Il comportamento sarà analogo anche per una tabella da 10.000 posizioni con 7.500 chiavi. In altre parole, \textit{il costo medio resta costante per un dato valore di \( \alpha \)}, indipendentemente dalla scala del problema.
+
+Tuttavia, è importante notare che se \( \alpha \to 1 \), cioè se la tabella si riempie troppo, il termine \( \frac{1}{1 - \alpha} \) tende a infinito, indicando che le prestazioni \textbf{peggiorano drasticamente}. In pratica, potremmo essere costretti a esplorare quasi tutta la tabella per trovare (o non trovare) una chiave.
+
+
+\begin{sectionBox}[Elenco degli elementi nella tabella hash]
+
+Una limitazione importante delle tabelle hash è l'impossibilità di elencare efficientemente gli elementi in ordine di chiave. In strutture come gli alberi binari di ricerca o gli alberi AVL, è possibile ottenere l'ordinamento con una visita in ordine simmetrico.
+
+\medskip
+Con le tabelle hash, invece, questa operazione non è realizzabile in modo efficiente: l'efficacia della struttura si basa proprio sul disordine. Ordinare gli elementi nella tabella richiede di effettuare un \emph{sort}, ma ciò comprometterebbe l'efficienza delle ricerche basate sulla funzione di hash.
+Infatti, una volta ordinata, la tabella non può più essere utilizzata come hash table; dovreste eseguire ricerche dicotomiche invece che tramite hash.
+
+Se fosse necessario elencare gli elementi in ordine, l'unica soluzione consiste nell'utilizzare una struttura ausiliaria: copiare gli elementi dalla tabella hash, ordinarli, e operare sulla copia.
+\end{sectionBox}
+
+\section{Rehashing}
+
+L'ideale, quando si utilizzano le tabelle hash, è dimensionarle in modo opportuno. Se si conosce in anticipo il numero massimo di chiavi che ci si aspetta, è possibile pianificare una dimensione della tabella che mantenga il fattore di carico \( \alpha \) sufficientemente basso.
+Ad esempio, se ci si aspetta al massimo 500 chiavi, si può creare una tabella con 1000 posizioni. In questo modo \( \alpha = \frac{500}{1000} = \frac{1}{2} \), garantendo un numero medio di soli 2 passi per ciascuna operazione di ricerca. Allo stesso modo, per 5000 chiavi si può utilizzare una tabella da 10.000 posizioni, mantenendo invariate le buone prestazioni.
+Nella pratica, le tabelle hash sono generalmente utilizzate con un fattore di carico tra il 50\% e il 75\%.
+
+\medskip
+\noindent Il problema sorge quando non si conosce a priori quante chiavi verranno inserite. In questi casi non è possibile fissare da subito una dimensione definitiva della tabella. L'idea è quella di avere con una tabella di dimensione iniziale prefissata e, quando il fattore di carico supera una certa soglia di riempimento, viene eseguita un'operazione detta \textbf{rehashing}.
+
+\medskip
+\noindent Il \emph{rehashing} consiste nella \textbf{creazione di una nuova tabella}, generalmente di dimensione doppia rispetto alla precedente, e nella \textbf{traslazione} di tutte le chiavi dalla vecchia alla nuova tabella. Questo comporta due operazioni principali:
+
+\begin{enumerate}
+    \item Aggiornare la funzione di hash, in quanto cambia la dimensione della tabella.
+    \item Trasferire tutti gli elementi, ricalcolando per ciascuno la nuova posizione.
+\end{enumerate}
+
+Di solito la funzione hash è parametrica rispetto alla dimensione $m$ della tabella. Infatti, cambiando la dimensione della tabella (ad esempio raddoppiandola), si modifica solo il modulo, mantenendo invariata la prima parte della funzione.
+
+Ad esempio, supponendo che la funzione hash $f(k)$ restituisce un intero molto grande e la tabella ha dimensione $m=1024 = 2^{10}$, si calcola:
+\[
+h_m(k) = f(k) \bmod m = f(k)\bmod 1024
+\]
+Quando si effettua il rehashing, si raddoppia la dimensione della tabella ($2048 = 2^{11}$) e si aggiorna il modulo:
+\[
+h_m(k) = f(k)\bmod 2048
+\]
+
+Molte funzioni di hash predefinite restituiscono numeri a 32 bit, cioè valori nell'ordine dei miliardi. Poiché le tabelle hash raramente hanno dimensioni dell'ordine di miliardi, il modulo risulta efficace. Inoltre, se \( M \) è una potenza di due, l'operazione modulo può essere eseguita in modo molto efficiente.
+
+\begin{note}
+    \textbf{Ricorda:} Se la funzione $f(k)$ è uniforme, allora anche $h_m$ è uniforme.
+\end{note}
+
+\medskip
+\noindent Un ulteriore vantaggio del rehashing è la possibilità di eseguire la \textbf{pulizia} delle chiavi cancellate logicamente. Durante il trasferimento alla nuova tabella, le chiavi marcate come cancellate possono essere ignorate, evitando di portarsi dietro dati non più utili.
+
+
+\medskip
+\noindent Tuttavia, il rehashing ha un costo computazionale significativo. Supponiamo di iniziare con una tabella \( T_0 \) di dimensione \( m \) e di voler mantenere il fattore di carico sotto il 50\%. Quando la tabella raggiunge \( \frac{m}{2} \) chiavi, si esegue un nuovo inserimento e quindi si raddoppia la dimensione, creando una nuova tabella \( T_1 \) di dimensione \( 2m \).
+
+Tutte le chiavi devono essere lette dalla vecchia tabella e reinserite nella nuova, applicando la nuova funzione di hash. Questa operazione ha un costo elevato.
+
+Se anche \( T_1 \) dovesse riempirsi, si ripeterebbe la procedura creando una tabella \( T_2 \) di dimensione \( 2^2m \), e così via.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Capitoli/Tabella Hash/images/47.png}
+    \caption{Costo del rehashing nel tempo}
+\end{figure}
+
+% --------------
+
+Supponiamo ora che, a partire da una tabella vuota, venga effettuata una sequenza di operazioni tra cui $N$ inserimenti. Vogliamo quindi determinare a quale tabella dobbiamo arrivare per poter contenere tutti questi elementi, seguendo la strategia di raddoppio della dimensione della tabella ogni volta che il numero di elementi supera la metà della capacità.
+
+Sia $T_k$ la prima tabella sufficientemente grande per contenere $N$ elementi. Essa deve avere dimensione almeno $2^{k-1} \cdot m$, cioè:
+
+\[
+2^{k-1} \cdot m \ge N
+\]
+
+Da cui ricaviamo:
+
+\[
+2^{k-1} \ge \frac{N}{m} \Rightarrow k - 1 \ge \log_2 \frac{N}{m} \Rightarrow k \ge \log_2 \frac{N}{m} + 1
+\]
+
+Poiché $k$ deve essere un intero, e il logaritmo potrebbe non esserlo, prendiamo il minimo intero che soddisfa questa disuguaglianza:
+
+\[
+k = \left\lceil \log_2 \frac{N}{m} \right\rceil + 1 < \log_2 \frac{N}{m} + 2
+\]
+
+Ora analizziamo il numero di operazioni di inserimento in più dovute ai \emph{rehashing}, ovvero quando una tabella $T_i$ viene rimpiazzata da una nuova tabella $T_{i+1}$ di dimensione doppia.
+La dimensione di $T_i$ è $2^i \cdot m$. Dato che il rehashing avviene quando la tabella ha raggiunto metà capacità, il numero di elementi da trasferire da $T_i$ a $T_{i+1}$ è:
+
+\[
+2^{i-1} \cdot m
+\]
+
+Supponendo di dover effettuare tutti i rehashing da $T_0$ fino a $T_{k}$, il numero totale di inserimenti extra dovuti al rehashing è:
+
+\[
+\sum_{i=0}^{k-1} 2^{i-1} \cdot m = m \sum_{i=0}^{k-1} 2^{i-1} = \frac{m}{2} \sum_{i=0}^{k-1} 2^{i} = \frac{m}{2} (2^k - 1)
+\]
+
+Poiché abbiamo precedentemente trovato che:
+
+\[
+k < \log_2 \frac{N}{m} + 2
+\]
+
+allora possiamo stimare:
+
+\begin{align*}
+\frac{m}{2} (2^k - 1) &< \frac{m}{2} \left( 2^{\log_2 \frac{N}{m} + 2} - 1 \right) \\
+&= \frac{m}{2} \left( 2^{\log_2 \frac{N}{m}} \cdot 2^2 - 1 \right) \\
+&= \frac{m}{2} \left( \frac{N}{m} \cdot 4 - 1 \right) \\
+&= 2N - \frac{m}{2} < 2N
+\end{align*}
+
+Quindi, il numero totale di inserimenti dovuti al rehashing è strettamente minore di $2N$.
+
+\medskip
+\noindent Siccome abbiamo eseguito $N$ inserimenti reali e meno di $2N$ operazioni aggiuntive dovute al rehashing, il numero totale di operazioni di inserimento è inferiore a $3N$.
+Dato che ogni inserimento (in media) richiede tempo costante, anche tenendo conto del costo del rehashing, il tempo totale per una sequenza di $N$ inserimenti è $O(N)$.
+
+Tuttavia, poiché la nuova tabella è più grande, il rehashing avverrà sempre meno frequentemente. Calcolando \textbf{il tempo ammortizzato per inserimento} otteniamo:
+
+\[
+\frac{O(1)}N = O(1)
+\]
+
+Dunque, il rehashing singolarmente è costoso, ma il suo costo è distribuito su una lunga sequenza di operazioni, rendendo l’inserimento mediamente costante. Questo significa che il rehashing non compromette l'efficienza complessiva delle operazioni di inserimento nella tabella hash, le quali restano efficienti anche nel lungo periodo.
+
+
+
+
+
+

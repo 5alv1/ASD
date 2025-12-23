@@ -1,0 +1,1143 @@
+\chapter{Complessità computazionale}
+
+Supponiamo di avere un problema da risolvere e di voler costruire un algoritmo risolutivo. Prima di tutto, è importante precisare che non tutti i problemi possono essere risolti in maniera algoritmica. Dato un problema, non è detto che esista un algoritmo in grado di risolverlo.
+
+Nel corso di \textit{Linguaggi formali e automi}, svolto al primo anno, avete incontrato i cosiddetti \textbf{problemi indecidibili}, ovvero problemi per i quali non esiste alcun algoritmo risolutivo. Molti di questi sono legati alla semantica dei programmi. Per esempio, decidere se un programma termina sempre oppure no è un problema che, pur essendo di grande interesse pratico (basti pensare al debugging), è stato dimostrato essere indecidibile. Non esiste un algoritmo generale che, dato in input un programma, decida sempre correttamente se questo termina oppure no.
+
+I problemi che tratteremo nell'ambito della complessità computazionale sono invece tutti problemi \textbf{decidibili}, ovvero risolvibili algoritmicamente.
+
+\medskip
+\noindent Nel corso, abbiamo già visto che scrivere un algoritmo per un problema non è sufficiente: occorre anche analizzare le \textbf{risorse} necessarie per eseguirlo. In particolare, ci siamo soffermati su concetti come \textit{tempo esponenziale} e \textit{tempo polinomiale}, osservando che algoritmi con tempo esponenziale sono inutilizzabili nella pratica per input di grandi dimensioni. Ogni volta che sviluppiamo un algoritmo, è essenziale stimare le risorse utilizzate. Le principali risorse che stimiamo sono:
+\begin{itemize}
+    \item il \textbf{tempo} di esecuzione;
+    \item lo \textbf{spazio} di memoria richiesto.
+\end{itemize}
+
+In altri contesti possiamo stimare risorse diverse. Ad esempio, per gli algoritmi di ordinamento, è comune stimare il numero di \textbf{confronti}, da cui si può poi derivare anche la complessità temporale.
+
+\medskip
+\noindent Finora abbiamo considerato le risorse dal punto di vista del singolo algoritmo. Ma possiamo anche capovolgere la prospettiva, possiamo cioè analizzare la complessità non dell'algoritmo, ma del \textbf{problema} stesso.
+
+La \textbf{complessità computazionale} adotta questa prospettiva: classifica i problemi in base alle risorse necessarie per risolverli.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Capitoli/Complessità computazionale/images/01.png}
+    \caption{Relazione tra problema, algoritmo e risorse}
+\end{figure}
+
+\medskip
+\noindent Passiamo ora ad alcune definizioni formali. Supponiamo di avere una risorsa computazionale $r$ (ad esempio tempo o spazio), e un problema $\pi$ risolubile algoritmicamente (quindi non indecidibile). La domanda che ci poniamo è: quanta risorsa $r$ è \textit{necessaria e sufficiente} per risolvere $\pi$?
+
+\medskip
+\noindent All'inizio del corso abbiamo parlato di \textbf{limiti superiori} (\textit{upper bounds}) e \textbf{limiti inferiori} (\textit{lower bounds}).
+
+\begin{itemize}
+    \item Sia $f: \mathbb{N} \rightarrow \mathbb{N}$ una funzione. Diciamo che $f(n)$ risorsa $r$ è \textbf{sufficiente} per risolvere $\pi$ se esiste almeno un algoritmo $a$ che risolve $\pi$ usando su \textbf{ogni input} di lunghezza $n$ al più $f(n)$ risorsa $r$, dove $n$ è la dimensione dell'input. Questo costituisce un \textbf{limite superiore}.
+    \item Sia $g: \mathbb{N} \rightarrow \mathbb{N}$ una funzione. Diciamo che $g(n)$ risorsa $r$ è \textbf{necessaria} per risolvere $\pi$ se per ogni algoritmo $a$ che risolve $\pi$ esiste un input di lunghezza $n$ (per ogni $n\ge 0$) almeno $g(n)$ risorsa $r$, dove $n$ è la dimensione dell'input. Questo costituisce un \textbf{limite inferiore}.
+\end{itemize}
+
+\noindent La logica è simile agli acquisti: se so che un prodotto costa 100€ in un negozio, non ho la certezza che non si possa trovare a un prezzo più basso. Posso farmi un'idea del prezzo più basso, ma non posso esserne sicuro. Lo stesso vale per i problemi computazionali.
+In sintesi:
+\begin{itemize}
+    \item Un \textbf{algoritmo} fornisce un \textit{limite superiore} sulle risorse usate.
+    \item Per dimostrare un \textbf{limite inferiore}, bisogna considerare \textit{tutti} gli algoritmi possibili.
+\end{itemize}
+
+\begin{example}
+
+Consideriamo un problema su cui abbiamo lavorato spesso, ossia il problema dell'ordinamento, denotato con $\pi = \textsc{SORT}$, e come risorsa consideriamo il numero di confronti, ossia $r = \#\text{confronti}$.
+
+\medskip
+Supponiamo di analizzare l'algoritmo \texttt{InsertionSort}. Analizzandone la complessità, si osserva che esegue un numero di confronti nell'ordine di $\Theta(n^2)$ nel caso peggiore, dove $n$ è il numero di chiavi da ordinare. Quindi, sicuramente l'ordinamento di $n$ chiavi si può effettuare con $\Theta(n^2)$ confronti: questo costituisce un \textbf{limite superiore}.
+
+\medskip
+Abbiamo anche dimostrato che ogni algoritmo di ordinamento basato su confronti richiede almeno $\Omega(n \log n)$ confronti nel caso peggiore. Ciò significa che, anche se alcuni casi (come array già ordinati) possono richiedere meno confronti, nel caso peggiore non si può scendere sotto l'ordine di $n \log n$.
+
+A questo punto, abbiamo la seguente situazione:
+\begin{itemize}
+    \item \textbf{Upper bound}: $\Theta(n^2)$, derivato da \texttt{InsertionSort};
+    \item \textbf{Lower bound}: $\Omega(n \log n)$, valido per ogni algoritmo basato su confronti.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/02.png}
+    \caption{Gap tra limite inferiore e superiore per il problema dell'ordinamento.}
+\end{figure}
+
+È frequente trovarsi in situazioni con un \textbf{gap} tra upper bound e lower bound. Per ridurre questo divario, possiamo:
+\begin{itemize}
+    \item Cercare algoritmi migliori per abbassare l'upper bound;
+    \item Dimostrare limiti inferiori più stringenti per alzare il lower bound (il che richiede mostrare che ogni possibile algoritmo deve usare almeno una certa quantità di risorse).
+\end{itemize}
+
+Nel caso dell'ordinamento, sappiamo che algoritmi come \textit{MergeSort} e \textit{HeapSort} raggiungono un upper bound di $\Theta(n \log n)$ confronti, che coincide con il lower bound. In questo caso, il gap è stato chiuso: conosciamo con precisione la complessità ottimale per l'ordinamento basato su confronti.
+
+\end{example}
+
+\begin{example}
+
+Consideriamo il problema del prodotto di due matrici $n \times n$. Vogliamo stimare il numero di operazioni richieste per calcolare il prodotto.
+
+\begin{itemize}
+    \item \textbf{Lower bound}: il risultato è una matrice $n \times n$, quindi contiene $n^2$ elementi. Poiché ciascun elemento del risultato deve essere calcolato, servono almeno $n^2$ operazioni. Dunque, il lower bound è $\Omega(n^2)$.
+    \item \textbf{Upper bound}: l'algoritmo classico, basato sulla definizione del prodotto (righe per colonne), richiede $O(n^3)$ operazioni.
+\end{itemize}
+
+Quindi abbiamo un gap tra $\Omega(n^2)$ e $O(n^3)$. Tuttavia, è possibile ridurre il gap con l'algoritmo di {Strassen}, che riduce l'upper bound a $O(n^{\log_2 7}) \approx O(n^{2.81})$. Successivamente, sono stati trovati altri algoritmi che abbassano ulteriormente l'upper bound, fino a circa $O(n^{2.37})$. Tuttavia, un gap tra $n^2$ e $n^{2.37}$ permane, e nessuno ha ancora trovato una risposta definitiva.
+
+\end{example}
+
+\noindent In altri problemi, il gap tra upper bound e lower bound può essere molto più ampio. Esistono problemi per cui l'algoritmo migliore conosciuto ha complessità esponenziale, mentre i limiti inferiori dimostrati sono solo polinomiali. In questi casi, il divario è enorme e rappresenta una grande sfida teorica e pratica. Spesso, questi problemi sono di grande interesse applicativo, e migliorare la loro efficienza sarebbe estremamente utile.
+
+\section{Definizione dei problemi}
+Un \textbf{problema} $\pi $ è costituito da un \emph{input} e da un \emph{output}. L'\textbf{input} proviene da un certo insieme, che chiameremo \textbf{universo delle istanze} e denoteremo con \( I \). Ad esempio, se il problema riguarda i grafi, allora \( I \) potrebbe essere l'insieme di tutti i grafi.
+
+Analogamente, le \textbf{soluzioni} del problema appartengono ad un altro insieme, che chiameremo \textbf{spazio delle soluzioni} e denoteremo con \( S \). Ad esempio, se il problema riguarda la ricerca di un albero ricoprente minimo, allora \( S \) potrebbe essere l'insieme di tutti gli alberi.
+
+Possiamo quindi definire un problema come una \textbf{relazione}:
+\[
+\pi \subseteq I \times S
+\]
+dove una coppia \((x, s)\) appartiene alla relazione \( \pi \) se e solo se \( s \) è una soluzione corretta per l'istanza \( x \):
+\[
+(x, s) \in \pi \quad \Leftrightarrow \quad s \text{ è una soluzione di } \pi \text{ su input } x
+\]
+
+In generale, parliamo di \emph{una} soluzione perché molte istanze possono ammettere più di una soluzione corretta. Ad esempio, nel problema dell’albero ricoprente minimo, è possibile avere più alberi diversi con lo stesso peso minimo.
+
+Da ora in poi, considereremo ogni problema come una relazione su \( I \times S \), anche se gli insiemi \( I \) e \( S \) cambieranno a seconda del problema specifico.
+
+\section{Tipologie di problemi}
+
+Possiamo distinguere diverse tipologie di problemi, anche partendo dallo stesso contesto. 
+
+\medskip
+\noindent Consideriamo il contesto dell'albero ricoprente.
+
+\begin{itemize}
+    \item \textbf{Problema dell'albero ricoprente}: 
+    \begin{itemize}
+        \item L'universo delle istanze è \( I = \{ \text{grafi non orientati} \} \)
+        \item Lo spazio delle soluzioni è \( S = \{ \text{alberi} \} \)
+        \item La relazione \( \pi \subseteq I \times S \) è definita come:
+        \[
+        (x, s) \in \pi \quad \Leftrightarrow \quad s \text{ è un albero ricoprente per il grafo } x
+        \]
+    \end{itemize}
+    Questo tipo di problema è un \textbf{problema di ricerca}, in cui l’obiettivo è semplicemente trovare una soluzione corretta.
+    
+    \item \textbf{Problema dell'albero ricoprente minimo}:
+    \begin{itemize}
+        \item L’universo delle istanze diventa \( I = \{ \text{grafi non orientati pesati} \} \)
+        \item Lo spazio delle soluzioni è ancora \( S = \{ \text{alberi} \} \)
+        \item La relazione è simile alla precedente, ma in più si cerca la soluzione ottima:
+        \[
+        (x, s) \in \pi \quad \Leftrightarrow \quad s \text{ è un albero ricoprente minimo di } x \text{, ossia } w(s) \leq w(s') \text{ per ogni altro } s' \text{ ricoprente}
+        \]
+    \end{itemize}
+    In questo caso, siamo di fronte a un \textbf{problema di ottimizzazione}, poiché richiediamo che la soluzione soddisfi un criterio di minimo (o massimo).
+\end{itemize}
+
+\medskip
+\noindent Riassumendo, possiamo distinguere tre principali tipologie di problemi:
+
+\begin{enumerate}
+    \item \textbf{Problemi di ricerca}:
+    \[
+    \text{Dato } x \in I, \text{ trovare } s \in S \text{ tale che } (x,s) \in \pi
+    \]
+    
+    \item \textbf{Problemi di ottimizzazione}:
+    \[
+    \text{Dato } x \in I, \text{ trovare } s \in S \text{ tale che } (x,s) \in \pi \text{ e } s \text{ soddisfi un criterio di ottimalità (es. minimo/massimo)}
+    \]
+    
+    \item \textbf{Problemi di decisione}:
+    
+    In questo caso, l'insieme delle soluzioni è \( S = \{0,1\} \). Si tratta di problemi per cui si vuole una risposta \emph{sì} o \emph{no}:
+    \begin{itemize}
+        \item \((x,1) \in \pi\): istanza positiva
+        \item \((x,0) \in \pi\): istanza negativa
+    \end{itemize}
+    
+    Su una stessa istanza \( x \), può esserci al più una risposta tra 0 e 1. Non possono coesistere entrambe. Proprio per questo motivo, possiamo rappresentare il problema non solo come una relazione, ma anche come una funzione:
+    \[
+    \pi(x) = 
+    \begin{cases}
+    1 & \text{se la risposta è sì (istanza positiva)} \\
+    0 & \text{se la risposta è no (istanza negativa)}
+    \end{cases}
+    \]
+    
+    Questa notazione funzionale sarà utile nelle definizioni successive.
+\end{enumerate}
+
+Alcuni esempi di problemi di \textbf{decisione} possono essere controllare se un grafo non orientato è connesso, oppure se un grafo orientato contiene un ciclo.
+
+\subsection{Ottimizzazione vs Decisione}
+Tra i problemi di ottimizzazione e problemi di decisione c'è una relazione. Analizziamo tale relazione introducendo un paio di esempi.
+
+\medskip
+\noindent Consideriamo un esempio più articolato: dato un grafo non orientato e pesato \( G \) e un numero intero \( K \), vogliamo sapere se esiste un albero ricoprente per \( G \) il cui peso totale è al più \( K \). Questo è la \textbf{versione decisionale} del problema di \textbf{ottimizzazione} dell'albero ricoprente minimo: infatti, nel problema di ottimizzazione si vuole trovare l'albero ricoprente di peso minimo. Nella versione di decisione, si fissa una soglia \( K \) e si chiede se esiste una soluzione che soddisfa il vincolo.
+
+
+\medskip
+\noindent Consideriamo un altro esempio: il problema della \textit{clique} (cricca). Si tratta di un problema di ottimizzazione, in cui, dato un grafo non orientato \( G \), bisogna trovare una clique di dimensione massima (cioè con il massimo numero di vertici). Possiamo realizzare una \textbf{versione decisionale} del problema: dato \( G \) e un intero \( K \), determinare se esiste una clique di almeno \( K \) vertici.
+
+\begin{note}
+    \textbf{Nota bene:} È importante formulare correttamente il problema decisionale. Ad esempio:
+\begin{itemize}
+    \item Chiedere se esiste una clique di \textbf{al massimo} \( K \) vertici non ha senso, perché basta un solo vertice per avere una clique.
+    \item Chiedere se esiste una clique di \textbf{almeno} \( K \) vertici è significativo. In pratica, se esiste una clique di dimensione maggiore di \( K \), ne esiste anche una di esattamente \( K \) (basta prendere un sottografo).
+\end{itemize}
+\end{note}
+
+Studiare i problemi di decisione nella teoria della complessità è importante perché:
+\begin{enumerate}
+    \item \textbf{Formato uniforme dell'output}: l'output è sempre binario (0/1, sì/no), quindi è semplice e non richiede analisi del costo della generazione dell'output.
+    
+    \item \textbf{Permettono confronti e riduzioni}: possiamo confrontare tra loro problemi di natura diversa. Le versioni decisionali facilitano l'uso di \emph{riduzioni} tra problemi, che sono trasformazioni da un problema a un altro (ad esempio, da un problema su grafi a uno su formule booleane).
+
+    \item \textbf{Difficoltà condivisa con i problemi di ottimizzazione}: se il problema di decisione è difficile da risolvere (ad esempio richiede tempo esponenziale), allora anche il corrispondente problema di ottimizzazione è almeno altrettanto difficile.
+\end{enumerate}
+
+\noindent In molti casi, se si sa risolvere il problema decisionale in tempo polinomiale, si può risolvere anche il problema di ottimizzazione in tempo polinomiale.
+
+\begin{example}
+    Nel problema della clique: 
+    \begin{itemize}
+        \item Vogliamo trovare la clique di dimensione massima in un grafo \( G \) con \( n \) vertici.
+        \item Possiamo effettuare una \textbf{ricerca binaria} sull'intervallo \( [1, n] \) per trovare il massimo \( K \) per cui esiste una clique di almeno \( K \) vertici.
+        \item Ad ogni passo, risolviamo un'istanza del problema di decisione.
+        \item Questo richiede \( {O}(\log n) \) chiamate all'algoritmo di decisione.
+    \end{itemize}
+    
+\end{example}
+
+\noindent Se il problema decisionale è risolvibile in tempo polinomiale, anche la versione di ottimizzazione può esserlo.
+Questo schema è applicabile in molti altri casi e mostra che, almeno in termini di complessità, \textbf{problemi di decisione e di ottimizzazione possono essere equivalenti}.
+
+
+\section{Classi di Complessità per Problemi di Decisione}
+
+Le \textbf{classi di complessità} servono a classificare i problemi in base alle risorse computazionali richieste per la loro risoluzione. Tali risorse possono essere il tempo di esecuzione, lo spazio utilizzato in memoria, oppure altre grandezze computazionali. Una classe di complessità raggruppa, quindi, problemi che sono paragonabili rispetto al consumo di una determinata risorsa.
+
+\begin{definition}[Classe di complessità]
+La \textbf{classe di complessità} è l'insieme di problemi che possono essere risolti utilizzando la stessa quantità di una determinata risorsa.
+\end{definition}
+
+\noindent I problemi che andiamo a considerare sono i \textbf{problemi di decisione}. Supponiamo di avere due funzioni $s, t : \mathbb{N} \rightarrow \mathbb{N}$, dove $t(n)$ rappresenta il tempo di calcolo e $s(n)$ rappresenta lo spazio di calcolo in funzione della lunghezza dell'input $n$. L'input può essere, ad esempio, un array da ordinare, oppure un grafo descritto tramite il numero di vertici o archi.
+
+Definiamo:
+
+\begin{itemize}
+    \item \textbf{TIME}$(t(n))$: la classe dei problemi di decisione risolvibili da algoritmi che impiegano tempo al più $O(t(n))$.
+    \item \textbf{SPACE}$(s(n))$: la classe dei problemi di decisione risolvibili da algoritmi in spazio $O(s(n))$.
+\end{itemize}
+
+\noindent Ad esempio, consideriamo un problema: cercare una chiave $x$ in un array ordinato di lunghezza $n$. Con la ricerca sequenziale si impiega tempo $O(n)$, ma con la ricerca binaria si può ottenere tempo $O(\log n)$ (se i confronti costano tempo costante). Quindi, $\pi \in \text{TIME}(\lg n)$ se i confronti costano $O(1)$.
+
+\subsection{Classe \textbf{P}}
+
+Definiamo la classe $\mathbf{P}$ come l'unione di tutte le classi TIME($n^c$) per $c \in \mathbb{N}$:
+
+\[
+P = \bigcup_{c=0}^{\infty} \text{TIME}(n^c)
+\]
+
+\noindent Questa è la classe dei problemi di decisione risolvibili in \textbf{tempo polinomiale} rispetto alla lunghezza dell'input. È considerata la classe dei problemi ``praticamente risolubili''. Naturalmente, algoritmi con tempo $n^{1000}$ non sono utili in pratica, ma a livello teorico, la classe P è un primo modello di problemi gestibili.
+
+\medskip
+\noindent All'interno della classe P si possono identificare sottoclassi, ad esempio problemi risolvibili in tempo $O(n^2)$ (quadratico), problemi risolvibili in tempo $O(n^3)$ (cubico), ecc.
+Ecco alcuni problemi noti per i quali esistono algoritmi polinomiali:
+\begin{itemize}
+    \item \textbf{Ordinamento} di un array di $n$ interi;
+    \item \textbf{Moltiplicazione} di due matrici $n \times n$;
+    \item \textbf{Albero ricoprente minimo} di un grafo non orientato;
+    \item \textbf{Cammini minimi} in grafi orientati (es. algoritmo di Dijkstra).
+\end{itemize}
+
+\medskip
+\noindent Tuttavia, ci sono problemi come la colorazione di grafi, il problema dello zaino e il commesso viaggiatore, di cui:
+\begin{itemize}
+    \item non si conosce un algoritmo polinomiale;
+    \item ma non è neanche stato dimostrato che nessun algoritmo polinomiale possa esistere.
+\end{itemize}
+
+Per questi problemi si conoscono algoritmi esponenziali (cioè con upper bound esponenziale), mentre i lower bound noti sono solo polinomiali. C'è dunque un \textbf{gap enorme} tra i limiti inferiori e superiori, e non si sa se tali problemi appartengano a ${P}$.
+
+\begin{note}
+    \textbf{Nota bene:} Abbiamo affrontato il problema dello zaino utilizzando una strategia \textit{greedy}, che permette di ottenere una soluzione rapidamente. Tuttavia, tale approccio non garantisce il raggiungimento della soluzione ottima in tutti i casi. Sebbene esistano anche versioni pseudopolinomiali dell’algoritmo dello zaino, ad oggi non si conosce un algoritmo polinomiale che risolva esattamente il problema dello zaino. Inoltre, non è stato nemmeno dimostrato che un tale algoritmo non possa esistere.
+\end{note}
+
+\subsection{Classe \textbf{PSPACE}}
+
+In modo analogo, definiamo la classe $\mathbf{PSPACE}$ come l’unione delle classi SPACE$(n^c)$:
+
+\[
+PSPACE = \bigcup_{c=0}^{\infty} \text{SPACE}(n^c)
+\]
+
+Questa è la classe dei problemi di decisione risolvibili utilizzando al più spazio polinomiale.
+
+\subsection{Classe \textbf{EXPTIME}}
+
+La classe $\mathbf{EXPTIME}$ è definita come l’unione delle classi TIME$(2^{n^c})$:
+
+\[
+EXPTIME = \bigcup_{c=0}^{\infty} \text{TIME}(2^{n^c})
+\]
+
+Comprende i problemi risolvibili in tempo esponenziale rispetto alla lunghezza dell'input.
+
+\subsection{Relazioni tra le Classi}
+
+\paragraph{1. Tempo Polinomiale implica Spazio Polinomiale}
+
+Supponiamo di fissare un tempo $t$ (intendiamo $t(n)$, ma omettiamo la notazione per semplicità). Il tempo rappresenta, in un certo senso, il numero di istruzioni macchina che un algoritmo esegue. Anche se non coincide esattamente con il numero di istruzioni in una macchina RAM, possiamo immaginare che ad un basso livello ogni istruzione elementare interagisca con un numero limitato di celle di memoria.
+Le istruzioni in un linguaggio tipo assembler, ad esempio, operano su un numero fisso di operandi (tipicamente due o tre). Quindi, ogni istruzione accede ad al più $k$ celle di memoria, dove $k$ è una costante.
+
+\medskip
+
+\noindent Pensiamo anche agli algoritmi studiati: le istruzioni elementari sono tipicamente assegnamenti, operazioni aritmetiche e confronti. Anche in questi casi, si opera su un numero limitato di celle (ad esempio, due). Possiamo quindi assumere che ogni istruzione visiti al più $k$ celle.
+
+\medskip
+\noindent Quindi, se eseguiamo $t$ istruzioni, il numero massimo di celle di memoria visitate è al più $k \cdot t$. Lo spazio utilizzato $s(t)$, cioè il numero di celle diverse che visitiamo, è quindi limitato:
+
+\[
+s(t) \leq k \cdot t
+\]
+
+Se il tempo è polinomiale, allora anche lo spazio è al più polinomiale. Dunque:
+
+\[
+\text{Tempo polinomiale} \Rightarrow \text{Spazio polinomiale}
+\]
+
+Ovvero:
+
+\[
+\mathbf{P} \subseteq \mathbf{PSPACE}
+\]
+
+
+\paragraph{2. Spazio Polinomiale implica Tempo Esponenziale}
+
+Ora fissiamo lo spazio $s(t)$, e cerchiamo di determinare quanto tempo può impiegare un algoritmo che utilizza al più $s$ celle di memoria.
+
+\medskip
+
+Assumiamo che ogni cella memorizzi un valore rappresentabile con $k$ bit. Ogni cella può contenere quindi $2^k$ valori, e con $s$ celle possiamo avere al più:
+
+\[
+(2^k)^s = 2^{k \cdot s}
+\]
+
+configurazioni diverse della memoria.
+
+\medskip
+\noindent Supponiamo inoltre che il programma abbia $p$ istruzioni distinte. Una \textbf{configurazione} della macchina è definita da uno stato della memoria più l’istruzione corrente. Quindi, il numero totale di configurazioni possibili è:
+
+\[
+p \cdot 2^{k \cdot s}
+\]
+
+Se l'algoritmo impiega più di $p \cdot 2^{k \cdot s}$ passi, deve necessariamente ripetere una configurazione, cioè eseguire la stessa istruzione con lo stesso contenuto della memoria. In tal caso, l’algoritmo entra in un \textbf{loop infinito}. Ma noi stiamo considerando algoritmi che terminano, quindi:
+
+\[
+\text{Tempo massimo} \leq p \cdot 2^{k \cdot s}
+\]
+
+Se lo spazio è polinomiale, cioè $s(n)$ per qualche polinomio, allora:
+
+\[
+\text{Spazio polinomiale} \Rightarrow \text{Tempo al più esponenziale}
+\]
+
+Ossia:
+
+\[
+\mathbf{PSPACE} \subseteq \mathbf{EXPTIME}
+\]
+
+\bigskip
+\noindent Dunque, riassumendo, abbiamo:
+
+\[
+P \subseteq PSPACE \subseteq EXPTIME
+\]
+
+\noindent Inoltre, si conosce che:
+
+\[
+P \subset EXPTIME
+\]
+
+cioè questa inclusione è propria. Tuttavia, non si sa se l'inclusione di $P$ in $PSPACE$ o $PSPACE$ in $EXPTIME$ sia propria. Sappiamo solo che una delle due lo è.
+
+\section{Classe \textbf{NP}}
+
+Vogliamo ora concentrarci su problemi ``difficili'', in particolare quelli che si collocano tra le classi $\mathbf{P}$ e $\mathbf{PSPACE}$. Per farlo, introduciamo alcuni problemi esemplificativi che ci aiuteranno a motivare la definizione della prossima classe di complessità.
+
+\subsection{Algoritmi non deterministici}
+
+Per parlare degli algoritmi non deterministici, consideriamo tre esempi: problema della partizione, della cricca e della soddisfacibilità.
+
+\paragraph{Problema: \textsc{Partizione}}
+
+Supponiamo che una coppia in fase di separazione debba dividere i propri beni in due parti di valore uguale. Questo problema può essere formalizzato come il \textbf{problema della partizione}.
+
+Sia $A$ un insieme finito di oggetti, e sia $s: A \rightarrow \mathbb{N}$ una funzione che assegna a ciascun oggetto un valore (peso). Vogliamo sapere se esiste un sottoinsieme $A' \subseteq A$ tale che:
+
+\[
+\sum_{a \in A'} s(a) = \sum_{a \in A \setminus A'} s(a)
+\]
+
+\begin{example}
+Consideriamo i seguenti oggetti:
+
+\[
+A = \{a_1, a_2, a_3, a_4, a_5\}
+\quad \text{con} \quad
+s(a_1) = 150,\ s(a_2) = 320,\ s(a_3) = 280,\ s(a_4) = 310,\ s(a_5) = 120
+\]
+
+Una possibile soluzione è il sottoinsieme $A' = \{a_1, a_2, a_5\}$, che ha somma:
+
+\[
+150 + 320 + 120 = 590
+\]
+
+mentre $A \setminus A' = \{a_3, a_4\}$ ha anch'esso somma $280 + 310 = 590$. Quindi la partizione è possibile.
+\end{example}
+
+\noindent Anche con un numero ridotto di oggetti, trovare la soluzione può essere difficile, mentre verificarla è semplice. Se vi viene proposto un sottoinsieme, basta calcolare e confrontare le due somme. Tuttavia, trovare tale sottoinsieme senza suggerimenti richiede, nel caso peggiore, l’esplorazione di tutti i $2^n$ sottoinsiemi di $A$, un compito computazionalmente esponenziale.
+
+\paragraph{Problema: \textsc{Clique}}
+
+Dato un grafo non orientato $G = (V, E)$ e un intero $k \geq 0$, il problema è determinare se esiste un sottoinsieme di vertici $V' \subseteq V$ con $|V'| = k$ tale che ogni coppia di vertici in $V'$ sia connessa da un arco in $E$. In altre parole, cerchiamo una \textbf{clique} di dimensione $k$.
+
+\medskip
+\noindent Se viene fornito un insieme $V'$ di $k$ vertici, è semplice verificare se questi formano una clique: basta controllare che ogni coppia sia connessa. Tuttavia, trovare tale insieme $V'$ può richiedere di esplorare tutti i sottoinsiemi di $k$ vertici, il cui numero è $\binom{n}{k}$, esponenziale in $n$ se $k$ è proporzionale ad esso.
+
+\paragraph{Problema: Soddisfacibilità (\textsc{Sodd})}
+
+Consideriamo ora le formule booleane in forma normale congiuntiva. Ricordiamo:
+
+\begin{itemize}
+    \item Una \textbf{variabile} è una lettera come $x$, $y$, $z$, ecc.
+    \item Un \textbf{letterale} è una variabile oppure la sua negazione (es. $x$ o $\bar{x}$).
+    \item Una \textbf{clausola} è una disgiunzione di letterali. (ad esempio, $x\lor \bar{y}\lor z$)
+    \item Una \textbf{formula} è una congiunzione di clausole (ad esempio $\phi = (x\lor \bar{y}\lor z)\land (\bar{x}\lor \bar{y})\land (\bar{x}\lor \bar{z})$)
+    \item Un \textbf{assegnamento} è il valore della funzione $f:V\rightarrow\{0,1\}$ assegnando ad ogni variabile $x$ il valore $f(x)$.
+\end{itemize}
+
+Il problema di soddisfacibilità (\textsc{Sodd}) è un problema di decisione: dato in input una formula $\phi$, determinare se esiste un assegnamento $f$ delle variabili tale che $\phi(f) = 1$
+
+\begin{example}
+Sia la formula:
+
+\[
+\phi = (x \lor \bar{y} \lor z) \land (\bar{x} \lor \bar{y}) \land (\bar{x} \lor \bar{z})
+\]
+
+Consideriamo l'assegnamento $f(x) = 1$, $f(y) = 0$, $f(z) = 0$. Allora ogni clausola è vera:
+
+\begin{itemize}
+    \item $(x \lor \bar{y} \lor z)$ è vera perché $x=1$.
+    \item $(\bar{x} \lor \bar{y})$ è vera perché $\bar{y}=1$.
+    \item $(\bar{x} \lor \bar{z})$ è vera perché $\bar{z}=1$.
+\end{itemize}
+
+Quindi $\phi$ è soddisfacibile.
+\end{example}
+
+\begin{example}
+Consideriamo la formula:
+
+\[
+\phi = (x \lor \bar{y}) \land \bar{x} \land y
+\]
+
+Possiamo mostrare, elencando tutti gli 8 possibili assegnamenti di due variabili ($x$ e $y$), che la formula è insoddisfacibile. In ogni assegnamento, almeno una clausola risulta falsa.
+\end{example}
+
+\begin{example}
+Sia:
+
+\[
+\phi = (x \lor \bar{y} \lor z \lor w) \land (\bar{z} \lor w \lor y) \land (\bar{x} \lor \bar{w} \lor \bar{z})
+\]
+
+Con l'assegnamento $f(x)=1$, $f(y)=1$, $f(z)=0$, $f(w)=0$, tutte le clausole sono vere, dunque la formula è soddisfacibile.
+\end{example}
+
+\noindent Dunque, per dimostrare che una formula \emph{è} soddisfacibile, basta esibire un assegnamento corretto (certificato). Per dimostrare che \emph{non lo è}, bisogna verificarlo per tutti i possibili assegnamenti, che sono $2^n$ se ci sono $n$ variabili.
+
+\bigskip
+\noindent Per risolvere questi problemi, possiamo formalizzare questa strategia: 
+\begin{itemize}
+    \item \textbf{Fase non deterministica}: introdurre un'istruzione speciale, che indovina una possibile soluzione
+    \item \textbf{Fase deterministica}: verifica della soluzione
+\end{itemize}
+
+\begin{note}
+    \textbf{Nota bene:} Tra le possibili scelte l'algoritmo indovina sempre quella "giusta" (se c'è).
+\end{note}
+
+In altre parole, può essere difficile \emph{trovare} un certificato (una soluzione), ma è facile \emph{verificarlo} una volta che ce l'abbiamo. Per rendere questo concetto più formale, introduciamo una nuova potenzialità negli algoritmi: il \textbf{non determinismo}. La ``magia'' del non determinismo sta nel fatto che l'algoritmo è sempre fortunato: se esiste un modo di risolvere il problema, esso riesce a scegliere proprio quello giusto.
+
+\medskip
+\noindent Riprendiamo il problema di \textsc{Sodd}. Introduciamo una nuova istruzione, oltre alle classiche strutture di controllo, assegnamenti e operazioni. L'istruzione non deterministica introdotta è $indovina$, che ha il compito di ``indovinare'' un bit, e poi usare questo valore nel prosieguo del calcolo. 
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{sodd(formula $\phi(x_1,\dots, x_n)$)$\rightarrow $ boolean}{
+\SetAlgoVlined
+
+\For{$i\leftarrow1$ \KwTo $n$}{
+    $z_i \leftarrow$ indovina un valore in $\{0,1\}$
+}
+
+$r \leftarrow \phi(z_1, \dots, z_n)$\;
+\Return{$r$}
+
+
+}
+\caption{Verifica di soddisfacibilità con non determinismo}
+\end{algorithm}
+\smallskip
+
+\begin{example}
+Supponiamo di avere la seguente formula:
+\[
+\phi(x_1, x_2, x_3) = (x_1 \lor x_2 \lor x_3) \land (\bar{x_1} \lor \bar{x_3})
+\]
+
+Possiamo immaginare l'esecuzione dell'algoritmo come un \textbf{albero di computazione}: ogni nodo rappresenta una scelta fatta dall’algoritmo, e ogni foglia rappresenta un possibile assegnamento completo. Se almeno una foglia ha come risultato finale $1$, allora l’algoritmo può ``seguire'' quella strada giusta e restituire \texttt{true}. 
+
+\medskip
+Nella prima fase (ciclo \texttt{for}), per ogni variabile, l'istruzione \texttt{indovina} esplora entrambe le possibilità: $0$ oppure $1$.
+
+All’inizio si indovina $x_1 \in \{0,1\}$, poi per ciascuna scelta si indovina $x_2 \in \{0,1\}$, e infine $x_3 \in \{0,1\}$. Alla fine si ha un albero binario di profondità 3 con $2^3 = 8$ foglie.
+
+Ogni foglia corrisponde a un assegnamento completo $(x_1, x_2, x_3)$ e l’algoritmo valuta la formula su tale assegnamento. Ad esempio:
+\begin{itemize}
+    \item Se $(x_1, x_2, x_3) = (0,0,0)$, allora $\phi = (0 \lor 0 \lor 0) \land (\bar{0} \lor \bar{0}) = 0$
+    \item Se $(x_1, x_2, x_3) = (1,1,0)$, allora $\phi = (1 \lor 1 \lor 0) \land (\bar{1} \lor \bar{0}) = 1$
+    \item Se $(x_1, x_2, x_3) = (1,1,1)$, allora $\phi = (1 \lor 1 \lor 1) \land (\bar{1} \lor \bar{1}) = 0$
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Complessità computazionale/images/03.png}
+\end{figure}
+
+Il \textit{non determinismo} si può vedere in due modi:
+\begin{enumerate}
+    \item L’algoritmo è così fortunato da indovinare sempre la strada giusta, se esiste.
+    \item L’algoritmo esplora tutte le strade ``in parallelo'' e verifica se almeno una porta al successo.
+\end{enumerate}
+\end{example}
+
+\noindent Gli algoritmi reali non hanno questa capacità di ``indovinare bene'' o ``esplorare tutto in parallelo'', ma è utile introdurlo per capire meglio la natura di certi problemi. La parte difficile dell’algoritmo è proprio \textbf{la scelta} (non deterministica) dell’assegnamento giusto. Invece, la parte facile è la verifica del risultato: se qualcuno ci fornisce un assegnamento corretto (cioè un \emph{certificato}), verificarne la validità è computazionalmente semplice. Chi fornisce il certificato ha svolto la parte difficile al posto nostro.
+
+\medskip
+\noindent Mostriamo anche i pseudocodici degli algoritmi non deterministici nei problemi sulla partizione e sulla cricca.
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{partiziona(array $S[1..n]$)$\rightarrow $ boolean}{
+\SetAlgoVlined
+
+\tcc{Parte indovina}
+Sia $b[1..n]$ un array di $\{0,1\}$\;
+\For{$i\leftarrow 1$\KwTo $n$}{
+    $b[i]\leftarrow$ indovina un valore in $\{0,1\}$
+}
+
+\tcc{Parte verifica}
+$sommaScelti\leftarrow0$\;
+$sommaAltri\leftarrow0$\;
+\For{$i\leftarrow 1$\KwTo $n$}{
+    \lIf{$b[i]=1$}{$sommaScelti\leftarrow sommaScelti+s[i]$}
+    \lElse{$sommaAltri\leftarrow sommaAltri+s[i]$}
+}
+
+\lIf{$sommaScelti=sommaAltri$}{\Return{$True$}}
+\lElse{\Return{$False$}}
+
+}
+\caption{Algoritmo non deterministico per la \textsc{Partizione}}
+\end{algorithm}
+\smallskip
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{clique(grafo $G=(V,E)$, intero $k$)$\rightarrow $ boolean}{
+\SetAlgoVlined
+$V'\leftarrow\emptyset$\;
+
+\tcc{Parte indovina}
+\ForEach{$v\in V$}{
+    $b\leftarrow$ indovina un valore in \{0,1\}\;
+    \lIf{$b=1$}{$V'=V'\cup \{v\}$}
+}
+
+\tcc{Parte verifica}
+\lIf{$\#V'\ne k$}{\Return{false}}
+$risposta\leftarrow true$\;
+\ForEach{$v\in V'$}{
+    \ForEach{$u\in V'$}{
+        \If{$u\ne v$ {\bf and} $(u,v \in E)$}{
+            $risposta \leftarrow false$
+        }
+    }
+}
+
+\Return{true}
+
+}
+\caption{Algoritmo non deterministico per \textsc{Clique}}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Nota bene:} L'istruzione \texttt{indovina} è un'astrazione utile: non sappiamo come implementarla nella realtà, ma ci permette di definire una classe di problemi caratterizzati dal fatto che, se avessimo accesso a una ``scelta perfetta'', potremmo risolverli rapidamente.
+\end{note}
+
+
+\subsection{Definizione della Classe NP}
+
+La classe \textbf{NP} è una classe fondamentale nella teoria della complessità computazionale.
+
+\begin{definition}[Classe NP]
+    La \textbf{classe NP} è una classe di problemi di decisione risolubili in tempo polinomiale da algoritmi non deterministici.
+
+    \[
+    \text{NTIME}(f(n)) = \text{insieme dei problemi di decisione risolti da algoritmi nondeterministici in tempo } O(f(n))
+    \]
+
+    \[
+    NP = \bigcup_{c=0}^{\infty} \text{NTIME}(n^c)
+    \]
+\end{definition}
+\noindent Il termine ``NP'' sta per ``non deterministico'' e ``polinomiale''. In questa classe rientrano i problemi di \textit{partizione}, \textit{cricca} e di \textit{soddisfacibilità}. Infatti, questi problemi, pur avendo natura diversa, condividono una struttura simile: \textbf{esiste un certificato che può essere verificato in tempo polinomiale}. Infatti, nel caso della partizione, entrambe le fasi (indovina e verifica) richiedono $O(n)$ passi, quindi l'algoritmo è polinomiale. Similmente, anche l'algoritmo che risolve il problema della cricca è polinomiale: l'algoritmo effettua un numero di operazioni proporzionale a $O(n^2)$ nella fase di verifica (dipende da $k$), quindi è anch'esso in NP.
+
+\medskip
+\noindent Siccome, un algoritmo deterministico è un caso particolare di algoritmo non deterministico che non utilizza mai l'istruzione \texttt{indovina}, la classe \textbf{P} è contenuta in \textbf{NP}, cioè: $P \subseteq NP$.
+
+\medskip
+\noindent Dunque: 
+\[
+P \subseteq NP \subseteq PSPACE \subseteq EXPTIME
+\]
+
+
+\section{NP-completezza}
+
+Una delle domande fondamentali della teoria della complessità computazionale è la seguente: sappiamo che $\text{P} \subseteq \text{NP}$, ma tale inclusione è propria? Ovvero, vale $\text{P} \ne \text{NP}$?
+
+\begin{itemize}
+    \item Se si dimostrasse che $\text{P} = \text{NP}$, tutti i problemi che finora conosciamo appartenere a NP (come \textsc{Clique}, \textsc{Sodd}, \textsc{Partizione}) sarebbero risolvibili in tempo polinomiale, quindi apparterrebbero a P.
+    \item Se invece $\text{P} \ne \text{NP}$, questi problemi rimarrebbero in NP ma non apparterrebbero a P. Nella rappresentazione grafica dell'inclusione tra classi (Figura~\ref{fig:np-inclusioni}), sotto l'ipotesi $\text{P} \ne \text{NP}$, problemi come \textsc{Soddisfacibilità}, \textsc{Clique} e \textsc{Partizione} si collocano nella zona di NP non inclusa in P.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Capitoli/Complessità computazionale/images/04.png}
+    \caption{Inclusione nel caso in cui $\text{P} \ne \text{NP}$}
+    \label{fig:np-inclusioni}
+\end{figure}
+
+\noindent A differenza della relazione tra $P$ e $NP$, per quanto riguarda lo spazio si sa che lo spazio polinomiale non deterministico ($NPSPACE$) coincide con lo spazio polinomiale deterministico ($PSPACE$). Questo risultato è noto come \textbf{Teorema di Savitch}:
+
+\[
+NPSPACE = PSPACE
+\]
+
+La dimostrazione è possibile perché lo spazio, a differenza del tempo, può essere riutilizzato. Questo aspetto fondamentale crea un'importante distinzione tra tempo e spazio computazionale: mentre nel tempo non si può tornare indietro, nello spazio si può sovrascrivere e riutilizzare memoria. Alla luce del teorema di Savitch, possiamo descrivere le inclusioni tra le classi principali nel seguente modo:
+
+\[
+P \subseteq NP \subseteq \stackbelow{PSPACE}{NPSPACE} \subseteq EXPTIME
+\]
+
+\subsection{Riducibilità tra problemi}
+
+Per confrontare problemi di natura diversa, introduciamo un concetto fondamentale: la \textbf{riducibilità tra problemi}. Considereremo esclusivamente \textit{problemi di decisione}. Lavorare con problemi di decisione è utile perché consente di confrontare tra loro problemi eterogenei in modo più semplice e strutturato. In particolare, vogliamo poter trasformare istanze di un problema nelle istanze di un altro problema, in modo da confrontarne la difficoltà computazionale.
+
+\begin{definition}[Riducibilità tra problemi]
+Sia $\pi_1$ e $\pi_2$ due problemi di decisione tali che:
+\begin{itemize}
+    \item $\pi_1 : I_1\rightarrow\{0,1\}$
+    \item $\pi_2 : I_2\rightarrow\{0,1\}$
+\end{itemize}
+
+Diciamo che $\pi_1$ è \textbf{riducibile} a $\pi_2$ se esiste una funzione 
+\(
+f : I_1 \rightarrow I_2
+\)
+detta \emph{riduzione}, tale che per ogni $x \in I_1$ si ha:
+\[
+\pi_1(x) = \pi_2(f(x)).
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/05.png}
+    \caption{Funzione riduzione}
+\end{figure}
+
+\end{definition}
+
+\noindent
+In altre parole, la funzione $f$ trasforma ogni input $x$ del problema $\pi_1$ in un input $f(x)$ del problema $\pi_2$, in modo tale che la risposta (sì o no) sia preservata. Se su $x$ la risposta per $\pi_1$ è $1$, allora anche la risposta di $\pi_2$ su $f(x)$ deve essere $1$. Analogamente, se la risposta è $0$ per $\pi_1(x)$, deve essere $0$ anche per $\pi_2(f(x))$.
+
+\medskip
+\noindent Il concetto di \textbf{riduzione} tra problemi può essere reso operativo mediante un algoritmo. Infatti, se la funzione di riduzione $f$ non è troppo complessa, allora essa può essere calcolata da un algoritmo. In questo modo, si può trasformare qualsiasi istanza $x$ del problema $\pi_1$ in un'istanza $f(x)$ del problema $\pi_2$.
+
+Supponiamo quindi di avere:
+\begin{itemize}
+    \item una funzione di riduzione $f: I_1 \rightarrow I_2$ tale che $\pi_1(x) = \pi_2(f(x))$ per ogni $x \in I_1$;
+    \item un algoritmo $a_2$ che risolve $\pi_2$.
+\end{itemize}
+
+Possiamo costruire un algoritmo $a_1$ che risolve $\pi_1$ semplicemente componendo la funzione di riduzione con l'algoritmo risolutivo:
+
+\smallskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/06.png}
+\caption{Composizione tra riduzione e algoritmo risolutivo}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{$a_1$($x\in I_1$)$\rightarrow $ boolean}{
+\SetAlgoVlined
+$y \leftarrow f(x)$\;
+$r\leftarrow a_2(y)$\;
+\Return{$r$}
+
+}
+\caption{Algoritmo $a_1$ che risolve $\pi_1$ utilizzando $f$ e $a_2$}
+\end{algorithm}
+\smallskip
+
+\subsubsection{Riduzione polinomiale}
+
+Introdurremo ora un vincolo temporale sulla funzione di riduzione. Definiamo quindi la:
+
+\begin{definition}[Riduzione polinomiale]
+Si dice che $\pi_1$ è \textbf{riducibile polinomialmente} a $\pi_2$ (notazione: $\pi_1 \leq_p \pi_2$) se esiste una funzione riduzione $f: I_1 \rightarrow I_2$ calcolabile da un algoritmo $a_f$ in tempo polinomiale tale che:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/07.png}
+    \caption{Riduzione polinomiale}
+\end{figure}
+\end{definition}
+
+Supponiamo ora che:
+\begin{itemize}
+    \item $a_f$ sia un algoritmo che calcola la riduzione $f$ in tempo polinomiale $p(|x|)$;
+    \item $a_2$ sia un algoritmo che risolve $\pi_2$ in tempo polinomiale $q(|y|)$, dove $y = f(x)$.
+\end{itemize}
+
+Costruiamo di nuovo l'algoritmo $a_1$ come composizione:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{$a_1$($x\in I_1$)$\rightarrow $ boolean}{
+\SetAlgoVlined
+$y \leftarrow a_f(x)$\;
+$r\leftarrow a_2(y)$\;
+\Return{$r$}
+
+}
+\caption{Algoritmo $a_1$ costruito da $a_f$ e $a_2$}
+\end{algorithm}
+\medskip
+
+\noindent Introduciamo due \textbf{proprietà fondamentali}:
+\begin{property}
+    \begin{itemize}
+    \item Se $\pi_1 \leq_p \pi_2$ e $\pi_2 \in \mathbf{P}$, allora $\pi_1 \in \mathbf{P}$.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/08.png}
+    \end{figure}
+    
+    \item \textbf{Proprietà transitiva}: Se $\pi_1 \leq_p \pi_2$ e $\pi_2 \leq_p \pi_3$, allora $\pi_1 \leq_p \pi_3$.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{Capitoli/Complessità computazionale/images/09.png}
+    \end{figure}
+    
+
+\end{itemize}
+\end{property}
+
+
+\noindent Queste due proprietà sono gli strumenti fondamentali che si usano per studiare l'NP completezza. Dimostriamo la prima proprietà.
+\begin{proof}
+Supponiamo che anche $a_2$ sia calcolabile in tempo polinomiale. Vogliamo stimare il tempo necessario all’algoritmo $a_1$. Riassumiamo le ipotesi:
+
+\begin{itemize}
+    \item L’algoritmo $a_f$ calcola la riduzione $f$ in tempo polinomiale. Chiamiamo $p$ questo polinomio.
+    \item L’algoritmo $a_2$ risolve il problema $\pi_2$ in tempo polinomiale. Chiamiamo $q$ il polinomio corrispondente.
+\end{itemize}
+
+Dato un input $x$, il tempo di esecuzione di $a_f$ è al più $p(|x|)$, mentre l’input per $a_2$ è $y = f(x)$, quindi il tempo di $a_2$ è $q(|y|)$. Dunque:
+
+\[
+\text{Tempo totale} = p(|x|) + q(|y|)
+\]
+
+Ora, osserviamo che il numero di simboli che si possono scrivere in output per ogni istruzione è costante (diciamo $k$). Quindi la lunghezza dell’output $|y|$ è al più $k \cdot p(|x|)$. Poniamo $k = 1$ per semplicità:
+
+\[
+|y| \leq p(|x|)
+\]
+
+Sostituendo, otteniamo:
+
+\[
+p(|x|) + q(|y|) \leq p(|x|) + q(p(|x|))
+\]
+
+Poiché la composizione di polinomi è ancora un polinomio e la somma di polinomi è ancora un polinomio, possiamo concludere che:
+
+\[
+p(|x|) + q(p(|x|)) \text{ è un polinomio}
+\]
+
+Dunque, l’algoritmo $a_1$ è polinomiale.
+\end{proof}
+
+\medskip
+\noindent La dimostrazione della seconda proprietà avviene similmente alla prima.
+
+\begin{exercise}
+    Dimostra la seconda proprietà.
+\end{exercise}
+
+
+\subsubsection{Riduzione da \textsc{Sodd} a \textsc{Clique}}
+
+Dopo aver introdotto le proprietà delle riduzioni polinomiali, vediamo ora un'applicazione concreta di questi strumenti. Passiamo da un ragionamento astratto all'utilizzo effettivo delle riduzioni tra problemi.
+
+\medskip
+\noindent Vediamo come ridurre il problema della \textbf{Soddisfacibilità} (\textsc{Sodd}) al problema della \textbf{\textsc{Clique}}. L'obiettivo è costruire una riduzione che, data una formula booleana $\phi$ in forma normale congiuntiva, produca un grafo $G$ e un intero $k$ tali che:
+\[
+\phi \text{ è soddisfacibile} \iff G \text{ contiene una clique di } k \text{ vertici}.
+\]
+
+\noindent Questa riduzione ci permette di trasformare un problema su formule booleane in uno completamente differente, di natura combinatoria sui grafi.
+
+\medskip
+\noindent Supponiamo di avere in input la seguente formula in forma normale congiuntiva:
+
+\[
+\phi = (x \vee \bar{y} \vee {z}) \wedge (\bar{x} \vee \bar{y}) \wedge (\bar{x} \vee \bar{z})
+\]
+
+\begin{enumerate}
+    \item Costruiamo un vertice per ogni letterale presente in ciascuna clausola. Ad esempio, per la prima clausola $(x \vee \bar{y}  \vee \bar{z})$ creeremo i vertici $x^{(1)}$, $\bar{y}^{(1)}$, ${z}^{(1)}$.
+    \item Facciamo lo stesso per la seconda clausola, ottenendo i vertici $\bar{x}^{(2)}$, $\bar{y}^{(2)}$.
+    \item Infine, per la terza clausola otteniamo i vertici $\bar{x}^{(3)}$, $\bar{z}^{(3)}$.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Complessità computazionale/images/10.png}
+    \caption{Vertici del grafo composto da ogni letterale}
+\end{figure}
+
+\medskip
+\noindent Colleghiamo con un arco due vertici $u$ e $v$, entrambi appartenenti a $E$, se:
+\begin{itemize}
+    \item $u$ e $v$ provengono da clausole \emph{diverse};
+    \item $u$ non è la negazione di $v$ (cioè i due letterali sono compatibili).
+\end{itemize}
+
+Questo criterio assicura che ogni possibile clique corrisponda a una scelta compatibile di letterali, uno per clausola, che possono essere veri simultaneamente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Complessità computazionale/images/11.png}
+    \caption{Grafo composto da ogni letterale}
+\end{figure}
+
+\medskip
+
+\noindent Alla fine otteniamo un grafo $G$ e poniamo $k$ uguale al numero di clausole della formula, in questo caso $k = 3$.
+
+\medskip
+\noindent Ora possiamo porre la seguente domanda: \textit{esiste una clique di 3 vertici nel grafo $G$?}
+Ogni clique di 3 vertici che seleziona esattamente un letterale per clausola rappresenta una possibile assegnazione che rende vera ciascuna clausola della formula. Ad esempio, una clique potrebbe essere $\{x^{(1)}, \bar{y}^{(2)}, \bar{z}^{(3)}\}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Complessità computazionale/images/12.png}
+    \caption{Cricca composta da $\{x^{(1)}, \bar{y}^{(2)}, \bar{z}^{(3)}\}$}
+\end{figure}
+
+La clique corrisponde all'assegnazione $x = 1$, $y = 0$, $z = 0$. Verifichiamo questa assegnazione nella formula originale:
+\begin{itemize}
+    \item La prima clausola è vera grazie a $x = 1$.
+    \item La seconda clausola è vera grazie a $\bar{y}  = 1$.
+    \item La terza clausola è vera grazie a $\bar{z} = 1$.
+\end{itemize}
+
+\noindent Altre clique sono possibili, ad esempio $\{z^{(1)}, \bar{x}^{(2)}, \bar{x}^{(3)}\}$, che corrisponde a $z = 1$, $x = 0$ e un $y$ qualunque.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Capitoli/Complessità computazionale/images/13.png}
+    \caption{Cricca composta da $\{z^{(1)}, \bar{x}^{(2)}, \bar{x}^{(3)}\}$}
+\end{figure}
+
+\medskip
+\noindent Dunque, esiste un algoritmo RID che, dato in ingresso una formula $\phi$ in forma normale congiuntiva, restituisce in tempo polinomiale una coppia $\langle G, k \rangle$ tale che:
+    \[
+    \phi \text{ è soddisfacibile} \iff G \text{ contiene una clique di } k \text{ vertici}.
+    \]
+
+Pertanto, RID è una \textbf{riduzione polinomiale} da \textsc{Sodd} a \textsc{Clique}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{Capitoli/Complessità computazionale/images/14.png}
+    \caption{RID come riduzione polinomiale}
+\end{figure}
+
+\medskip
+\noindent Dato un algoritmo $a_{clique}$ che risolve \textsc{Clique}, possiamo costruire un algoritmo $a_{Sodd}$ che risolve Sodd.
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{$a_{Sodd}$($\phi$ formula)$\rightarrow $ boolean}{
+\SetAlgoVlined
+$\langle G,k\rangle \leftarrow RID(\phi)$\;
+$r\leftarrow a_{clique}(\langle G,k\rangle)$\;
+\Return{$r$}
+
+}
+\caption{Risoluzione di \textsc{Sodd}, tramite \textsc{Clique}}
+\end{algorithm}
+\medskip
+
+\noindent Quindi, se troviamo un algoritmo che risolve \textsc{Clique} $a_{clique}$, che lavora in tempo polinomiale, anche l'algoritmo che risolve \textsc{Sodd} $a_{sodd}$ lavora in tempo polinomiale. In altre parole, se $\textsc{Clique}\in P$ allora $\textsc{Sodd}\in P$.
+
+\medskip
+\noindent Tali riduzioni sono uno strumento fondamentale nello studio della \textbf{NP-completezza}, in quanto ci permettono di confrontare la complessità di problemi apparentemente diversi.
+
+\subsection{Problemi NP-hard e NP-completi}
+
+Arriviamo ora alla definizione di problemi \textbf{NP-hard} e \textbf{NP-completi}.
+
+\begin{definition}[NP-hard]
+Un problema $\pi$ è detto \emph{NP-hard} (o \emph{NP-difficile}) se per ogni problema $\pi' \in \textbf{NP}$ è riducibile polinomialmente a $\pi$, cioè:
+\[
+\forall \pi' \in \textbf{NP}, \quad \pi' \leq_p \pi
+\]
+In altre parole, $\pi$ è almeno difficile quanto ogni altro problema in NP.
+\end{definition}
+
+\begin{definition}[NP-completo]
+Un problema $\pi$ è detto \emph{NP-completo} se:
+\begin{itemize}
+    \item $\pi \in \textbf{NP}$ (cioè appartiene alla classe NP);
+    \item $\pi$ è NP-hard, ovvero ogni problema in NP è riducibile polinomialmente a $\pi$.
+\end{itemize}
+Formalmente:
+\[
+\pi \in \textbf{NP} \quad \text{e} \quad \forall \pi' \in \textbf{NP},\ \pi' \leq_p \pi
+\]
+\end{definition}
+
+\noindent I problemi NP-completi sono, intuitivamente, i problemi \emph{più difficili} all'interno della classe NP. Se si riesce a risolvere un qualsiasi problema NP-completo in tempo polinomiale, allora tutti i problemi in NP si possono risolvere in tempo polinomiale.
+
+
+\begin{property}[Relazione tra NP-completo, P e NP]
+Sia $\pi$ un problema NP-completo:
+\begin{itemize}
+    \item Se $\pi \in \textbf{P}$, allora $\textbf{P} = \textbf{NP}$;
+    \item Se $\pi \notin \textbf{P}$, allora $\textbf{P} \neq \textbf{NP}$.
+\end{itemize}
+\end{property}
+
+\noindent Infatti, se esiste un algoritmo polinomiale per risolvere anche un solo problema NP-completo, grazie alle riduzioni polinomiali tutti gli altri problemi in NP diventano risolvibili in tempo polinomiale: l'intera classe NP collassa in P. Dunque, mostrare che un problema NP-completo è in P equivale a dimostrare che $\textbf{P} = \textbf{NP}$. Al contrario, se si dimostra che un qualsiasi problema NP-completo non è in P, si conclude che $\textbf{P} \neq \textbf{NP}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Capitoli/Complessità computazionale/images/15.png}
+    \caption{Classe NP, se $P\ne NP$}
+\end{figure}
+
+\medskip
+\noindent I problemi NP-completi non solo esistono, ma sono anche molti. Il primo problema ad essere dimostrato NP-completo è stato il problema della soddisfacibilità booleana (\textsc{Sodd}). Questo risultato è noto come il \textbf{Teorema di Cook}.
+
+\medskip
+\noindent Per dimostrare che un problema $\pi$ è NP-completo si possono seguire due approcci:
+
+\begin{enumerate}
+    \item Applicare direttamente la definizione:
+    \begin{itemize}
+        \item Dimostrare che $\pi \in \textbf{NP}$;
+        \item Dimostrare che ogni $\pi' \in \textbf{NP}$ è riducibile a $\pi$.
+    \end{itemize}
+    Questo approccio è spesso complesso, poiché richiede di ridurre tutti i problemi NP al proprio. È quello utilizzato dal Teorema di Cook.
+
+    \item \textbf{Uso di problemi già noti NP-completi}: a partire da un problema noto NP-completo (come \textsc{SODD}), si dimostra una riduzione polinomiale a un altro problema $\tilde{\pi} \in \textbf{NP}$. Se tale riduzione esiste, allora anche $\tilde{\pi}$ è NP-completo.
+\end{enumerate}
+
+
+\begin{example}
+Dimostriamo che \textsc{Clique} è NP-completo
+
+\medskip 
+Innanzitutto, abbiamo già dimostrato in precedenza che \textsc{Clique} $\in$ NP. Inoltre, è stata mostrata una riduzione polinomiale da \textsc{Sodd} a \textsc{Clique}, costruendo un grafo a partire da una formula booleana.
+
+\medskip
+Per il Teorema di Cook, sappiamo che ogni problema $\pi' \in \textbf{NP}$ è riducibile a \textsc{Sodd}.
+    
+Per la proprietà di transitività della riduzione polinomiale:
+    \[
+    \pi' \leq_p \textsc{Sodd} \leq_p \textsc{Clique} \Rightarrow \pi' \leq_p \textsc{Clique}
+    \]
+    
+Quindi, ogni problema in NP si riduce a \textsc{Clique}, e \textsc{Clique} è NP-completo.
+
+\end{example}
+
+\noindent Dunque, in generale:
+\begin{property}
+    Se $\pi$ è NP-completo e $\pi\le_p\tilde{\pi}$ con $\tilde{\pi}\in NP$, allora $\tilde{\pi}$ è NP-completo.
+\end{property}
+
+
+\subsection{Altri problemi}
+Presentiamo ora alcuni problemi NP-completi. Ce ne sono centinaia noti, e ci limiteremo a menzionarne alcuni. 
+
+\subsubsection{Cammino hamiltoniano}
+Dato un grafo $G = (V, E)$, il problema consiste nel determinare se esiste un cammino che visita tutti i vertici esattamente una volta. Un \emph{cammino} è una sequenza di vertici adiacenti. 
+Anche il \textbf{Circuito Hamiltoniano} è un problema NP-completo: in questo caso il cammino è chiuso, ovvero il primo e l'ultimo vertice coincidono.
+
+\begin{note}
+    \textbf{Ricorda:} il \textbf{Circuito Euleriano} a differenza di quello hamiltoniano, è risolvibile in tempo polinomiale. Infatti, per risolverlo esiste un criterio semplice (dimostrato da Eulero): un circuito euleriano esiste se e solo se ogni vertice ha grado pari. Quindi, il circuito euleriano è un problema che appartiene a P.
+\end{note}
+
+
+\subsubsection{3-\textsc{SODD}}
+Se si prende il problema della soddisfacibilità booleana (SODD) e lo si restringe a formule in forma normale congiuntiva con clausole di esattamente 3 letterali, il problema resta NP-completo.
+Esiste una riduzione polinomiale da \textsc{SODD} a \textsc{3-SODD}: è possibile trasformare ogni formula booleana in forma normale congiuntiva in una formula \textsc{3-SODD} equivalente in tempo polinomiale.
+Se invece si restringe la lunghezza delle clausole a 2, il problema diventa risolvibile in tempo polinomiale. Un algoritmo per \textsc{2-SODD} si può trovare con un po' di ragionamento oppure studiando la componente fortemente connessa del grafo delle implicazioni.
+
+\medskip
+\noindent Se prendiamo formule booleane in \textbf{forma normale disgiuntiva}, il problema di soddisfacibilità diventa semplice. Infatti, è sufficiente trovare almeno una congiunzione (una parentesi) che non contenga una contraddizione (cioè una variabile e la sua negazione) per affermare che la formula è soddisfacibile.
+Tuttavia, non\textbf{ è possibile trasformare una formula in forma normale congiuntiva in una equivalente in forma normale disgiuntiva in tempo polinomiale}. La trasformazione in generale può causare un'esplosione esponenziale del numero di termini. Questo è il motivo per cui non si può concludere che \textsc{SODD} è in P semplicemente passando alla forma normale disgiuntiva: la riduzione non è polinomiale.
+
+\subsubsection{Problema della \textsc{Partizione}}
+Dato un insieme di oggetti, ciascuno con un peso intero positivo, si chiede se è possibile dividere l’insieme in due sottoinsiemi tali che la somma dei pesi nei due gruppi sia la stessa. Anche questo problema è stato visto con un algoritmo non deterministico, e si può dimostrare che è NP-completo.
+
+\subsubsection{Commesso viaggiatore}
+\begin{itemize}
+    \item Un insieme di città $\{1, 2, \dots, m\}$,
+    \item Una matrice delle distanze $d(i,j)$ tra ogni coppia di città,
+    \item Una soglia $B$.
+\end{itemize}
+Si chiede se esista una permutazione $\pi$ delle città tale che:
+\[
+\sum_{i=1}^{m-1} d(\pi(i), \pi(i+1)) + d(\pi(m), \pi(1)) \leq B
+\]
+cioè, un tour che visita ogni città una sola volta e torna alla città iniziale con costo totale al più $B$. Anche questo problema è NP-completo nella versione decisionale.
+
+\subsubsection{Cammino più lungo}
+Dato un grafo pesato e un intero $K$, si chiede se esiste un cammino semplice (senza ripetizioni di vertici) di peso almeno $K$. Sorprendentemente, mentre il problema del cammino più breve è in P (es. Dijkstra, Bellman-Ford), il cammino più lungo è NP-completo. 
+
+\medskip
+\noindent Si può ridurre il problema del cammino hamiltoniano al problema del cammino più lungo. Dati:
+\begin{itemize}
+    \item Un grafo $G = (V, E)$ (istanza del problema hamiltoniano),
+    \item Costruisco un nuovo grafo con gli stessi vertici e peso 1 per ogni arco.
+    \item Pongo $k = n - 1$ dove $n = |V|$.
+\end{itemize}
+
+\noindent Allora:
+\begin{itemize}
+    \item Se esiste un cammino hamiltoniano, esiste un cammino di $n-1$ archi (tutti diversi), e quindi di peso $n-1$.
+    \item Viceversa, se esiste un cammino semplice di peso almeno $n - 1$, allora è lungo almeno $n - 1$ archi, ognuno di peso 1 $\Rightarrow$ il cammino deve toccare tutti i $n$ vertici una volta sola $\Rightarrow$ è un cammino hamiltoniano.
+\end{itemize}
+
+\noindent Questo conclude la dimostrazione della NP-completezza del problema del cammino più lungo.
+
+\section{Riepilogo}
+
+Abbiamo le classi di complessità \textbf{P} e \textbf{NP}. Se $P \ne NP$, allora i problemi \textbf{NP-completi} costituiscono una sottoclasse propria di \textbf{NP}, ovvero esistono problemi in \textbf{NP} che non si possono risolvere in tempo polinomiale. Se invece $P = NP$, allora le due classi collassano: tutti i problemi in \textbf{NP} sarebbero risolvibili in tempo polinomiale.
+
+\medskip
+\noindent Inoltre, esiste la classe \textbf{PSPACE}, che contiene tutti i problemi risolvibili con una quantità di memoria polinomiale. Si ha:
+    \[
+        P \subseteq NP \subseteq PSPACE
+    \]
+    Tuttavia, non si conosce se le inclusioni siano strette. In particolare, non si sa se $NP \ne PSPACE$.
+
+\medskip
+\noindent Anche nella classe \textbf{PSPACE} si definiscono problemi completi (detti \textbf{PSPACE-completi}). Un esempio rilevante è dato dai problemi di soddisfacibilità su formule booleane \textit{quantificate}, cioè in cui è possibile usare anche i quantificatori esistenziale ($\exists$) e universale ($\forall$), oltre agli operatori logici $AND$, $OR$, $NOT$.
+
+\medskip
+\noindent Infine, la relazione tra \textbf{EXPTIME} (problemi risolvibili in tempo esponenziale) e \textbf{PSPACE} è ancora oggetto di studio. Anche in questo caso non si sa se le inclusioni siano strette.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Capitoli/Complessità computazionale/images/16.png}
+    \caption{Riepilogo classi di complessità}
+    \label{fig:enter-label}
+\end{figure}
+
+
+
+\begin{comment}
+
+
+
+
+
+
+\subsection{Altri problemi}
+\subsubsection{Cammino hamiltoniano}
+Allora, adesso vi presento alcuni problemi NP completi. Vi dicevo sono centinaia, sono mil ne sono noti. Ehm e facciamo alcune considerazioni. Allora, iniziamo. Il primo, adesso non vi faccio la dimostrazione, su alcuni vi dico qualcosa, qualche cosa. Il primo è il cammino miltoniano o potrei anche considerare il circuito miltoniano. Allora, cammino hamiltoniano, avete un grafo G=(V,E) e volete un cammino che visita tutti i vertici del grafo. una e una sola volta. Un cammino, vi ricordo, è una sequenza di vertici, quindi volete visitare tutti i vertici una sola volta. Ecco, questo si dimostra si può dimostrare che è NP completo. Anche il circuito hamiltoniamno, che differenza c'è tra cammino amiltoniano e circuito amiltoniano? Circuito è chiuso, quindi inizia e finisce sullo stesso vertice. Anche questo è un problema NP completo. Vi ricordo invece che il circuito euleriano, non so, nella prima lezione sui graffi abbiamo parlato dei ponti di Conisberg, no? Problema del circuito euleriano. Cos'era il circuito eeriano? Avete un grafono non orientato e dovete trovare un cammino che visita tutti i vertici una sola volta. Allora lì, scusate, tutti gli archi una sola volta. Scus. Allora, lì la condizione è molto semplice. Se considerate tutti gli archi. La che è stata dimostrata da eulero è che esiste un cammino, un circuito euleriano se solo se il grado di ogni arco è pari, quindi il numero di il grado di ogni vertice è pari, il numero di archi adiacente ad ogni vertice è pari perché l'idea è che dovete entrare e poi da una strada dove dovete avere un'altra strada per uscire. Quindi se considerate gli archi il problema è polinomiale. abbastanza semplice la condizione. Se considerate i vertici il problema diventa NP completo. Allora, scriviamo qua, segniamoci che anche circuito amiltoniano NP completo. Ecco, poi mh niente, magari prima vi dico un'altra cosa. Perché ci interessa classe? Perché la gente classifica i problemi in NP completi. Cioè quando allora quando abbiamo un problema e vogliamo trovare la soluzione, supponetevi andate andate a lavorare dove lavorate vi danno un certo vi chiedono di risolvere un algoritmo per un certo problema e voi riuscite solo a trovare trovare un algoritmo che fa una ricerca esaustiva della soluzione, come abbiamo visto per per clique soddisfacbilità riuscite allora la soluzione l'avete in mente, però riuscite a trovare solo algoritmi inefficienti che fanno devono fare una ricerca esaustiva e allora voi lo implementate, però ottenete un algoritmo che ci mette un sacco di tempo a lavorare. Allora, dovete chiedervi, sono io che non son capace di trovare questo algoritmo o sono io che non son capace, ma tanta altra gente non è capace? Cosa significa tanta altra altra gente non è capace. Allora, se voi non riuscite a trovare un algoritmo efficiente, trovate solo algoritmi che fanno appunto questa ricerca esaustiva, riuscite però a vedere che il vostro problema è schematizzabile come se io ho la soluzione si verifica facilmente, quindi lo riuscite a schematizzare come un problema NP. Allora, dovreste essere chiedervi se per caso NP completo. Allora, se voi riuscite a dimostrare che il vostro problema è NP completo, dite "Io non son capace di trovare la questa soluzione Non sono in grado, però non è stato in grado neanche Cook di trovare la soluzione di soddisfacilità. Non è stato neanche in grado tanta altra gente che ha risol cercato di risolvere altri problemi di risolverli. Cioè, se voi dimostrate che il vostro problema è NP completo, avete dimostrato che è equivalente ad altri problemi che tanta altra gente ha cercato di risolvere e non è riuscita. Se il vostro problema è NP completo è come dire che tutta questa gente che si è sbattuta la testa per risolvere gli altri problemi si è sbattuta la testa anche per risolvere il vostro, perché i problemi NP completi sono tutti equivalenti tra di loro. Quindi è importante quando non riesco a risolvere un problema efficientemente chiedermi se NP completo. Poi nel caso NP completo cosa si fa? Si, ci sono delle tecniche si ci sono tutti gli algoritmi approssimati. Si dice beh, io non riesco a risolverlo, però siccome poi spesso nella pratica sono problemi che concreti Magari qua sono formalizzati in termini matematici, ma di genere corrispondono a esigenze concrete che abbiamo da risolvere, cioè non sono cose così astratte. Allora cosa si fa? Si studiano si studiano gli algoritmi approssimati e ci sono tutte delle tecniche di approssimazione, magari si rinuncia ad avere la risposta esatta, ma ad esempio per i problemi di ottimizzazione si ottiene una risposta approssimata oppure si studiano gli algoritmi probabilistici che in alcuni casi danno una risposta sbagliata, ma la danno non tanto frequentemente, non non è implementando direttamente il non determinismo, sono tecniche molto più raffinate. Quindi, nel momento in cui so che è un problema NP completo, dico io non ce l'ho fatta, ma non ho perché son scemo io, ma c'ha sbattuto la testa tanta altra gente e cerchiamo una soluzione approssimata, poi se qualcuno un giorno riesce a risolvere problemi NP completi in P, come vi dicevo l'altra volta, se una marea di problemi a quel punto sarebbero risolti efficientemente e anche certe certezze cadrebbero. Ci sono, ad esempio, algoritmi crittografici che si basano sull'assunzione che certi problemi siano difficili da risolvere. Se uno invece riesce a risolvere le riesce a risolvere a dimostrare che è più uguale NP, molti algoritmi crittografici cadrebbero e con notevoli conseguenze. 
+
+\subsubsection{3-\textsc{Sodd}}
+Allora, andiamo avanti. Vi presento ancora qualche altro problema NP completo. Tre SOD. Allora, se noi restringiamo il problema soddisfacilità a clausole di lunghezza du, scusate, a clausole di lunghezza 3, allora il problema resta difficile, quindi vuol dire che avete un numero arbitrario di clausole, ma in ogni clausola avete tre letterali. Esatto. amente tre letterali o al massimo tre letterali. Si dimostra anche in questo caso che il problema è difficile, è n completo. Come si fa? Se c'è un algoritmo si anche qua si fa una riduzione da sodre sod. C'è una si può costruire un algoritmo che in tempo polinomiale trasforma una formula in forma normale congiuntiva arbitraria in una forma in una formula equivalente, cioè che è soddisfaccibile se solo se la formula data soddisfacbile in cui tutte le clausole sono di lunghezza 3, quindi c'è una riduzione polinomiale da sodd. Allora, invece, sempre riguardo alle formule buleane, se fate due sodinomiale. Quindi, se avete clausole di lunghezza due questo potete pensare un po' un esercizio, potete forse fare come eserci pensare a un algoritmo polinomiale per quindi avete clausole fatte così, non so, x or y negato andato, in cui la lunghezza è due sempre delle clausole. In questo caso è molto più facile risolvere il problema. Ecco, poi sempre sulle, quindi questo è polinomiale. Ho un'altra cosa Cosa che volevo dirvi sulle formule buuleane. Allora, se Allora, soddisfacbilità io ve l'ho formulato con formule buule in forma normale congiuntiva, potevo formularlo con formule buleane generiche che usano endor e not. Allora, anche in quel caso resta NP completo perché perché è un caso particolare la formula normale congiuntiva che è difficile, quindi c'è un caso particolare che è difficile, quindi tutto il problema più generale resta difficile. Un'altra cosa che potevo chiedervi, se invece ve la chiedo adesso, anzi supponiamo di prendere formule buleane in forma normale disgiuntiva. Cosa vuol dire fare formula normale disgiuntiva? Fare ordend, per cui non so, fate delle cose fatte così. Secondo voi in questa in queste formule, in forma normale disgiuntiva è facile vedere se una formula è soddisfacbile o no? Quindi sono degli ordi, enda, riuscite a pensare a un algoritmo che facilmente verifica se la formula è soddisfacbile? Qualcuno ha ha delle idee su come si potrebbe fare? Ad esempio, questa qui, anche se non non ve l'ho scritta tutta, ma già da qui potreste dirmi se è soddisfacile. Basta verificare che sia soddisfaccibile una delle parentesi perché l'ora basta che sia vero uno. Quindi io qua basta dire che metto x basta avere un assegnamento in cui x vale 1, no? Basta avere un assegnamento x = 1, y = 0, z = 1. Mi soddisfa questo e quindi questo vale 1, l'or vale 1. Allora, questo è facile. Cos'è? Quand'è che una di queste non è soddisfac Allora, quand'è che non è soddisfacbile la formula? Se ognuna di queste contiene una variabile la sua negazione. Per esempio, se qua dentro c'è scritto una cosa tipo xend y negato and zx negato. Allora, se ce c'è una contraddizione, allora se ognuna contiene una contraddizione non riesco a soddisfare, altrimenti riesco sempre a soddisfare. Allora io potrei fare un algoritmo che fa passare tutta la formula e controlla se in ogni che in ogni parentesi non ci siano delle contraddizioni. Qua mi basta trovare una parentesi senza contraddizioni che sono a posto. Applicando un po' di volte le leggi di de Morgan da una formula in forma normale congiuntiva, possiamo passare a una formula in forma normale disgiuntiva. Dov'è l'inghippo? Allora, ci siamo, no? Risolviamo P = NP. Io prendo la formula in forma normale congiuntiva, istanza di soddisfacbilità, la trasformo in forma disgiuntiva e poi abbiam detto si risolve facilmente. Allora, disgiuntiva è banale decidere se se è soddisfacbile o no. Allora, abbiamo sono riuscito a dimostrare che p ug È corretto questo discorso che faccio? C'è qualcosa che non torna? Quindi ripeto, prendo l'istanza di soddisfacilità, forma normale congiuntiva, la prendo la mia formula, la trasformo in forma normale disgiuntiva. Avete visto logica come si fa? E poi per la formula in forma normale disgiuntiva la verifica è facile se è soddisfacile. Lo faccio in tempo polinomiale a Allora, sono riuscito a dimostrare che più uguale NP abbiam fatto saltare tutti i sistemi crittografici o c ho sbagliato qualcosa? Sarebbe bello. E perché non si riesce a fare? Cos'è cos'è che cos'è che sto sbagliando? Quindi mettiamo lo schema. Facciamo lo schema da eh SOD trasformo in chiamiamolo SOD e poi algoritmo poli. Cos'è che non va qua dentro? Qua qual è il Allora, questo siete d'accordo che queste sono facili da verificare? Basta controllare che ci sia almeno una delle parentesi senza contraddizioni. Quindi questa è facilissima. Allora, qua dove può essere il problema? Anzi, dov'è il problema? Allora, guardate che proprietà stiamo Allora, dov'è che l'ho scritto? No, ecco, ci siamo. Sì, la passaggio non è gratuito, non è non è Dov'è che stavo scrivendo questa? Non nessuno sa farla in tempo polinomiale. Non è una la trasformazione che avete visto da da soddisfacbilà a soddisfacbilità in forma disgiuntiva non è polinomiale. Allora, se uno di voi se qualcuno di voi riuscisse a trovare una trasformazione in tempo polinomiale da soddisfacilità a soddisfacilità in forma disgiuntiva, allora se uno ha dimostrato che p è ugale MP, però le trasformazioni che si conoscono non sono polinomiali, quindi l'inghippo è qua. Quindi sempre la riduzione, attenzione, deve essere una riduzione binomiale. 
+
+\subsubsection{\textsc{Partizione}}
+Allora, adesso ancora qualche altro problema. NP completo. \textsc{Partizione}. L'abbiamo detto l'altra volta, no? Avete d un insieme di oggetti. Abbiamo fatto anche l'algoritmo non deterministico. Ogni oggetto ha un peso. Devo dividere l'insieme in due parti. Un insieme a primo e il suo complemento in modo che le somme dei pesi siano uguali. Anche qui abbiamo visto l'algoritmo non deterministico. Anche qua è possibile dimostrare, non chiedetemi come perché al momento non l'ho non ho in mente come, però è possibile dimostrare che questo è un altro problema NP completo.
+
+\subsubsection{Commesso viaggiatore}
+Poi commesso viaggiatore, ve l'avevo accennato varie volte, ve l'ho nominato, si possono dare diverse varianti di questo problema. Adesso ve l'ho Presento formulato così. Avete un insieme finito di città, avete una tabella delle distanze. La distanza per andare dalla città I alla città J, ve lo formulo in come problema di decisione. Avete un numero B. Volete sapere se esiste un tour, cioè un lo formalizziamo dopo, un tour di tutte le città di lunghezza al massimo B. Quindi dovete riuscire a visitare tutte le città con la lunghezza totale somma delle distanze al massimo B. Allora, il Tour ve lo formalizzo un attimo matematicamente. Cos'è? È una permutazione pi gre, quindi degli indici 1 m. Cosa vuol dire? Vuol dire che visitate in quest'ordine vuol dire che visitate prima la città pi 1, poi la città pi2 e poi la città p. me e non solo, siccome è un tour, diciamo, vogliamo tornare a casa, quindi io voglio che la somma che le distanze siano minime. Le distanze cosa sono? Vuol dire che ad ogni passo vada dalla città pi i alla città pi i + 1 per i che vada 1 a m - 1 e poi alla fine dall'ultima, quindi da π m torna a quella iniziale. Allora, nella versione di ottimizzazione richiedete il minimo. Qua nella versione di decisione chiediamo che questo sia minore o uguale a B. Ecco, questo è un problema pratico molto concreto e anche lui NP completo. 
+
+\subsubsection{Cammino più lungo}
+Poi vi vi dicevo che sono tantissimi, ve ne voglio menzionare solo uno. Allora, noi abbiamo trattato nel corso i i problemi di cammini minimi nei grafi, no? Quindi abbiamo visto varie versioni. Il problema di cammino minimo tra un vertice e tutti gli altri, il problema e dei cammini minimi tra tutte le coppie dei di vertici. Adesso andiamo a prendere problemi e abbiamo visto che questi problemi di cammini minimi si possono risolvere in tempo polinomiale. Andiamo a vedere i problemi invece di cammini massimi in un certo senso. Allora, il problema del cammino più lungo abbra pesato e un intero K. Voglio sapere se esiste un cammino semplice nel grafo. di lunghezza almeno K, quindi è sempre problema di decisione. Se fosse di ottimizzazione vorrei il cammino più semplice, più lungo. Allora, mentre il problema dei cammini minimi è un problema polinomiale abbastanza sorprendente, sembra poco intuitivo, che il problema del cammino più lungo sia un problema invece NP completo. Questo è un altro problema NP. completo. Allora, come questo, vediamo se riesco a farvi vedere come si fa. Si fa una riduzione dal problema che vi ho menzionato prima del cammino amiltoniano a questo del problema del cammino più lungo. Cammino. Sì, sto scrivendo la stessa cosa. Cammino. più lungo. Andiamo a prendere il problema del cammino miltoniano. Com'era? Allora, voglio sapere se esiste ho un grafo e voglio sapere se esiste un cammino che visita tutti i vertici del grafo una e una sola volta. Allora, cosa faccio? Prendo l'istanza del mio del cammino miltoniano G=(V,E). Qua prendo il lo stesso grafo, poi omega come peso metto 1 per ogni arco (x,y) e come K metto n - 1. Allora, se voi avete un cammino miltoniano nel grafo, vuol dire che questo cammino visita tutti i vertici una e una sola volta. Sto parlando di cammino, no? Quindi visita n vertici, quindi quanti archi visita? Visita n -1 archi, quindi ogni arco pesa uno. Questo è un cammino semplice e la sua lunghezza è n - 1, il peso totale è n - 1 e quindi se avete un cammino miltoniano la risposta è sì. Se se avete la il cammino miltoniano qui avete il cammino più lungo, avete un cammino di lunghezza almeno n - 1. Viceversa. Se il cammino più lungo pesa il cammino semplice più lungo pesa n -1. Siccome è un cammino più semplice, deve visitare ogni arco pesa uno, quindi deve visitare n -1 archi. Quindi, siccome un cammino semplice, deve visitare tutti i vertici e quindi è un cammino miltoniano, è un cammino che visita tutti i vertici. Provate un po' a ripensarla, una c'è proprio una corrispondenza immediata tra il cammino miltoniano qua e il cammino più lungo in questo grafo dove tutto ha peso uno. 
+
+\section{Riepilogo}
+Allora, ultima ultima slide vi disegna un ma in realtà dice delle cose che abbiamo già detto, vi disegna un orizzonte un po' più ampio. Allora, qui abbiamo P NP. Se P è diverso da NP, gli NP completi stanno qui, però se sono uguali queste due collassano. Allora, eh spero che mi vediate perché ho appena visto un messaggio che mi dice la connessione internet è instabile, spero che mi sentiate. Allora, poi qua c'è PSPACE. Queste sono un po' le inclusioni che vi ho detto l'altra volta. Non si sa se NP sia diverso da Pace. Questo è un altro problema abbastanza difficile. Anche qui tanti hanno eh provato ad attaccarlo. E anche qua si parla di problemi space completi e anche qua la cosa interessante c'è un problema che è sulle formule buleane. È il problema delle formule buleane quantificate, cioè un problema relativo alla soddisfacilità di formule in cui potete usare oltre and or o not potete usare anche esiste per ogni. Quindi se avete esiste per ogni trovate problemi space completi. Poi di nuovo non si sa qua tra ex MP Space. 
+\end{comment}

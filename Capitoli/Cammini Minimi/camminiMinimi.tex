@@ -1,0 +1,1408 @@
+\chapter{Cammini minimi}
+
+%-- Lezione 29 --%
+\section{Introduzione}
+
+Consideriamo un grafo orientato $ G = (V, E) $. Sebbene l'analisi sia formulata per grafi orientati, può essere applicata anche ai grafi non orientati, poiché un grafo non orientato può essere rappresentato come un grafo orientato in cui, per ogni arco $ (A, B) $, esiste anche l'arco $ (B, A) $.
+
+Definiamo una funzione peso $ \omega: E \to \mathbb{R} $, che associa un peso reale ad ogni arco del grafo. Per esempio, se pensiamo alle strade come ad archi, il peso può rappresentare la lunghezza di ciascuna strada. È importante notare che, se il grafo è orientato, il peso degli archi $ (A, B) $ e $ (B, A) $ può differire: la strada da $ A $ a $ B $ potrebbe seguire un percorso diverso rispetto alla strada da $ B $ a $ A $ (ad esempio, a causa di deviazioni).
+
+\medskip
+\noindent Ricordiamo alcune definizioni:
+\begin{itemize}
+    \item Un \textbf{cammino} in un grafo è una sequenza di vertici collegati consecutivamente da archi. Formalmente, un cammino da $ v_0 $ a $ v_k $ è una sequenza:  
+    $$
+    \pi = \langle v_0, v_1, \dots, v_k \rangle
+    $$
+    ossia una sequenza $v_0 v_1 v_2 ... v_k$ tale che esiste un arco $ (v_{i-1}, v_i) $ nel grafo.
+    \item Il \textbf{peso di un cammino} $ \pi $ è la somma dei pesi degli archi che lo compongono. Se il cammino $ \pi $ attraversa gli archi $ (v_0, v_1), (v_1, v_2), \dots, (v_{k-1}, v_k) $, il peso totale si calcola come:  
+    $$
+    \omega(\pi) = \sum_{i=1}^k \omega(v_{i-1}, v_i)
+    $$
+\end{itemize}
+
+\begin{example}
+    Dato il seguente grafo:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img13.jpg}
+    \end{figure}
+
+\begin{itemize}
+    \item Il cammino $ A, B, D, G, E $ ha un peso totale: $\omega = 7 + 7 + 2 + 4 = 20$
+    \item Il cammino $ A, C, E $ ha un peso totale: $\omega = 6 + 4 = 10$
+    \item Il cammino $ A, C, E, D, G $ ha un peso totale: $\omega = 6 + 4 + 3 + 2 = 15$
+\end{itemize}
+
+\noindent Tra questi, il cammino minimo è $ A, C, E $ con peso $ 10 $. Tuttavia, il grafo offre molte possibilità: da $ A $ a $ G $ si possono seguire vari percorsi con costi differenti. Alcuni potrebbero essere più costosi, mentre altri sono ottimizzati. Ad esempio, si potrebbe raggiungere $ G $ percorrendo vie alternative che risultano più onerose.
+\end{example}
+
+\noindent Definiamo formalmente un cammino minimo.
+\begin{definition}[Cammino minimo]
+    $ \pi^*_{xy} $ è un \textbf{cammino minimo} da un vertice $ x $ a un vertice $ y $ ($x, y \in V$) se:
+    \begin{itemize}
+        \item $ \pi^*_{xy} $ è un cammino da $x$ a $y$
+        \item per ogni cammino $\pi$ da $ x $ a $ y $:$$\omega(\pi^*_{xy}) \leq \omega(\pi)$$
+    \end{itemize}    
+\end{definition}
+
+\noindent Questo concetto corrisponde all'intuizione comune di scegliere il percorso più breve o meno costoso tra due punti.
+
+In alcuni casi, può succedere che tra due vertici ci siano più cammini con lo stesso peso minimo. Anche se non è evidente in questo grafo, è una situazione possibile in grafi più complessi. Quindi, esistono casi in cui il cammino minimo non è unico.
+
+\subsection{Proprietà}
+\subsubsection{Principio di Ottimalità}
+Consideriamo un cammino minimo da un vertice $ x $ a un vertice $ y $. Ad esempio, prendiamo il cammino $ A, C, E, D, G $. Supponiamo di "spezzare" questo cammino in un vertice intermedio, ad esempio $ E $. Se il cammino completo da $ A $ a $ G $ è minimo, allora:  
+
+\begin{enumerate}
+    \item La prima parte del cammino ($ A \rightarrow E $) è anch'essa un cammino minimo.
+    \item La seconda parte del cammino ($ E \rightarrow G $) è anch'essa un cammino minimo.
+\end{enumerate}
+
+\noindent Infatti, se la prima parte ($ A \rightarrow E $) non fosse un cammino minimo, potremmo sostituirla con un percorso più corto, riducendo così il costo totale del cammino $ A \rightarrow G $. Questo contraddirebbe l'ipotesi che il cammino da $ A $ a $ G $ sia minimo.  
+
+\medskip
+\noindent In generale, se un cammino è minimo, ogni sottocammino ottenuto "spezzandolo" in un vertice intermedio è anch'esso un cammino minimo. In altre parole, un cammino minimo è composto da parti che sono essi stessi cammini minimi tra le coppie di vertici che congiungono. Questo principio riflette il \textbf{principio di ottimalità} tipico della programmazione dinamica: se una soluzione è ottimale, le sue parti sono soluzioni ottimali per i problemi più piccoli che la compongono. 
+
+Unendo due cammini minimi arbitrari non è detto che si ottenga un cammino minimo. Ad esempio, immaginate di avere la strada più breve da Milano a Roma e la strada più breve da Roma a Torino. 
+Unendole, otterreste un percorso $\text{Milano} \rightarrow \text{Roma} \rightarrow \text{Torino} $. 
+Tuttavia, questo non garantisce che sia il cammino più breve tra Milano e Torino, perché esiste una strada diretta e più corta. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img14.jpg}
+\end{figure}
+
+\noindent Quindi, se spezzare un cammino minimo produce sempre sottocammini minimi, l'unione di due cammini minimi non necessariamente forma un cammino minimo.
+
+\subsubsection{Semplificazione del cammino: pesi positivi e negativi}
+Per evitare percorsi inutili o inefficienze è importante eliminare i cicli in un cammino minimo. Pensando a un esempio pratico, come percorrere strade, capita a volte di ritornare in un luogo già visitato, rendendosi conto di aver fatto un tragitto inutile. Questo riflette esattamente il principio descritto: i cammini ottimali non includono cicli inutili. All'inizio abbiamo assunto che i pesi degli archi fossero valori reali ($ \mathbb{R} $). Se pensiamo ai pesi come a lunghezze o distanze, questi non possono essere negativi. Tuttavia, in altri contesti, i pesi negativi possono avere senso.
+
+\medskip
+\noindent Supponiamo che \textbf{tutti i pesi siano positivi}. In questo caso, ogni cammino minimo è necessariamente un cammino semplice. In altre parole un cammino semplice è un cammino in cui \textbf{nessun vertice si ripete}. Dimostriamo questa proprietà.  
+
+\begin{proof}
+Consideriamo un cammino $ \pi $ da $ x $ a $ y $ che passa due volte per lo stesso vertice $ z $.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img15.jpg}
+\end{figure}
+
+\noindent Scomponiamo $ \pi $ in tre segmenti:  
+\begin{itemize}
+    \item $ \pi' $: il tratto da $ x $ a $ z $ (prima visita).
+    \item $ \pi'' $: il ciclo $ z \rightarrow \dots \rightarrow z $ (ritorno allo stesso vertice).
+    \item $ \pi''' $: il tratto da $ z $ a $ y $ (dopo la seconda visita).
+\end{itemize}
+
+\noindent Il costo di $ \pi $ è la somma dei pesi dei suoi segmenti:  
+$$
+\omega(\pi) = \omega(\pi') + \omega(\pi'') + \omega(\pi''')
+$$  
+
+\noindent Ora consideriamo il cammino $ \bar{\pi} $, ottenuto rimuovendo il ciclo $ \pi'' $: $ \bar{\pi} = \pi' + \pi''' $  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img17.jpg}
+\end{figure}
+
+\noindent Il costo di $ \bar{\pi} $ è:  
+$$
+\omega(\bar{\pi}) = \omega(\pi') + \omega(\pi''') < \omega(\pi)
+$$  
+Questo è vero perché $ \omega(\pi'') > 0 $, dato che i pesi sono positivi.  
+
+\medskip
+\noindent Dunque, se un cammino contiene vertici ripetuti, possiamo eliminare i cicli senza aumentare il peso totale. Ripetendo questo processo, si ottiene un cammino semplice minimo.
+
+\end{proof}
+
+\medskip
+\noindent Se i pesi degli archi possono essere \textbf{negativi}, la proprietà appena dimostrata non vale in generale. Consideriamo il caso in cui il segmento $ \pi'' $ ha un peso negativo ($ \omega(\pi'') < 0 $): rimuovere il ciclo $ \pi'' $ aumenterebbe il costo totale, quindi potrebbe convenire mantenerlo nel cammino.  
+
+Tuttavia, se nel grafo \textbf{non esistono cicli di peso negativo}, possiamo comunque ottenere un cammino minimo semplice. Perché?  
+\begin{itemize}
+    \item Se il ciclo ha un peso positivo ($ \omega(\pi'') > 0 $), lo eliminiamo come nel caso precedente.
+    \item Se il ciclo ha peso nullo ($ \omega(\pi'') = 0 $), rimuovendolo otteniamo un cammino di costo equivalente ma con meno vertici.
+\end{itemize}
+
+Quindi, in assenza di cicli di peso negativo, possiamo sempre ridurre un cammino minimo a un cammino semplice minimo.  
+
+
+
+\subsection{Rappresentazione del grafo pesato}
+Quando lavoriamo con grafi pesati, dobbiamo scegliere una rappresentazione che includa i pesi associati agli archi. Sebbene questa discussione sia valida anche per altri contesti, come gli alberi ricoprenti minimi, oggi ci concentriamo su come adattare le rappresentazioni standard dei grafi per includere queste informazioni.
+
+\subsubsection{Liste di adiacenza con pesi}
+Una rappresentazione comune per i grafi è quella delle \textbf{liste di adiacenza}. In questa struttura, per ogni vertice annotiamo i vertici adiacenti. Per estenderla ai grafi pesati, associamo il peso dell'arco al vertice adiacente nella lista.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Cammini Minimi/images/img18.jpg}
+\end{figure}
+
+\noindent Ad esempio, dalla lista relativa al vertice $ A $, possiamo leggere che esiste un arco da $ A $ a $ B $ con peso $ 7 $ ed esiste un arco da $ A $ a $ C $ con peso $ 6 $.  
+
+\medskip
+\noindent In modo analogo, possiamo estendere le \textbf{liste di incidenza}, che rappresentano ogni arco come una relazione tra i vertici. Anche in questo caso, aggiungiamo il peso dell'arco alle informazioni già contenute.
+
+\subsubsection{Matrice dei pesi}
+La matrice dei pesi è una matrice $n\times n$, in cui righe e colonne rappresentano i vertici del grafo. Rispetto alla matrice standard dove l'elemento $ (i, j) $ è $ 1 $ se esiste un arco dal vertice $ i $ al vertice $ j $, oppure $ 0 $ altrimenti, nella versione pesata, apportiamo due modifiche:  
+\begin{itemize}
+    \item Se esiste un arco tra $ i $ e $ j $, scriviamo il peso dell'arco.
+    \item Se non esiste un arco, scriviamo un valore speciale, solitamente $ \infty $, per indicare l'assenza di connessione diretta.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=11cm]{Capitoli/Cammini Minimi/images/img19.jpg}
+\end{figure}
+
+\begin{example}
+Ad esempio, consideriamo la riga di $ A $:
+\begin{itemize}
+    \item $ (A, B) = 7 $: esiste un arco da $ A $ a $ B $ con peso $ 7 $.
+    \item $ (A, C) = 6 $: esiste un arco da $ A $ a $ C $ con peso $ 6 $.
+    \item Tutti gli altri elementi della riga sono $ \infty $: non ci sono altri archi in uscita da $ A $.
+\end{itemize}
+
+Consideriamo adesso la colonna di $ B $:
+  \begin{itemize}
+      \item $ (A, B) = 7 $: esiste un arco in ingresso a $ B $ da $ A $ con peso $ 7 $.
+      \item Tutti gli altri elementi della colonna sono $ \infty $: non ci sono altri archi in ingresso a $ B $.
+  \end{itemize}
+
+\end{example}
+
+\noindent Esistono algoritmi che sfruttano manipolazioni algebriche delle matrici per risolvere problemi sui grafi. Ad esempio, con le matrici di incidenza non pesate, avevamo visto che elevando la matrice a una potenza $ k $, si otteneva una matrice in cui l'elemento $ (i, j) $ indicava se esisteva un cammino di lunghezza $ k $ tra i vertici $ i $ e $ j $.
+
+Per i grafi pesati, il principio è simile, ma le operazioni cambiano:  
+\begin{itemize}
+    \item Al posto della moltiplicazione ($ * $) usata nei grafi non pesati, utilizziamo l'\textbf{addizione} ($ + $), poiché avanzare lungo un cammino comporta la somma dei pesi degli archi.
+    \item Al posto dell'\texttt{or} logico ($ \lor $), utilizziamo il \textbf{minimo} ($ \min $), per selezionare il cammino con il costo minore tra quelli disponibili.
+\end{itemize}
+
+\noindent Questa trasformazione corrisponde a un'operazione algebrica su un \textbf{semi-anello} diverso. In pratica, sostituiamo le operazioni booleane tradizionali con operazioni che riflettono il comportamento dei pesi nei grafi.
+
+\subsection{Problemi di cammini minimi}
+
+I \textbf{problemi di cammini minimi} si presentano in diverse varianti. In particolare, ci concentriamo su tre formulazioni principali:  
+\begin{enumerate}
+    \item \textbf{Cammino minimo tra due vertici}: Dato un grafo, trovare il percorso più breve da un vertice $x$ a un vertice $y$.
+    \item \textbf{Cammino minimo da un vertice sorgente a tutti gli altri}: Fissato un vertice sorgente $s$, determinare il costo minimo per raggiungere tutti gli altri vertici.
+    \item \textbf{Cammini minimi tra tutte le coppie di vertici}: Trovare i cammini minimi per ogni coppia di vertici nel grafo.
+\end{enumerate}
+
+\noindent Non ci occuperemo direttamente del primo problema, perché non esistono algoritmi specifici che lo risolvano in modo isolato. Di solito, risolverlo comporta affrontare il secondo o il terzo problema, da cui si ricava una soluzione al caso specifico.
+
+Infatti, immaginate di voler trovare il percorso più breve tra due città, come Milano e Torino. Se conoscete la topologia geografica dell'Italia, potete facilmente escludere percorsi che passano per città fuori strada, come Roma o Palermo. Tuttavia, in assenza di conoscenze geografiche, ma disponendo solo di una tabella di distanze tra città, diventa complesso stabilire quali percorsi scartare senza calcolare esplicitamente le possibilità. Questa mancanza di informazioni sulla struttura complessiva del grafo rende difficile sviluppare un algoritmo diretto per il primo problema.  
+Ecco perché ci concentriamo sugli altri due problemi: risolvendo uno di questi, il primo si risolve come caso particolare.
+
+\begin{note}
+    \textbf{Nota bene}: il problema del commesso viaggiatore è diverso. Esso richiede di partire da un vertice, visitare tutti gli altri e tornare al punto di partenza, minimizzando il costo totale del percorso.
+\end{note}
+
+\noindent Alcune applicazioni dei problemi di cammini minimi sono:
+\begin{itemize}
+    \item \textbf{Distanze stradali}: Determinare i percorsi più brevi tra località, basandosi su distanza, tempo di viaggio o altri parametri.  
+    \item \textbf{Costi di viaggio}: Minimizzare il tempo di percorrenza, il consumo di carburante, il costo del pedaggio, ecc.  
+    \item \textbf{Navigatori}: Calcolare percorsi in tempo reale, tenendo conto di condizioni come traffico o incidenti.  
+    \item \textbf{Reti di trasporti}: Ottimizzare i tempi e i costi di trasporto per merci o persone su reti stradali, ferroviarie o aeree.
+    \item \textbf{Affidabilità}: Per ambulanze, pompieri o altri mezzi di soccorso, è fondamentale conoscere non solo il percorso ottimale, ma anche alternative rapide in caso di imprevisti. Versioni specializzate del problema forniscono cammini multipli in ordine di priorità.  
+    \item \textbf{Configurazioni di problemi complessi}: Alcuni problemi possono essere modellati come grafi in cui i vertici rappresentano configurazioni e gli archi rappresentano transizioni. 
+    \begin{itemize}
+        \item Ad esempio nel \textbf{cubo di Rubik}, ogni configurazione del cubo è un vertice del grafo, e una mossa rappresenta un arco. Il problema diventa trovare il cammino minimo (il numero minimo di mosse) dalla configurazione iniziale a quella finale risolta. Qui, il grafo è non pesato, ma può essere pensato come un grafo con pesi unitari sugli archi.
+        \item Un altro esempio è il \textbf{problema del lupo, della capra e dei cavoli}: un contadino deve trasportare un lupo, una capra e un cavolo da una sponda all'altra di un fiume, utilizzando una barca che può trasportare solo lui e un altro oggetto alla volta. Tuttavia, ci sono delle restrizioni:  
+        \begin{itemize}
+            \item Il lupo non può essere lasciato da solo con la capra (la mangerebbe).  
+            \item La capra non può essere lasciata da sola con il cavolo (lo mangerebbe). 
+        \end{itemize}
+        \noindent Questo problema può essere modellato come un grafo, dove ogni configurazione (chi si trova su ogni sponda) è un vertice. Gli archi rappresentano le transizioni legali tra configurazioni.  
+        Una soluzione al problema è un cammino minimo nel grafo, che porta dalla configurazione iniziale (tutti su una sponda) a quella finale (tutti sull'altra sponda).
+    \end{itemize}
+\end{itemize}
+
+\section{Cammino Minimo tra ogni coppia di vertici}
+
+\subsection{Algoritmo di Floyd \& Warshall}
+L'\textbf{algoritmo di Floyd \& Warshall} è una soluzione classica al problema del calcolo dei cammini minimi tra tutte le coppie di vertici in un grafo pesato.
+
+Per semplicità, numeriamo i vertici del grafo da $1$ a $n$:  
+$$
+V = \{v_1, v_2, \dots, v_n\}
+$$  
+In questo modo possiamo rappresentare le distanze tra i vertici utilizzando una matrice $D$, dove l'elemento $d_{ij}$ rappresenta il peso (o la lunghezza) del cammino minimo tra il vertice $v_i$ e il vertice $v_j$.  
+L'obiettivo è calcolare questa matrice $D$.
+
+I vertici del grafo sono numerati da $ 1 $ a $ n $. Utilizziamo la programmazione dinamica, costruendo la soluzione in modo incrementale attraverso sottoproblemi. Definiamo un parametro $ k $ che varia da $ 0 $ a $ n $ e consideriamo il seguente problema, che chiameremo $ P(k) $.
+
+\begin{attention}
+\textbf{Problema $ P(k) $}: Determinare il cammino minimo da un vertice $ v_i $ a un vertice $ v_j $, con il \textit{vincolo} che i vertici intermedi attraversati abbiano un indice al massimo pari a $ k $. Denotiamo questa distanza vincolata come $ d_{ij}^{(k)} $.
+\end{attention}
+
+\noindent Vediamo ora i casi estremi:
+\begin{itemize}
+    \item \textbf{Caso $ k = 0 $}:
+
+    \noindent Non è consentito utilizzare alcun vertice intermedio. La distanza $ d_{ij}^{(0)} $ è quindi semplicemente la distanza diretta tra $ v_i $ e $ v_j $, o infinita se non esiste un arco diretto tra i due.
+
+    \item \textbf{Caso $ k = n $}:
+
+    \noindent Tutti i vertici sono utilizzabili come intermedi. In questo caso, non ci sono restrizioni sul passaggio attraverso i vertici intermedi, quindi possiamo calcolare il cammino minimo tra $ v_i $ e $ v_j $ senza alcun vincolo.
+\end{itemize}
+
+\begin{note}
+    \textbf{Ricorda}: È fondamentale capire che il vincolo del problema riguarda \textbf{l'indice dei vertici intermedi}, non il loro numero. In altre parole, non stiamo limitando la quantità di vertici intermedi che il cammino può attraversare, ma stiamo specificando che questi vertici devono avere un indice minore o uguale a $ k $. Confondere questi concetti porta a fraintendimenti sull'algoritmo e sulla natura del problema.
+\end{note}
+
+\noindent Daremo una soluzione incrementale, partendo dal caso semplice $k = 0$ per poi aumentare gradualmente $k$. 
+
+\medskip
+\noindent Quando $ k = 0 $, non è consentito utilizzare vertici intermedi nei cammini. In altre parole, è possibile passare da $v_i$ a $v_j$ solo se esiste un arco diretto da $v_i$ a $v_j$ oppure $v_i$ coincide con $v_j$.
+
+La distanza minima $ d_{ij}^{(0)} $ è quindi definita come segue:
+$$
+d_{ij}^{(0)} = 
+\begin{cases} 
+    \omega(v_i, v_j) & \text{se } (v_i, v_j) \in E \text{ e } i \neq j, \\
+    0 & \text{se } i = j, \\
+    \infty & \text{altrimenti.}
+\end{cases}
+$$
+
+\medskip
+\noindent Per $ k > 0 $, si calcola $ d_{ij}^{(k)} $ utilizzando i risultati già ottenuti per i valori $ k-1 $. L'idea è di determinare se conviene:
+\begin{itemize}
+    \item Mantenere la distanza minima calcolata senza passare attraverso $ v_k $, ossia $ d_{ij}^{(k-1)} $.
+    \item Oppure passare attraverso $ v_k $, calcolando il costo del cammino che va da $ v_i $ a $ v_j $ passando per $ v_k $ come: $$d_{ik}^{(k-1)} + d_{kj}^{(k-1)}$$
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img21.jpg}
+    \end{figure}
+\end{itemize}
+\noindent La distanza minima $ d_{ij}^{(k)} $ viene quindi aggiornata scegliendo l'opzione con il costo minore:
+$$
+d_{ij}^{(k)} = \min \big\{ d_{ij}^{(k-1)}, d_{ik}^{(k-1)} + d_{kj}^{(k-1)} \big\}.
+$$
+
+\medskip
+\noindent Riscriviamo quando detto sottoforma di algoritmo:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{FloydWarshall (grafo pesato $G=(V,E,\omega)$) $\rightarrow$ matrice distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun arco. 
+\;Il grafo non deve contenere cicli di peso negativo}\;
+Siano $D_0, ..., D_n$ matrici $n\times n$\;
+\;
+\tcp{Calcolo delle $D_0$}
+\For{$i\leftarrow 1$ \KwTo $n$}{
+    \For{$j \leftarrow 1$ \KwTo $n$}{
+        \lIf{$i=j$}{$D_0[i,j] \leftarrow 0$}
+        \lElseIf{$(v_i, v_j)\in E$}{$D_0[i,j] \leftarrow \omega(v_i,v_j)$}
+        \lElse{$D_0[i,j]\leftarrow \infty$}
+    }
+}\;
+
+\tcp{Calcolo delle $D_k$}
+\For{$k\leftarrow 1$ \KwTo $n$}{
+    \For{$i\leftarrow 1$ \KwTo $n$}{
+        \For{$j \leftarrow 1$ \KwTo $n$}{
+            \eIf{$ D_{k-1}[i,k] + D_{k-1}[k,j] < D_{k-1}[i,j]$}{
+                $D_k[i,j] \leftarrow D_{k-1}[i,k] + D_{k-1}[k,j]$
+            }{$D_k[i,j] \leftarrow D_{k-1}[i,j]$}
+        }
+    }
+}
+
+\Return{$D_n$}
+}
+\caption{Calcolo della lunghezza dei cammini minimi tra ogni coppia di vertici su $n$ matrici\label{alg:FloydWarshall_1}}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Nota bene}: L'algoritmo prevede di aggiornare iterativamente le matrici delle distanze per ogni valore di $ k $, partendo da $ k = 0 $ fino a $ k = n $. È quindi fondamentale che \textbf{il ciclo esterno sia su $ k $}, dato che ciascun passaggio incrementale utilizza i risultati del livello precedente.
+\end{note}
+
+\begin{note}
+    \textbf{Ricorda}: la matrice dei pesi assomiglia alla matrice $D_0$. Infatti, se la matrice $D_{0}$ ha sulla diagonale tutti i valori pari a zero, poiché il costo per rimanere sullo stesso vertice è nullo, la matrice dei pesi, che mostra l'esistenza di un arco, presenta degli infiniti nella diagonale.
+\end{note}
+
+\noindent Analizziamo la complessità dell'algoritmo.
+
+\medskip
+\noindent Per quanto riguarda la complessità temporale, l'inizializzazione della matrice di partenza richiede $ n^2 $ operazioni, perché occorre eseguire un ciclo esterno di $ n $ iterazioni (per le righe) e un ciclo interno di $ n $ iterazioni (per le colonne). Ogni operazione, come confronto o assegnamento, costa $ O(1) $. Pertanto, il costo dell'inizializzazione è $ O(n^2) $. 
+
+Durante il riempimento iterativo, sono presenti tre cicli:
+\begin{itemize}
+    \item Ciclo esterno su $ k $ ($ n $ iterazioni).
+    \item Ciclo intermedio su $ i $ ($ n $ iterazioni).
+    \item Ciclo interno su $ j $ ($ n $ iterazioni).
+\end{itemize}
+\noindent Il numero totale di iterazioni è $ n^3 $, con un costo costante per ogni operazione (somma e confronto). Quindi, il costo del riempimento è $ O(n^3) $.
+
+Dunque, la complessità complessiva dell'algoritmo è dominata dal riempimento, quindi è $ O(n^3) $.
+
+\medskip
+\noindent Per la complessità spaziale, ogni matrice ha $ n^2 $ elementi, e se si mantiene una matrice distinta per ogni valore di $ k $, sono necessarie $ n + 1 $ matrici. Lo spazio totale richiesto è quindi $ O(n^3) $.  
+
+\begin{example}
+    Ad esempio, consideriamo il seguente grafo:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img22.jpg}
+    \end{figure}
+
+    \noindent La rappresentazione del grafo mediante matrice dei pesi è la seguente:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img23.jpg}
+    \end{figure}
+
+    \noindent Questa matrice indica i pesi degli archi diretti tra i vertici. Ad esempio:
+    \begin{itemize}
+        \item \textbf{Prima riga}: Da $ v_1 $ si può andare solo a $ v_2 $ con un peso di 5.
+        \item \textbf{Seconda riga}: Da $ v_2 $ si può andare a $ v_3 $ con peso 7 e a $ v_4 $ con peso 4.
+        \item \textbf{Terza riga}: Da $ v_3 $ si può andare a $ v_2 $ con peso 1.
+        \item \textbf{Quarta riga}: Da $ v_4 $ partono due archi, uno verso $ v_1 $ con peso 2 e uno verso $ v_3 $ con peso 2.
+    \end{itemize}
+
+    \noindent La matrice delle distanze iniziali $ D^{(0)} $ risultante è la seguente:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img24.jpg}
+    \end{figure}
+
+    \noindent Dopo l'esecuzione dell'algoritmo, otteniamo le matrici aggiornate $ D^{(1)}, D^{(2)}, \dots, D^{(n)} $:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=15cm]{Capitoli/Cammini Minimi/images/img27.jpg}
+    \end{figure}
+
+    \medskip
+    \noindent Vediamo alcuni esempi significativi.
+    \begin{itemize}
+        \item \textbf{Matrice $ D_{1}$}: Valore $ 7 $ in posizione $ (4,2) $.
+        
+        Questo valore rappresenta il costo di un cammino da $ v_4 $ a $ v_2 $ nel primo passo dell'algoritmo. In $ D_{0} $, il costo era $ \infty $, quindi non c'era un cammino diretto tra $ v_4 $ e $ v_2 $.  Adesso, è possibile passare attraverso $ v_1 $: 
+        \begin{itemize}
+            \item Da $ v_4 $ a $ v_1 $: costo $ 2 $.
+            \item Da $ v_1 $ a $ v_2 $: costo $ 5 $.
+        \end{itemize}
+        \noindent Quindi, la somma è: $ 2 + 5 = 7 $.  
+
+        \item \textbf{Matrice $ D_{2}$}: Valore $ 12 $ in posizione $ (1,3) $
+        
+        Questo valore indica un cammino da $ v_1 $ a $ v_3 $. In $D_{1} $, il costo era $ \infty $. Adesso, è possibile passare attraverso $ v_2 $, quindi:  
+        \begin{itemize}
+            \item Da $ v_1 $ a $ v_2 $: costo $ 5 $.  
+            \item Da $ v_2 $ a $ v_3 $: costo $ 7 $.  
+        \end{itemize}
+        \noindent Dunque, la somma è: $ 5 + 7 = 12 $.  
+
+        \item \textbf{Matrice $ D_{4} $}: Valore $ 11 $ in posizione $ (1,3) $
+        
+        Questo valore indica che un cammino da $ v_1 $ a $ v_3 $ è stato ulteriormente migliorato.  Infatti, in $ D_{3} $, il costo era $ 12 $. Adesso è possibile passare attraverso $ v_4 $:  
+        \begin{itemize}
+            \item Da $ v_1 $ a $ v_4 $: costo $ 9 $.  
+            \item Da $ v_4 $ a $ v_3 $: costo $ 2 $.  
+        \end{itemize}
+        \noindent Quindi, la somma risulta: $ 9 + 2 = 11 $. Questo percorso è migliore rispetto a quello precedente ($ 11 < 12 $).
+
+        \item \textbf{Matrice $ D_{4}$}: Valore $ 1 $ in posizione $ (3,2) $
+        
+        Questo valore rimane invariato rispetto alle iterazioni precedenti. Infatti, il costo diretto da $ v_3 $ a $ v_2 $ è $ 1 $, che è già il minimo. Passare attraverso $ v_4 $ non migliora la situazione:  
+        \begin{itemize}
+            \item Da $ v_3 $ a $ v_4 $: costo $ 5 $.  
+            \item Da $ v_4 $ a $ v_2 $: costo $ 3 $.  
+        \end{itemize}
+        \noindent La somma risulta: $ 5 + 3 = 8 $, che è maggiore di $ 1 $.  
+    
+    \end{itemize}
+\end{example}
+
+\subsubsection{Miglioramenti nello spazio}
+Torniamo alla questione dello spazio utilizzato dall'algoritmo. Come abbiamo già detto, il costo spaziale è $ O(n^3) $, ma possiamo fare delle ottimizzazioni significative.
+
+\begin{note}
+    \textbf{Nota bene}: non possiamo scendere sotto $ O(n^2) $, poiché la matrice di output delle distanze ha dimensione $ n \times n $.
+\end{note}
+
+\noindent Consideriamo la formula di aggiornamento:
+$$
+d_{ij}^{(k)} = \min \{d_{ij}^{(k-1)}, d_{ik}^{(k-1)} + d_{kj}^{(k-1)}\}.
+$$
+
+\noindent L'idea originale prevedeva l'uso di più matrici $ D_{0}, D_{1}, \dots, D_{n} $ per evitare di "sporcare" i dati del passo precedente. Tuttavia, possiamo dimostrare che non è necessario mantenere tutte queste matrici.
+
+Infatti, consideriamo due casi:
+\begin{itemize}
+    \item \textbf{Caso $ j = k$} (Calcolo di $ d_{ik}^{(k)} $)
+    
+    Se prendiamo la formula precedente e imponiamo $ j = k $, otteniamo:
+    $$
+    d_{ik}^{(k)} = \min \{d_{ik}^{(k-1)}, d_{ik}^{(k-1)} + d_{kk}^{(k-1)}\}.
+    $$
+    Ma $ d_{kk}^{(k-1)} $, che rappresenta il costo di andare da $ k $ a $ k $ passando per vertici con indice fino a $ k-1 $, è sempre $ 0 $, poiché non è possibile avere un costo maggiore per rimanere sullo stesso nodo, che già dalla partenza un costo pari a $0$. Quindi:
+    $$
+    d_{ik}^{(k)} = \min \{d_{ik}^{(k-1)}, d_{ik}^{(k-1)}\} = d_{ik}^{(k-1)}.
+    $$
+    In altre parole, l'elemento $ d_{ik}^{(k)} $ rimane invariato.
+
+    \item \textbf{Caso $ i = k $} (Calcolo di $ d_{kj}^{(k)} $)
+    Analogamente, imponendo $ i = k $, abbiamo:
+    $$
+    d_{kj}^{(k)} = \min \{d_{kj}^{(k-1)}, d_{kk}^{(k-1)} + d_{kj}^{(k-1)}\}.
+    $$
+
+    Poiché $ d_{kk}^{(k-1)} = 0 $, questo si semplifica a:
+    $$
+    d_{kj}^{(k)} = \min \{d_{kj}^{(k-1)}, d_{kj}^{(k-1)}\} = d_{kj}^{(k-1)}.
+    $$
+
+    Anche in questo caso, l'elemento $ d_{kj}^{(k)} $ non cambia.
+    
+\end{itemize}
+
+\noindent Dunque, gli elementi $ d_{ik}^{(k)} $ e $ d_{kj}^{(k)} $ rimangono invariati. Ciò significa che possiamo calcolare i valori $ d_{ij}^{(k)} $ utilizzando direttamente i dati già aggiornati nella stessa matrice $ D $, senza rischiare di compromettere il calcolo.
+
+In altre parole, il valore aggiornato della matrice $ D $ può essere sovrascritto direttamente durante l'algoritmo senza introdurre errori, perché:
+$$
+D_{k-1}[i, k] + D_{k-1}[k, j] = D_k[i, k] + D_k[k, j].
+$$
+
+\medskip
+\noindent Possiamo quindi riscrivere l'algoritmo in modo da utilizzare un'\textbf{unica matrice $ D $}. Ogni volta che aggiorniamo un elemento della matrice, il nuovo valore è calcolato utilizzando dati che sono già stati consolidati e che non vengono alterati in modo improprio.
+
+Questo approccio riduce il costo spaziale da $ O(n^3) $ a $ O(n^2) $, mantenendo invariata la complessità temporale $ O(n^3) $.
+
+\medskip
+\noindent L'algoritmo viene riscritto in questo modo:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{FloydWarshall (grafo pesato $G=(V,E,\omega)$) $\rightarrow$ matrice distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun arco. 
+\;Il grafo non deve contenere cicli di peso negativo}\;
+Sia $D$ una matrice $n\times n$, con $V=\{v_1, v_2,\dots, v_n\}$\;
+\;
+\tcp{Per ogni coppia di vertici, calcola la minima lunghezza di un cammino}
+\tcp{che li congiunge, senza passare per vertici intermedi}
+\tcp{(pertanto il cammino è formato da un singolo vertice o un singolo arco)}
+\For{$i\leftarrow 1$ \KwTo $n$}{
+    \For{$j \leftarrow 1$ \KwTo $n$}{
+        \lIf{$i=j$}{$D[i,j] \leftarrow 0$}
+        \lElseIf{$(v_i, v_j)\in E$}{$D[i,j] \leftarrow \omega(v_i,v_j)$}
+        \lElse{$D[i,j]\leftarrow \infty$}
+    }
+}\;
+
+\For{$k\leftarrow 1$ \KwTo $n$}{
+    \tcp{per ogni coppia di vertici, calcola la minima lunghezza di un cammino}
+    \tcp{che li congiunge i cui vertici intermedi appartengono a $\{v_1, v_2, \dots, v_k\}$}
+    \tcp{cioè hanno indice $\leq k$}
+    \For{$i\leftarrow 1$ \KwTo $n$}{
+        \For{$j \leftarrow 1$ \KwTo $n$}{
+            \If{$D[i,k]+D[k,j] < D[i,j]$}{
+                $D[i,j]\leftarrow D[i,k]+D[k,j]$
+            }
+        }
+    }
+}
+
+\Return{$D$}
+}
+\caption{Calcolo della lunghezza dei cammini minimi tra ogni coppia di vertici\label{alg:FloydWarshall_2}}
+\end{algorithm}
+
+\noindent Sebbene abbiamo ridotto lo spazio a $O(n^2)$, per grafi molto più grandi può risultare ostico utilizzare questo algoritmo. Infatti, in questi casi, vengono utilizzate altre tecniche.
+
+\subsubsection{Recupero del cammino minimo}
+Generalmente nei problemi di programmazione dinamica, è comune avere una struttura dati, come una tabella o una matrice, per memorizzare i risultati intermedi. In questo caso, utilizziamo la matrice $D$ per calcolare le distanze minime. Tuttavia, per facilitare la ricostruzione dei cammini minimi, conviene introdurre una matrice ausiliaria $P$.
+
+Alla fine dell'algoritmo, $ P[i][j] $ conterrà il più grande indice del vertice intermedio presente nel cammino minimo tra $ v_i $ e $ v_j $. Se non esiste un cammino intermedio, il valore rimarrà invariato o vuoto. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{Capitoli/Cammini Minimi/images/img28.jpg}
+\end{figure}
+\noindent Durante l'algoritmo di Floyd \& Warshall, quando si aggiorna $ D[i][j] $, $ P[i][j] $ viene modificato per indicare il vertice $k$ che ha consentito l'aggiornamento della distanza.
+
+\medskip
+\noindent Aggiorniamo l'algoritmo:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{FloydWarshall (grafo pesato $G=(V,E,\omega)$) $\rightarrow$ matrice distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun arco. 
+\;Il grafo non deve contenere cicli di peso negativo}\;
+Sia $D$ e $P$ due matrici $n\times n$, con $V=\{v_1, v_2,\dots, v_n\}$\;
+\;
+\tcp{Per ogni coppia di vertici, calcola la minima lunghezza di un cammino}
+\tcp{che li congiunge, senza passare per vertici intermedi}
+\tcp{(pertanto il cammino è formato da un singolo vertice o un singolo arco)}
+\For{$i\leftarrow 1$ \KwTo $n$}{
+    \For{$j \leftarrow 1$ \KwTo $n$}{
+        $P[i,j] \leftarrow 0$\;
+        \lIf{$i=j$}{$D[i,j] \leftarrow 0$}
+        \ElseIf{$(v_i, v_j)\in E$}{
+        $D[i,j] \leftarrow \omega(v_i,v_j)$\;
+        $P[i,j]\leftarrow i$
+        }
+        \lElse{$D[i,j]\leftarrow \infty$}
+    }
+}\;
+
+\For{$k\leftarrow 1$ \KwTo $n$}{
+    \tcp{per ogni coppia di vertici, calcola la minima lunghezza di un cammino}
+    \tcp{che li congiunge i cui vertici intermedi appartengono a $\{v_1, v_2, \dots, v_k\}$}
+    \tcp{cioè hanno indice $\leq k$}
+    \tcp{La matrice $P$ tiene traccia dell'indice del penultimo vertice}
+    \tcp{lungo tale cammino minimo}
+    \For{$i\leftarrow 1$ \KwTo $n$}{
+        \For{$j \leftarrow 1$ \KwTo $n$}{
+            \If{$D[i,k]+D[k,j] < D[i,j]$}{
+                $D[i,j]\leftarrow D[i,k]+D[k,j]$\;
+                $P[i,j]\leftarrow P[k,j]$
+            }
+        }
+    }
+}
+
+\Return{$D$}
+}
+\caption{Calcolo della lunghezza dei cammini minimi tra ogni coppia di vertici tenendo traccia di informazioni sui vertici intermedi\label{alg:FloydWarshall_3}}
+\end{algorithm}
+
+\noindent Al passo iniziale dell'algoritmo (passo zero), è vietato passare per vertici intermedi. Pertanto, inizializziamo la matrice $ P $ ponendo $ P[i][j] = 0 $ per tutte le coppie $ (i, j) $. Questo indica che non ci sono vertici intermedi tra $ v_i $ e $ v_j $, e l'indice massimo è zero.
+
+Successivamente, durante l'algoritmo, ogni volta che verifichiamo che un cammino che passa per il vertice $ k $ è migliore del cammino diretto tra $ v_i $ e $ v_j $, registriamo $ k $ nella matrice $ P[i][j] $. In altre parole: se la strada $ D[i][j] $ passando per $ k $ è più corta, allora $ P[i][j] $ viene aggiornato con $ k $.
+
+Al termine dell'algoritmo, la matrice $ P $ consente di ricostruire i cammini minimi.
+
+\begin{example}
+    Consideriamo un esempio con la matrice finale $ D $:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=15cm]{Capitoli/Cammini Minimi/images/img29.jpg}
+    \end{figure}
+
+    \noindent E la matrice $ P $:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img30.jpg}
+    \end{figure}
+
+    \noindent Trattiamo il cammino che va da $ v_1 $ a $ v_3 $: la matrice $ D $ indica che il costo di questo cammino è $ 11 $.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Cammini Minimi/images/img31.jpg}
+    \end{figure}
+
+    \begin{itemize}
+        \item Individuiamo il vertice intermedio massimo, consultando la matrice $ P $ e notiamo che il cammino minimo da $ v_1 $ a $ v_3 $ passa per il vertice $ v_4 $:
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Cammini Minimi/images/img32.jpg}
+        \end{figure}
+
+        \item Trattiamo il cammino che va da $ v_1 $ a $ v_4 $. Consultando $ P $, vediamo che il cammino passa per $ v_2 $:
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Cammini Minimi/images/img33.jpg}
+        \end{figure}
+        \noindent Verificando $ P[1,2] $, troviamo $ 0 $, che indica che $ v_1 $ e $ v_2 $ sono direttamente collegati da un arco.
+
+        \item Trattiamo il cammino che va da $ v_2 $ a $ v_4 $: consultando $ P[2, 4] $, notiamo che $ v_2 $ e $ v_4 $ sono direttamente collegati da un arco.
+        \item Trattiamo il cammino che va da $ v_4 $ a $ v_3 $: consultando $ P[4, 3] $, troviamo $ 0 $, che indica che $ v_4 $ e $ v_3 $ sono direttamente collegati.
+    \end{itemize}
+
+    \noindent Quindi, abbiamo ricostruito il cammino $ v_1 \to v_2 \to v_4 \to v_3 $. Verifichiamo i costi degli archi:
+    $$
+    \omega(v_1, v_2) + \omega(v_2, v_4) + \omega(v_4, v_3) = 5 + 4 + 2 = 11
+    $$
+    Questo corrisponde al costo indicato nella matrice $ D $.
+    
+\end{example}
+
+\begin{exercise}
+    Scrivete una funzione che, dati due vertici, ricostruisca un cammino a partire dalla matrice $P$, utilizzando questa tecnica.
+
+    \medskip
+    \noindent \textbf{Soluzione}: 
+    
+    \noindent Data la matrice $P$ costruita dal Codice \ref{alg:FloydWarshall_3}, il cammino minimo da $v_i$ a $v_j$ può essere ottenuto a ritroso.
+
+    \begin{algorithm}[H]
+    \SetAlgoNoLine
+    \SetAlgorithmName{Codice}{}
+    
+    \Func{CalcolaCammino(Matrice $P$, $v_i,v_j\in V$) $\rightarrow$ sequenza di vertici}{
+    \SetAlgoVlined
+        $j_0 \leftarrow j$\;
+        $h \leftarrow 0$\;
+        \While{$j\ne i$}{
+            $h\leftarrow h+1$\;
+            $j_h \leftarrow P[i,j_{h-1}]$
+        }
+
+        \Return{$(v_{j_h}, v_{j_{h-1}}, \dots, v_{j_1}, v_{j_0})$}
+    }
+    \caption{Calcolo dei cammini minimi da $v_i$ a $v_j$ a partire dalla matrice $P$ ottenuta mediante l'algoritmo di Floyd \& Warshall (Codice \ref{alg:FloydWarshall_3})
+    \label{alg:calcolaCamminoFloyd}}
+    \end{algorithm}
+
+    \noindent L'ultimo vertice è $v_j$ (il suo indice $j$ è indicato con $j_0$), il vertice che lo precede ha indice $P[i,j]$ (indicato con $j_1$), quello che lo precede ancora ha indice $P[i,j_1]$ (indicato con $j_2$), e così via, sino ad arrivare al vertice $v_i$. La sequenza $(v_{j_h}, v_{j_{h-1}}, \dots, v_{j_1}, v_{j_0})$ è il cammino minimo (dove $j_h = i$ è l'indice dell'ultimo vertice ottenuto procedendo a ritroso). Nel caso particolare $i = j$ il cammino è costituito solo dal vertice $v_i$.
+    
+\end{exercise}
+
+\subsubsection{Cicli negativi}
+Un altro punto importante riguarda i \textbf{cicli negativi}. Immaginate una rete autostradale, con varie stazioni e autostrade tra di esse. Supponiamo che venga creata una nuova autostrada, ad esempio tra Milano e Brescia, che però non viene quasi mai utilizzata e ha costi molto alti. Improvvisamente, decidono di offrire uno sconto su questa autostrada: ogni volta che la si percorre, si riceve un buono sconto che può essere utilizzato su un'altra tratta.
+
+
+\begin{example}
+Consideriamo uno scenario, in cui i pedaggi negativi indicano lo sconto che viene concesso, riducendo effettivamente il costo del viaggio:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img34.jpg}
+    \end{figure}
+
+In questo caso, le persone cominciano a percorrere il tragitto da $A$ a $B$, spendono una certa somma, ma, successivamente, ricevono uno sconto di $-4$. A quel punto, decidono di ripetere lo stesso percorso, accumulando sconti all'infinito. In pratica, il costo del viaggio continua a diminuire ogni volta che si percorre la stessa tratta, finché non si accumulano infiniti vantaggi. Questo porterebbe al fallimento del gestore dell'autostrada, poiché il costo complessivo non ha mai una fine e continua a diminuire.
+
+\medskip
+In questo caso, il problema riguarda un \textbf{ciclo negativo}. Se esiste un ciclo negativo, il concetto di cammino minimo diventa irrilevante, perché non c'è mai un minimo: il costo può continuare a scendere all'infinito mentre si percorre ripetutamente il ciclo. 
+
+\medskip
+D'altro canto, se il peso dell'arco negativo fosse, ad esempio, -2, anche in presenza di un ciclo, il costo sarebbe comunque limitato. In questo caso, pur passando attraverso il ciclo, il gestore non fallirebbe mai, perché il costo del cammino non scenderebbe mai all'infinito, ma resterebbe comunque sostenibile. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img35.jpg}
+    \end{figure}
+
+\end{example}
+
+\noindent Questo esempio ci mostra come i pesi negativi possano influire sul problema dei cammini minimi. Se ci sono cicli negativi, il problema è \textbf{malposto}. 
+
+Per quanto riguarda l'algoritmo di Floyd \& Warshall, come abbiamo visto, se ci sono cicli negativi, la proprietà del cammino semplice non vale più. In altre parole, in presenza di cicli negativi, non possiamo garantire l'esistenza di un cammino minimo semplice (senza vertici ripetuti). Tuttavia, l'algoritmo di Floyd \& Warshall funziona correttamente anche con pesi negativi, a condizione che non ci siano cicli di peso negativo.
+
+%-- Lezione 30 --%
+\section{Cammini minimi da un vertice $ s $ a tutti gli altri}
+Ci focalizziamo sul problema di determinare i cammini minimi da un vertice sorgente $ s $ verso tutti gli altri vertici del grafo. Per comprendere meglio l'idea alla base dell'algoritmo, partiamo con un esempio semplice. Consideriamo il seguente grafo:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Cammini Minimi/images/img36.jpg}
+\end{figure}
+
+\noindent Supponiamo che un virus parta dal vertice $ A $. Questo virus si propaga lungo gli archi del grafo, percorrendo un arco ad ogni passo. Ci chiediamo: \textbf{in quanti passi al massimo il virus può raggiungere ogni vertice del grafo?}
+
+Inizialmente, il virus è al vertice $ A $. Questo raggiunge i vertici direttamente collegati a $ A $, cioè $ B $ ed $ E $. Da $ B $ ed $ E $, il virus si propaga ulteriormente e raggiunge $ C $ ed $ F $. Anche se $ B $ potrebbe ritornare a $ E $, quest'ultimo è già stato raggiunto. Infine, il virus raggiunge il vertice $ D $, il punto più lontano da $ A $.
+
+Determiniamo il numero massimo di passi necessari affinché il virus, partendo dalla sorgente, si propaghi a tutti i vertici del grafo. La stima più precisa è $ n - 1 $, perché, per raggiungere un vertice a partire da un altro nel minor numero di passi, non è necessario passare due volte per lo stesso vertice. Nel caso peggiore, infatti, il grafo potrebbe essere un \textbf{cammino semplice}, in cui tutti i vertici appaiono una sola volta e ciascun arco è percorso esattamente una volta. 
+Quindi, un cammino semplice visita $ n $ vertici e al massimo $ n - 1 $ archi. Nei successivi $ n - 1 $ passi, si visitano i restanti vertici, percorrendo tutti gli archi una volta.
+
+\subsection{Algoritmo di Bellman-Ford}
+L'algoritmo di Bellman-Ford è un metodo per determinare il cammino minimo da un vertice sorgente $ s $ a tutti gli altri vertici di un grafo pesato $ G = (V, E) $, con una funzione peso $ w: E \to \mathbb{R} $. L'algoritmo consente di gestire anche pesi negativi, con l'unica ipotesi che il grafo non contenga \textbf{cicli negativi}. 
+
+Come già affermato precedentemente, se il grafo $ G $ è privo di cicli negativi, allora tra ogni coppia di vertici esiste sempre un cammino minimo che è un \textbf{cammino semplice}. Infatti, se un cammino non è semplice (ossia contiene vertici ripetuti), si può eliminare la porzione di cammino tra due vertici ripetuti, ottenendo un nuovo cammino il cui peso non supera quello del precedente.
+
+Per risolvere il problema, è sufficiente considerare cammini che coinvolgano al più $ n $ vertici (e quindi $ n-1 $ archi). Pertanto, per calcolare i cammini minimi dalla sorgente $ s $, è sufficiente esaminare cammini di lunghezza massima $ n-1 $.
+
+\medskip
+\noindent L'algoritmo Bellman-Ford utilizza una strategia basata sulla \textbf{programmazione dinamica}, simile all'approccio dell'algoritmo di Floyd \& Warshall. Tuttavia, esiste una differenza fondamentale: mentre in Floyd \& Warshall il parametro $ k $ rappresenta al massimo indice dei vertici attraversabili, in Bellman-Ford $ k $ indica il \textbf{numero massimo di archi} che un cammino può contenere. Questa distinzione è cruciale: in Bellman-Ford si limita la lunghezza dei cammini in termini di archi, senza imporre restrizioni sui vertici visitati.
+
+In altre parole, per ogni vertice $v$, Bellman-Ford calcola al passo $k$-esimo la lunghezza del cammino minimo dalla sorgente $s$ a $v$, visitando al più $k$ archi, in simboli $d_v^{[k]}$.
+
+\medskip
+\noindent Trattiamo l'algoritmo a partire dalle sue regole induttive:
+\begin{itemize}
+    \item \textbf{Caso base ($ k = 0 $)}
+
+    \noindent Se $ k = 0 $, non è possibile utilizzare archi. L'unico cammino valido è quello che lascia il vertice $ s $ fermo:
+    $$
+    d_v^{[0]} = 
+    \begin{cases} 
+        0 & \text{se } v = s, \\
+        \infty & \text{altrimenti}
+    \end{cases}
+    $$
+
+    \item \textbf{Caso $ k > 0 $ (passo induttivo)}
+
+    \noindent Per calcolare $ d_v^{[k]} $, si considera la possibilità di estendere un cammino con al massimo $ k-1 $ archi aggiungendo un ulteriore arco. Sia $ (u, v) $ un arco del grafo:
+   $$
+   d_v^{[k]} = \min\{d_v^{[k-1]}, d_u^{[k-1]} + \omega(u, v)| u \in V\}
+   $$
+   Questo confronto verifica se un cammino che termina in $ v $ passando per $ u $ e l'arco $ (u, v) $ offre una distanza migliore rispetto a quella già registrata.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img37.jpg}
+    \end{figure}
+    
+\end{itemize}
+\noindent È necessario gestire \textbf{$n$ vettori}, uno per rappresentare le distanze iniziali (quando non si percorrono archi) e gli altri per memorizzare le distanze $d_v^{[k]}$ per ogni valore di $k$ da $1$ fino a $n-1$. Tuttavia, analogamente a quanto osservato nell'algoritmo di Floyd \& Warshall, dove inizialmente si utilizzavano $n$ matrici ma si è successivamente dimostrato possibile ridurne il numero a una sola, anche in questo caso è possibile ottimizzare lo spazio utilizzando un unico vettore. Osserviamo l'algoritmo che raffina quanto detto:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+    
+\Alg{BellmanFord(grafo pesato $G=(V,E,\omega)$, vertice $s$) $\rightarrow$ vettore distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun arco.\;Il grafo non deve contenere cicli di peso negativo.}
+Sia $d$ un vettore con insieme di indici $V$\;
+$d[s] \leftarrow 0$\;
+\lForEach{$v\in V \setminus \{s\}$}{$d[v]\leftarrow \infty$}
+\For{$k\leftarrow 1$ \KwTo $n-1$}{
+    \ForEach{$(u,v) \in E$}{
+        \If{$d[u] + \omega(u,v) < d[v]$}{
+            $d[v]\leftarrow d[u]+\omega(u,v)$
+        }
+    }
+    }
+\Return{$d$}
+
+}
+\caption{Calcolo della lunghezza dei cammini minimi da un vertice $s$ a tutti gli altri
+\label{alg:BellmanFord}}
+\end{algorithm}
+
+\noindent Dopo l'inizializzazione, l'algoritmo esamina iterativamente tutti gli archi, propagando l'informazione sui cammini minimi fino a un massimo di $ n-1 $ iterazioni. Durante ogni iterazione, si verifica se l'aggiunta di un nuovo arco migliora il costo di un cammino. I singoli passi sono detti \textbf{di rilassamento}, perché allentano i vincoli, così da poter individuare soluzioni potenzialmente migliori. Alla fine delle iterazioni, i valori $ d[v] $ contengono le distanze minime dalla sorgente $ s $ a ciascun vertice $ v $.
+
+\begin{example}
+    Consideriamo il grafo illustrato di seguito:  
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img38.jpg}
+    \end{figure}
+
+    \noindent Inizializziamo la sorgente, che supponiamo sia il nodo $ A $. I pesi vengono impostati inizialmente accanto ai nodi:  
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img39.jpg}
+    \end{figure}
+    \noindent Poi si eseguono $ n - 1 $ passi, durante i quali vengono ispezionati gli archi e aggiornati i valori. Nel primo passo, gli archi interessanti sono quelli che partono da $ A $:  
+    \begin{itemize}
+        \item L'arco $ A \to B $: $ 0 + 3 < \infty $, quindi aggiorno $ B $ a 3.
+        \item L'arco $ A \to E $: $ 0 + 1 < \infty $, quindi aggiorno $ E $ a 1.
+    \end{itemize}
+    
+    \noindent Questo è tutto ciò che viene propagato nel primo giro. Nei passi successivi, si ripeteranno alcuni calcoli, ma si vedrà come le informazioni si aggiornano gradualmente: 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img40.jpg}
+    \end{figure}
+
+    \noindent Passando a $ B $:  
+    \begin{itemize}
+        \item $ B \to C $: $ 3 + 5 = 8 < \infty $, quindi aggiorno $ C $ a 8.
+        \item $ B \to D $: $ 3 + 2 = 5 $, ma $ 1 < 5 $, quindi mantengo $ D $ a 1.
+    \end{itemize}
+
+    \noindent Ora esaminiamo $ E $:  
+    \begin{itemize}
+        \item $ E \to C $: $ 1 + 6 = 7 < 8 $, quindi aggiorno $ C $ a 7.
+        \item $ E \to F $: $ 1 + 3 = 4 < \infty $, quindi aggiorno $ F $ a 4.
+    \end{itemize}
+
+    \noindent Al passo successivo, saranno interessanti gli aggiornamenti a partire da $ C $ e $ F $:  
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img45.jpg}
+    \end{figure}
+
+    \noindent Per $ C $:  
+    \begin{itemize}
+        \item $ C \to D $: $ 7 + 2 = 9 < \infty $, quindi aggiorno $ D $ a 9.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img42.jpg}
+    \end{figure}
+
+    \noindent Per $ F $:  
+    \begin{itemize}
+        \item $ F \to C $: $ 4 + 2 = 6 < 7 $, quindi aggiorno $ C $ a 6.
+        \item $ F \to D $: $ 4 + 5 = 9 $, che è uguale a 9, quindi non aggiorno.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img43.jpg}
+    \end{figure}
+
+    \noindent Nell'iterazione successiva, ci saranno ulteriori aggiornamenti da $ C $:  
+    \begin{itemize}
+        \item $ C \to D $: $ 6 + 2 = 8 < 9 $, quindi aggiorno $ D $ a 8.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img44.jpg}
+    \end{figure}
+
+    \noindent In questo modo, applicando questa strategia, si trovano le lunghezze di tutti i cammini minimi dal nodo $ A $ agli altri vertici del grafo. Sebbene l'esecuzione sia stata mostrata esplorando solo gli archi aggiornati, l'algoritmo richiede il controllo di tutti gli archi uscenti dal vertice di riferimento.
+        
+\end{example}
+
+Supponiamo, come al solito, che il grafo abbia $ n $ vertici e $ m $ archi. Analizziamo la rappresentazione più utile per il nostro grafo. Nel modo in cui abbiamo descritto l'algoritmo, per comodità, ci concentriamo su ciò che esce da un vertice. Ad esempio, quando consideriamo un vertice $ B $, è utile sapere quali archi escono da esso. Per questo, una lista di adiacenza o una lista di incidenza può essere una buona scelta.
+
+Tuttavia, nel contesto dell'algoritmo, ciò che conta è propagare le informazioni attraversando tutti gli archi $ n - 1 $ volte, come richiesto dal procedimento. Non è necessario seguire un ordine particolare degli archi; è sufficiente processarli tutti. Perciò, la rappresentazione più semplice ed efficace è una \textbf{lista degli archi}, che permette di iterare direttamente su di essi senza preoccuparsi della struttura dei vertici.
+
+\medskip
+\noindent Utilizzando come rappresentazione la lista di archi, l'algoritmo presenta la seguente complessità:
+\begin{itemize}
+    \item Nel primo ciclo \texttt{foreach}, le operazioni richiedono un tempo costante. Questo ciclo esegue $n - 1$ iterazioni. Quindi, il tempo è $O(n)$
+    \item Il ciclo \texttt{for} successivo esegue anch'esso $n - 1$ iterazioni. All'interno del ciclo, dobbiamo iterare su tutti gli archi, ossia $m$ in totale. Se assumiamo che ciascuna delle operazioni dentro il ciclo costi $O(1)$ (ad esempio, somme, confronti, assegnamenti), il ciclo \texttt{foreach} interno avrà un costo di $O(m)$. Poiché il ciclo esterno viene eseguito $n - 1$ volte, il costo totale diventa $O(m \cdot n)$.
+\end{itemize}
+
+\noindent Pertanto, il tempo complessivo dell'algoritmo è $O(n \cdot m)$.
+
+\begin{note}
+    \textbf{Ricorda}: l'idea iniziale è quella di propagare l'informazione. Durante l'esecuzione dell'algoritmo, propaghiamo i pesi e, passo dopo passo, cerchiamo di ottimizzare i cammini. Dopo $n - 1$ iterazioni, abbiamo propagato tutte le informazioni necessarie.
+
+    Inoltre, questa stessa idea di propagazione dell'informazione, utilizzata dall'algoritmo Bellman-Ford, è alla base di molti altri algoritmi su reti. Ad esempio, nelle reti di comunicazione, i dati vengono trasmessi e propagati in modo simile, trattando le reti come grafi.
+\end{note}
+
+\subsection{Algoritmo di Dijkstra}
+L'algoritmo prende in input un grafo $ G = (V, E) $ con pesi sugli archi $\omega: E \rightarrow \mathbb{R}$, dove i \textbf{pesi sono non negativi}, e un vertice $ s \in V $ da cui partire.
+
+\medskip
+\noindent L'algoritmo di Dijkstra utilizza una \textbf{tecnica \textit{greedy}}. Iniziamo associando a ciascun vertice una distanza, proprio come abbiamo fatto nell'algoritmo precedente. Il passo iniziale è identico a quello del Bellman-Ford: al vertice di partenza $s$ assegnamo una distanza di zero e a tutti gli altri vertici associamo la distanza infinita:
+$$
+d[v] = 
+\begin{cases} 
+    0 & \text{se } v = s, \\
+    \infty & \text{se } v \neq s
+\end{cases}
+$$
+\noindent Dopo questa inizializzazione, l'algoritmo si concentra su un vertice alla volta, scegliendolo secondo una strategia \textit{greedy}. La strategia \textit{greedy} prevede che, inizialmente, tutti i vertici siano candidati. Ad ogni iterazione, l'algoritmo estrae il vertice con la distanza minima tra i candidati. La prima volta, il vertice estratto sarà $ s $.
+Una volta scelto un vertice $ u $, l'algoritmo esplora tutti gli archi uscenti da $ u $, valutando se passando per $ u $ per raggiungere un vertice $ v $ si ottiene un cammino più corto rispetto a quello precedentemente conosciuto. Se la nuova distanza è inferiore a quella già registrata, l'algoritmo aggiorna la distanza del vertice $ v $.
+Una volta che un vertice è stato scelto, la sua distanza diventa definitiva, ovvero non verrà più modificata. La caratteristica della strategia \textit{greedy} è che, una volta fatta una scelta, questa non viene più rimessa in discussione. Il vertice $ u $, quindi, non verrà più estratto.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img46.jpg}
+\end{figure}
+
+\begin{example}
+    Adesso vediamo un esempio pratico dell'algoritmo. Iniziamo con la fase di inizializzazione delle distanze:
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img47.jpg}
+    \end{figure}
+    
+    \noindent A questo punto, tutti i vertici sono candidati. Per indicare il vertice con la distanza minima, usiamo un riquadro blu intorno alla sua distanza. Inizialmente, tutti i vertici sono candidati, quindi nessuno ha il riquadro blu. Ora, scegliamo il vertice con la distanza minima, che è $ A $. Lo selezioniamo, mettendo il riquadro blu intorno alla sua distanza, che diventa definitiva:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img48.jpg}
+    \end{figure}
+    
+    \noindent A questo punto, esploriamo gli archi che escono da $ A $ e aggiorniamo le distanze. Per esempio, l'arco che porta da $ A $ a $ B $ ha peso 3, quindi la distanza di $ B $, che era inizialmente infinito, viene aggiornata a 3, mentre l'arco che porta da $ A $ a $ C $ ha peso 1, quindi la distanza di $ C $ viene aggiornata a 1:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img49.jpg}
+    \end{figure}
+    
+    \noindent Passiamo al passo successivo. Ora, tra i candidati, il vertice con la distanza minima è $ E $, quindi selezioniamo $ E $ e lo rendiamo definitivo:
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img51.jpg}
+    \end{figure}
+
+    \noindent Esploriamo gli archi che escono da $ E $. L'arco che va da $ E $ a $ F $ ha peso 3, quindi la distanza di $ F $ viene aggiornata a 4. L'arco che va da $ E $ a $ C $ ha peso 6, quindi la distanza di $ C $ viene aggiornata a 7:
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img52.jpg}
+    \end{figure}
+
+    \noindent Ora, tra i candidati, il vertice con la distanza minima è $ B $, quindi lo selezioniamo.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img53.jpg}
+    \end{figure}
+
+    Tuttavia non aggiorniamo nessuna distanza, poiché i cammini che partono da $ B $ non migliorano quelli già trovati. Passiamo quindi al prossimo vertice con la distanza minima, che è $ F $:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img55.jpg}
+    \end{figure}
+
+    \noindent Esploriamo gli archi che escono da $ F $. L'arco che va da $ F $ a $ C $ ha peso 2, quindi la distanza di $ C $ viene aggiornata a 6. Inoltre, l'arco che va da $ F $ a $ D $ ha peso 5, quindi la distanza di $ D $ viene aggiornata a 9:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img56.jpg}
+    \end{figure}
+
+    \noindent Infine, selezioniamo $ C $ e esploriamo gli archi che escono da $ C $, aggiornando le distanze. Quando arriviamo a 8, non ci sono più archi da esplorare e l'algoritmo termina.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=6cm]{Capitoli/Cammini Minimi/images/img57.jpg}
+    \end{figure}
+\end{example}
+
+\noindent Introduciamo lo pseudocodice:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Dijkstra (grafo pesato $G=(V,E,\omega)$, vertice $s$) $\rightarrow$ vettore distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun peso\;Il grafo non deve contenere archi di peso negativo}
+Sia $d$ un vettore con insieme di indici $V$\;
+$d[s] \leftarrow 0$\;
+\lForEach{$v\in V \setminus \{s\}$}{$d[v]\leftarrow \infty$}
+$C\leftarrow V$\;
+\While{$C\ne \emptyset$}{
+    $u\leftarrow$ elemento di $C$ con $d[u]$ minima\;
+    $C\leftarrow C\setminus \{u\}$\;
+    \ForEach{$(u,v)\in E$}{
+        \If{$d[u] + \omega(u,v)< d[v]$}{
+            $d[v]\leftarrow d[u] + \omega(u,v)$
+        }
+    }
+}
+\Return{$d$}
+}
+\caption{Algoritmo di Dijkstra\label{alg:Dijkstra}}
+\end{algorithm}
+\smallskip
+
+\noindent I passi sono simili a quelli visti prima, con l'inizializzazione delle distanze e l'implementazione della strategia \textit{greedy}. Ogni volta che selezioniamo un vertice, esploriamo gli archi uscenti da quel vertice, aggiornando le distanze se necessario. Alla fine, l'algoritmo restituisce il vettore delle distanze.
+
+\medskip
+\noindent Abbiamo detto che l'algoritmo di Dijkstra è un algoritmo \textit{greedy}, e sappiamo che, in generale, gli algoritmi \textit{greedy} sono rapidi ed efficienti. Tuttavia, questi algoritmi, sebbene risolvano problemi di ottimizzazione (come il problema dei cammini minimi), non sempre garantiscono la soluzione ottima. Abbiamo visto un esempio di questo con il problema dello zaino, dove un algoritmo \textit{greedy} non trovava la soluzione migliore.
+
+La domanda ora è: \textbf{l'algoritmo di Dijkstra trova la soluzione ottimale per il problema dei cammini minimi?} La risposta è \textbf{sì}, ed è possibile dimostrarlo. 
+
+\begin{theorem}[\textbf{Correttezza dell'algoritmo di Dijkstra}]
+    Dato un grafo $G = (V, E, \omega$) e un vertice $s \in V$ , sia $d$ il vettore restituito dall'algoritmo di Dijkstra (Codice \ref{alg:Dijkstra}). Se la funzione peso $\omega$ associa ad ogni arco un peso non negativo, allora, per ogni vertice $v \in V$ , $d[v]$ è uguale alla lunghezza del cammino minimo da $s$ a $v$.
+\end{theorem}
+
+\begin{proof}
+    La dimostrazione viene fatta per induzione sul numero di iterazioni del ciclo \texttt{while}. Se osserviamo ogni iterazione dell'algoritmo, possiamo dire che quando l'algoritmo esegue una particolare iterazione, l'insieme dei vertici candidati (denotato come $C$) e il vettore delle distanze (denotato come $d$) si trovano in una certa configurazione. In quel momento, per ogni vertice $v$ che è ancora candidato (ovvero in $C$), la distanza $d[v]$ rappresenta la lunghezza del cammino più breve da $s$ a $v$, passando solo attraverso vertici che sono già stati "definitivi" (cioè, già trattati dall'algoritmo), e non attraverso vertici che sono ancora candidati.
+
+    Se prendiamo un vertice $v$ che non è in $C$ (quindi è stato già trattato), possiamo dimostrare che $d[v]$ è effettivamente la lunghezza del cammino più breve da $s$ a $v$. Questo è possibile perché ogni volta che un vertice viene estratto e il suo valore di distanza viene fissato, tutti i vertici precedenti sono già stati trattati e hanno distanze definitive.
+    
+    In altre parole, quando il ciclo \texttt{while} termina e l'insieme $C$ è vuoto:
+    \begin{itemize}
+        \item Per ogni vertice $v$ in $C$: $d[v]$ rappresenta la lunghezza del cammino più breve da $s$ a $v$, passando solo attraverso vertici che sono già stati definiti, ovvero che non sono più in $C$.
+        \item Per ogni vertice $v$ non in $C$: $d[v]$ è la lunghezza del cammino più breve da $s$ a $v$.
+    \end{itemize}
+    
+    \noindent Quindi, l'algoritmo di Dijkstra trova effettivamente la soluzione ottimale per i cammini minimi.
+\end{proof}
+
+\noindent Tuttavia, è importante sottolineare che questa dimostrazione e la correttezza dell'algoritmo sono valide solo nel caso in cui i pesi degli archi siano non negativi. Se i pesi sono negativi, l'algoritmo di Dijkstra non funzionerà correttamente, poiché la proprietà fondamentale di questa dimostrazione non è più valida. In questo caso, l'algoritmo potrebbe produrre una soluzione errata, che non corrisponde ai cammini minimi.
+
+% Scrivere (forse) la proprietà 1 delle note sull'algoritmo di Dijkstra del prof (13-Dijkstra)
+
+% Controllare dimostrazione delle note
+
+\subsubsection{Implementazione}
+Analizziamo come implementare l'algoritmo di Dijkstra. È fondamentale scegliere delle strutture dati appropriate per rappresentare il grafo e per gestire efficientemente l'insieme dei candidati. 
+
+\medskip
+\noindent Osserviamo prima di tutto che il corpo del ciclo principale (ciclo \texttt{while}) viene ripetuto $n$ volte.
+Il ciclo \texttt{foreach} al suo interno deve ispezionare tutti gli archi uscenti dal vertice $u$. Se come rappresentazione del grafo si utilizzasse una lista di archi, ad ogni iterazione del ciclo \texttt{while} occorrerebbe scandire l'intera lista per individuare gli archi uscenti dal vertice $u$ considerato in quell'iterazione.
+Ciò porterebbe complessivamente ad avere $n \cdot m$ iterazioni del ciclo \texttt{foreach}.
+
+Per evitare questo numero di passi, conviene rappresentare il grafo come \textbf{lista di incidenza} (o lista di adiacenza): ad ogni iterazione, accedendo alla lista relativa al vertice $u$ esaminato, si ottengono uno dopo l'altro gli archi uscenti (o i vertici adiacenti), senza incontrare gli altri. In
+questo modo, ogni arco viene considerato una sola volta nell'intera esecuzione dell'algoritmo. In
+altri termini, poiché nelle $n$ iterazioni del ciclo \texttt{while} $u$ assume uno alla volta tutti i valori dei vertici,
+complessivamente saranno esaminate tutte le liste associate ai vertici, la somma delle cui lunghezze è pari al numero di archi, cioè $m$. Dunque, con queste rappresentazioni, il numero complessivo di
+iterazioni del ciclo \texttt{foreach} interno si riduce a $m$.
+
+\medskip
+\noindent Nella prima istruzione nel ciclo principale, ad ogni passo, dobbiamo selezionare un elemento $u$ da $C$ con $d[u]$ minimo. Questo suggerisce l'uso di una struttura dati che consenta di trovare rapidamente l'elemento con priorità minima. Lavorando direttamente sul vettore $d$, ciò richiederebbe $n$ passi ad ogni iterazione per ispezionare
+tutti gli elementi di $d$, con un costo di $n^2$ passi nell'intera esecuzione dell'algoritmo. Come per l'algoritmo di Prim, per ridurre il costo di questa operazione, è utile implementare l'insieme dei candidati $C$ introducendo una \textbf{coda con priorità}, contenente ogni vertice $v$ in $C$ con priorità $d[v]$. In realtà, mantenendo il vettore $d$, sostituiamo l'insieme $C$ con la coda e, nel ciclo principale, ogni vertice $v$ viene inserito nella coda con priorità associata alla distanza iniziale $d[v]$. attraverso l'operazione \texttt{C.insert(v, d[v])}. 
+
+All'interno del ciclo, la scelta del vettore $u$ con $d[u]$ minima e la sua rimozione dall'insieme dei candidati sono effettuate mediante l'operazione \texttt{C.deleteMin()}, che preleva l'elemento con la priorità più bassa. Quando il passo di rilassamento trova un miglioramento nella distanza $d[v]$, è necessario aggiornare sia il vettore $d$ che la priorità del vertice nella coda. L'aggiornamento della chiave di $v$ nella coda viene eseguito tramite il metodo \texttt{C.changeKey(v, d[v])}.
+
+\medskip
+\noindent Lo schema dell'algoritmo relativo a questa implementazione è il seguente:
+
+\smallskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Dijkstra (grafo pesato $G=(V,E,\omega)$, vertice $s$) $\rightarrow$ vettore distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun peso\;Il grafo non deve contenere archi di peso negativo}
+Sia $d$ un vettore con insieme di indici $V$\;
+$d[s] \leftarrow 0$\;
+\lForEach{$v\in V \setminus \{s\}$}{$d[v]\leftarrow \infty$}
+Sia $C$ una coda con priorità inizialmente vuota\;
+\lForEach{$v\in V$}{$C.insert(v,d[v])$}
+\While{$C\ne \emptyset$}{
+    $u\leftarrow C.deleteMin()$\;
+    \ForEach{$(u,v)\in E$}{
+        \If{$d[u] + \omega(u,v)< d[v]$}{
+            $d[v]\leftarrow d[u] + \omega(u,v)$\;
+            $C.changeKey(v,d[v])$
+        }
+    }
+}
+\Return{$d$}
+}
+\caption{Algoritmo di Dijkstra, tramite implementazione con code con priorità\label{alg:Dijkstra(CodePriorità)}}
+\end{algorithm}
+
+\medskip
+\noindent Analizziamo la complessità dell'algoritmo descritto nel Codice \ref{alg:Dijkstra(CodePriorità)}, nel caso di implementazione delle code con priorità mediante \textbf{Min-heap} rappresentato con vettore posizionale e di grafo rappresentato mediante liste di incidenza o liste di adiacenza.
+
+\begin{itemize}
+    \item \textbf{Inizializzazione del vettore $d$}: 
+    
+    \noindent La parte iniziale dell'algoritmo consiste nell'inizializzare il vettore delle distanze \texttt{d}. Questa operazione ha un costo complessivo di $O(n)$, dato che ogni vertice viene inizializzato una sola volta.
+    \item \textbf{Inizializzazione della coda con priorità}: 
+    
+    \noindent La coda con priorità è inizializzata inserendo tutti i vertici con le rispettive priorità. Tuttavia, è possibile ottimizzare questa fase creando direttamente il Min-heap da un array precompilato, che avrà in prima posizione la sorgente $s$ e nelle posizioni restanti i vari vertici. In questo modo, viene ridotto il tempo d'esecuzione, eliminando le continue operazioni di \texttt{insert}. Quindi, l'inizializzazione della coda ha un costo $O(n)$.
+    \item \textbf{Ciclo \texttt{while} (estrazione del minimo e aggiornamenti)}: 
+    
+    \noindent Il ciclo principale dell'algoritmo viene eseguito $n$ volte, una per ogni vertice del grafo. All'interno del ciclo, le operazioni principali sono:
+    \begin{itemize}
+       \item Ogni operazione \texttt{deleteMin} richiede $O(\log n)$. Poiché ne viene eseguita una per ogni vertice, il costo totale di questa operazione è $O(n \log n)$.
+       \item Con la rappresentazione scelta per il grafo, come osservato, il contributo complessivo relativo all'esecuzione dell'intestazione del ciclo \texttt{foreach} interno (individuazione degli archi) è $O(m)$ passi
+       \item Nel caso peggiore, il corpo della selezione interna a tale ciclo \texttt{foreach} viene eseguito per ogni arco, perché ogni arco viene rilassato una sola volta nell'algoritmo (quando il suo vertice di origine viene scelto). Poiché ogni operazione \texttt{changeKey} è svolta in tempo $O(\log n)$, il contributo totale è $O(m\log n)$
+   \end{itemize}
+\end{itemize}
+
+\noindent Sommiamo queste quantità: $
+O(n) + O(n)+ O(n \log n) + O(m) + O(m \log n)
+$. Otteniamo:
+
+
+
+$$O(n\log n) + O(m\log n)$$
+
+\noindent Se il grafo è connesso, $m$ è almeno dello stesso ordine di $n$. Pertanto, il termine dominante è $$O(m \log n)$$, rendendo l'algoritmo molto più efficiente rispetto a Bellman-Ford, che ha una complessità di $O(m\cdot n)$. 
+
+\begin{note}
+    \textbf{Nota bene}: È importante chiarire un punto che potrebbe risultare dubbioso riguardo alla stima del costo per l'operazione \texttt{changeKey} e altre operazioni correlate. Quando abbiamo detto che ogni arco $ (u, v) $ viene analizzato una sola volta, facciamo riferimento a quanto segue:
+    \begin{itemize}
+        \item In ciascuna iterazione del ciclo principale, un vertice $ u $ viene estratto dall'insieme dei candidati (coda con priorità), e successivamente vengono considerati solo gli archi che escono da $ u $. Questo significa che ogni arco viene visitato esattamente una volta nell'intera esecuzione dell'algoritmo. Di conseguenza, le istruzioni interne al ciclo che si occupano di aggiornare le distanze (inclusa l'operazione di \texttt{changeKey}) vengono eseguite esattamente $ m $ volte, dove $ m $ è il numero totale di archi. Quindi, queste operazioni non si moltiplicano per $ n $.
+        \item Nell'algoritmo di Bellman-Ford, in ogni iterazione del ciclo esterno si esamina l'intera lista degli archi del grafo. Questo porta a $ m $ operazioni per ogni iterazione, e il ciclo esterno viene eseguito $ (n - 1) $ volte. Di conseguenza, in Bellman-Ford, ogni arco viene considerato $ m \cdot (n - 1) $ volte, il che spiega la complessità $ O(m \cdot n) $ di quell'algoritmo.
+    \end{itemize}
+
+    \noindent Quindi:
+        \begin{itemize}
+            \item \textbf{Bellman-Ford}: Ogni arco è ispezionato $ (n - 1) $ volte, contribuendo a $ O(m \cdot n) $.
+            \item \textbf{Dijkstra}: Ogni arco è ispezionato esattamente una volta, contribuendo a $ O(m \log n) $ (o meno, a seconda della struttura usata per la coda con priorità).
+        \end{itemize}
+\end{note}
+
+\noindent È possibile ottimizzare ulteriormente l'algoritmo di Dijkstra utilizzando una diversa implementazione della coda con priorità, ossia attraverso gli \textbf{heap di Fibonacci}, già menzionati in relazione all'algoritmo di Prim. Con essi, l'operazione \texttt{changeKey} ha un costo ammortizzato di $O(1)$, a condizione che la priorità venga ridotta, come avviene in Dijkstra e Prim. All'interno di un'iterazione ripetuta $m$ volte, il costo è pari a $O(m)$, 
+
+\medskip
+\noindent Quindi, la somma totale diventa $$O(m + n \log n)$$.
+
+\noindent Se $ m $ è vicino a $ n $, l'implementazione con gli heap di Fibonacci non porta cambiamenti significativi, poiché la complessità rimane dello stesso ordine di grandezza. Se  $ m $ è vicino a $ n^2 $, allora si ottiene un miglioramento sostanziale: invece di una complessità pari a circa $ O(n^2 \log n) $, si riduce a $ O(n^2) $.
+
+\medskip
+\noindent Un altro aspetto interessante riguarda l'uso dell'algoritmo di Dijkstra per \textbf{calcolare le distanze tra tutte le coppie di vertici}. Nonostante Dijkstra e Bellman-Ford determinino le distanze da un singolo vertice sorgente a tutti gli altri, in alternativa all'algoritmo di Floyd \& Warshall, possiamo iterare l'algoritmo di Dijkstra $ n $ volte, cambiando ogni volta il vertice sorgente. In termini di complessità temporale, iterare $ n $ volte l'algoritmo implica un costo totale di $ O(n \cdot m \log n) $ utilizzando l'implementazione con coda a priorità basata su Min-heap, come descritto in precedenza. Questa complessità può essere ulteriormente analizzata considerando la struttura del grafo: il rapporto tra il numero di vertici $ n $ e il numero di archi $ m $ influenzerà l'efficienza complessiva del calcolo.
+
+\subsubsection{Ricavare cammini minimi}
+Una volta calcolate le distanze minime da una sorgente $ s $ verso tutti gli altri vertici, potremmo voler ricostruire i cammini minimi associati a tali distanze. Questo processo richiede ulteriori informazioni oltre alle sole distanze. Per determinare il cammino minimo da $ s $ ad un vertice $v$, possiamo lavorare a ritroso partendo da $v$. 
+
+\medskip
+\noindent Supponiamo di conoscere la distanza minima per raggiungere $ C $, ad esempio $ 6 $. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img57.jpg}
+\end{figure}
+
+\noindent Il nostro obiettivo è raggiungere la sorgente, ossia il vertice $A$. Per individuare il percorso, consideriamo gli archi entranti in $ C $. Se un arco entrante proviene da un vertice $u$ con peso $\omega$, verifichiamo se la relazione $ d[u] + \omega(u,C) = d[C] $ è soddisfatta. Il primo $u$ che soddisfa questa condizione è il vertice $F$, dal momento che $d[F] + \omega(F,C) = 4 + 2 = 6$. Ripetendo il processo a partire da $F$, possiamo risalire fino alla sorgente $A$.
+
+\medskip
+\noindent Utilizzando il vettore delle distanze, è possibile ricostruire a ritroso il cammino minimo. Tuttavia, per farlo \textbf{servono informazioni sugli archi entranti di ciascun vertice}. Nella struttura attualmente in uso, come la lista di adiacenza o la lista di incidenza, è facile accedere agli archi uscenti, ma non altrettanto agli archi entranti. 
+
+\medskip
+\noindent Per affrontare questa limitazione, si può introdurre un metodo alternativo che integri ulteriori informazioni di supporto durante l'esecuzione dell'algoritmo. Questo approccio dovrà consentire di ottenere i dati necessari per ricostruire i cammini senza dover accedere direttamente agli archi entranti, evitando così un costo computazionale elevato.
+
+Introduciamo una struttura di supporto simile a quella utilizzata nell'algoritmo di Floyd \& Warshall, che ci permette di conservare alcune informazioni utili durante l'esecuzione dell'algoritmo. In particolare, utilizziamo un \textbf{vettore dei predecessori} indicizzato sull'insieme dei vertici. Questo vettore registra, per ciascun vertice, il predecessore nel cammino minimo.
+
+\medskip
+\noindent All'inizio, per ogni vertice $ v \in V $, il valore $ pred[v] $ è indefinito. Durante l'esecuzione dell'algoritmo, ogni volta che viene eseguita l'operazione di \textbf{rilassamento} per un arco $(u, v)$, ossia si tenta di passare da $ u $ a $ v $, si verifica se il costo del nuovo percorso è inferiore a quello attualmente registrato. 
+Se il nuovo percorso è più conveniente, oltre ad aggiornare il valore della distanza $ d[v] $, si aggiorna anche $ pred[v] $, indicando che il cammino minimo verso $ v $ passa ora per $ u $. In questo modo, ogni volta che $ d[v] $ viene aggiornato, viene aggiornato anche il predecessore corrispondente.
+
+Di conseguenza, alla fine dell'algoritmo, per ogni vertice $ v \in V $, il valore $ pred[v] $ rappresenta il vertice che lo precede lungo il cammino minimo dalla sorgente a $ v $. Se il rilassamento viene eseguito nuovamente per $ v $, $ pred[v] $ verrà aggiornato di conseguenza per riflettere il nuovo cammino minimo.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Dijkstra (grafo pesato $G=(V,E,\omega)$, vertice $s$) $\rightarrow$ vettore distanze}{
+\SetAlgoVlined
+\tcc{La funzione $\omega$ assegna un peso a ciascun peso\;Il grafo non deve contenere archi di peso negativo}
+Sia $d$ un vettore con insieme di indici $V$\;
+Sia $pred$ un vettore con insieme di indici $V$\;
+$d[s] \leftarrow 0$\;
+\lForEach{$v\in V \setminus \{s\}$}{$d[v]\leftarrow \infty$}
+Sia $C$ una coda con priorità inizialmente vuota\;
+\lForEach{$v\in V$}{$C.insert(v,d[v])$}
+\While{$C\ne \emptyset$}{
+    $u\leftarrow C.deleteMin()$\;
+    \ForEach{$(u,v)\in E$}{
+        \If{$d[u] + \omega(u,v)< d[v]$}{
+            $d[v]\leftarrow d[u] + \omega(u,v)$\;
+            $C.changeKey(v,d[v])$\;
+            $pred[v] \leftarrow u$
+        }
+    }
+}
+\Return{$d$}
+}
+\caption{Calcolo della lunghezza dei cammini minimi da un vertice $s$ a tutti gli
+altri. (Aggiunta vettore predecessori)\label{alg:Dijkstra(vettorePred)}}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Nota bene}: la sorgente non ha predecessori
+\end{note}
+
+\noindent Proviamo a esaminare un esempio che include l'uso del vettore dei predecessori. 
+\begin{example}
+    
+
+    All'inizio, tutte le distanze sono impostate a infinito, tranne quella della sorgente, che è zero. Se scegliamo una sorgente diversa, i risultati cambieranno.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=9cm]{Capitoli/Cammini Minimi/images/img58.jpg}
+    \end{figure}
+    
+    Selezioniamo il vertice con distanza minima, che inizialmente è la sorgente. Questo valore diventa definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img59.jpg}
+    \end{figure}
+    
+    \noindent Controlliamo gli archi uscenti dalla sorgente:
+    \begin{itemize}
+        \item $ B $: $ 0 + 7 = 7 $, che è meglio di infinito. Aggiorniamo la distanza a $ 7 $ e registriamo $ A $ come predecessore di $ B $.
+        \item $ C $: $ 0 + 6 = 6 $, quindi aggiorniamo la distanza a $ 6 $ e annotiamo $ A $ come predecessore di $ C $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img60.jpg}
+    \end{figure}
+    
+    \noindent Selezioniamo il vertice con distanza minima, che ora è $ C $. Questo valore diventa definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img61.jpg}
+    \end{figure}
+    
+    Esaminiamo gli archi uscenti da $ C $:
+    \begin{itemize}
+        \item $ E $: $ 6 + 4 = 10 $, meglio di infinito. Aggiorniamo la distanza a $ 10 $ e registriamo $ C $ come predecessore di $ E $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img62.jpg}
+    \end{figure}
+    
+    \noindent Ora il vertice con distanza minima è $ B $. Lo rendiamo definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img63.jpg}
+    \end{figure}
+    
+    \noindent Da $ B $, possiamo andare a:
+    \begin{itemize}
+        \item $ D $: $ 7 + 7 = 14 $, meglio di infinito. Aggiorniamo la distanza a $ 14 $ e annotiamo $ B $ come predecessore di $ D $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img64.jpg}
+    \end{figure}
+    
+    \noindent Il vertice con distanza minima è ora $ E $, con peso $ 10 $. Diventa definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img65.jpg}
+    \end{figure}
+    
+    \noindent Da $ E $, possiamo andare a 
+    \begin{itemize}
+        \item $ D $: $ 10 + 3 = 13 $, meglio di $ 14 $. Aggiorniamo la distanza a $ 13 $ e registriamo $ E $ come predecessore di $ D $.
+        \item $ F $: $ 10 + 2 = 12 $, meglio di infinito. Aggiorniamo la distanza a $ 12 $ e annotiamo $ E $ come predecessore di $ F $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img66.jpg}
+    \end{figure}
+    
+    \noindent Proseguiamo con $ F $, il vertice con peso minimo $ 12 $. Questo diventa definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img67.jpg}
+    \end{figure}
+    
+    \noindent Da $ F $, possiamo andare:
+    \begin{itemize}
+        \item $ G $: $ 12 + 4 = 16 $, meglio di infinito. Aggiorniamo la distanza a $ 16 $ e annotiamo $ F $ come predecessore di $ G $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img68.jpg}
+    \end{figure}
+    
+   
+    \noindent Ora scegliamo $ D $, che ha distanza $ 13 $, inferiore a quella di $ G $. Lo rendiamo definitivo. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img69.jpg}
+    \end{figure}
+    
+    \noindent Da $ D $, possiamo andare:
+    \begin{itemize}
+        \item $ G $: $ 13 + 2 = 15 $, meglio di $ 16 $. Aggiorniamo la distanza a $ 15 $ e annotiamo $ D $ come predecessore di $ G $.
+    \end{itemize}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img70.jpg}
+    \end{figure}
+    
+    \noindent Infine, $ G $, con distanza $ 15 $, diventa definitivo. Non ci sono altri vertici da aggiornare.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img71.jpg}
+    \end{figure}
+    
+    \noindent Ora possiamo ricostruire i cammini utilizzando il vettore dei predecessori. Ad esempio, per $ F $: la distanza è $ 12 $, ottenuta arrivando da $ E $. Da $ E $, la distanza $ 10 $ arriva da $ C $, e da $ C $, la distanza $ 6 $ arriva da $ A $. Il cammino è quindi $ A \to C \to E \to F $.
+    
+    Analogamente, per $ G $: la distanza $ 15 $ viene da $ D $, $ D $ viene da $ E $, $ E $ da $ C $, e $ C $ da $ A $. Il cammino è $ A \to C \to E \to D \to G $.
+\end{example}
+
+\section{Relazione tra albero ricoprente minimo e albero dei cammini minimi}
+\begin{example}
+Consideriamo il grafo rappresentato di seguito. Osserviamo prima il cammino minimo che parte dal nodo $ A $ e termina nel nodo $ G $:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img72.jpg}
+\end{figure}
+
+\noindent Proseguiamo tracciando tutti i cammini minimi. Per esempio, il cammino che termina in $ F $ è mostrato qui:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img73.jpg}
+\end{figure}
+
+\noindent Notiamo che, in base al \textbf{principio di ottimalità}, anche in questo caso i cammini minimi rispettano la stessa logica: ogni sottocammino di un cammino minimo è anch'esso un cammino minimo.
+
+
+    \noindent Ad esempio, il cammino minimo da $ A $ a $ B $ è evidenziato:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=7cm]{Capitoli/Cammini Minimi/images/img74.jpg}
+    \end{figure}
+\end{example}
+
+\noindent La parte evidenziata in giallo rappresenta l'\textbf{albero dei cammini minimi} con radice $ A $. Questo albero ha la particolarità che ogni arco è orientato in modo da indicare il predecessore che consente di raggiungere ciascun nodo con il costo minimo. Se immaginiamo, per un momento, di ignorare l'orientamento degli archi, possiamo osservare che tale struttura è anche un \textbf{albero ricoprente} del grafo.
+
+Tuttavia, l'\textbf{albero ricoprente minimo} è una struttura diversa. Si tratta di un albero ricoprente che minimizza il peso totale (la somma dei pesi degli archi). Per analizzare questa differenza, consideriamo un grafo non orientato e applichiamo l'algoritmo di Kruskal per trovare l'albero ricoprente minimo:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img75.jpg}
+\end{figure}
+
+\noindent Dopo aver eseguito l'algoritmo, otteniamo il seguente albero ricoprente minimo:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img76.jpg}
+\end{figure}
+
+\noindent Successivamente, calcoliamo i cammini minimi nel grafo, prendendo $ A $ come sorgente. Assegniamo inizialmente $ \infty $ a tutti i nodi tranne la sorgente ($ A $), che ha distanza 0. Procediamo con l'algoritmo di Dijkstra per ottenere i cammini minimi:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img78.jpg}
+\end{figure}
+
+\noindent Il risultato finale mostra che l'\textbf{albero dei cammini minimi} e l'\textbf{albero ricoprente minimo} differiscono.
+
+\medskip
+\noindent Quindi, in generale, l'albero dei cammini minimi non è necessariamente un albero ricoprente minimo. Questo accade perché gli obiettivi di ottimizzazione sono diversi. Infatti, nel problema dei cammini minimi da un vertice $s$, l'obiettivo è quello di \textit{minimizzare, per ciascun vertice $v$, la lunghezza o peso da $s$ a $v$}. Nel problema dell'albero ricoprente minimo, invece, l'obiettivo è \textit{minimizzare la somma dei pesi degli archi che appartengono
+all'albero}\footnote{Il problema dell'albero ricoprente minimo è definito per grafi non orientati, mentre quello dei cammini minimi per grafi qualsiasi. Pertanto è appropriato confrontare i due problemi nel caso di grafi non orientati. Risolvendo il problema dei cammini minimi su un grafo non orientato per un vertice $s$ di partenza, l'albero dei cammini minimi è un albero ricoprente di tale grafo in cui il cammino da $s$ a un vertice $v$ nell'albero è un cammino minimo da $s$ a $v$.}.
+
+\medskip
+\noindent Per comprendere meglio, immaginiamo un esempio pratico.
+\begin{example}
+    \begin{itemize}
+    \item \textbf{Albero ricoprente minimo}: Supponiamo che $ A, B, C $ e $ D $ rappresentino case in una zona rurale, e vogliamo collegarle con il minimo costo di costruzione di strade. In questo caso, costruiamo solo le strade necessarie per connettere tutte le case, minimizzando la quantità totale di asfalto necessario.
+    \item \textbf{Albero dei cammini minimi}: Se invece vogliamo che ogni casa sia direttamente collegata a ogni altra casa con il percorso più breve possibile, otteniamo una configurazione diversa. Qui il focus è su ciascun cammino individuale, non sul costo globale.
+\end{itemize}
+\end{example}
+
+
+\noindent Osserviamo infine che l'algoritmo di Dijkstra e di Prim si somigliano molto: entrambi associano
+ad ogni vertice una distanza, che può essere man mano ridotta; entrambi utilizzano una strategia
+\textit{greedy} che sceglie, di volta in volta, il vertice con distanza minima. Tuttavia, nel caso dell'algoritmo
+di Dijkstra la distanza associata a un vertice $s$ rappresenta il peso di un cammino da $s$ a $v$,
+mentre nel caso dell'algoritmo di Prim la distanza rappresenta il peso di un arco che congiunge un
+vertice dell'albero già costruito a $v$. Di conseguenza, le operazioni di aggiornamento delle distanze
+differiscono nei due algoritmi (si consiglia di mettere a confronto riga per riga lo pseudocodice dei
+due algoritmi per comprendere le differenze).
+
+\medskip
+\noindent Dunque, per ricapitolare, l'albero ricoprente minimo minimizza una \textbf{proprietà globale} (il costo totale), mentre l'albero dei cammini minimi minimizza i \textbf{costi dei singoli cammini}. La scelta tra i due dipende dal problema specifico che si vuole risolvere.
+
+\section{Pesi negativi}
+Consideriamo il seguente grafo, utilizzando $ A $ come vertice sorgente:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Cammini Minimi/images/img79.jpg}
+\end{figure}
+
+\noindent Applichiamo l'algoritmo di Dijkstra. Al termine dell'algoritmo, il valore $ d[B] = 4 $ perché il percorso da $ A $ a $ B $ passa attraverso $ C $ e ha un costo totale di $4$.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Cammini Minimi/images/img80.jpg}
+\end{figure}
+
+Tuttavia, esiste un percorso alternativo $ A \to D \to C \to D $, in cui il costo totale del cammino è pari a $3$. In questo caso, Dijkstra non trova la soluzione ottima perché non considera i pesi negativi nel calcolo. La sua strategia \textit{greedy}, che si basa sulla scelta locale del percorso minimo, fallisce in presenza di archi con peso negativo.
+
+Pertanto, \textbf{Dijkstra non è adatto per grafi con pesi negativi}, poiché potrebbe fornire risultati incorretti.
+
+\section{Riepilogo}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|p{10cm}|c|}
+\hline
+\textbf{Algoritmo} & \textbf{Note} & \textbf{Tempo} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Cammino minimo tra due vertici}} \\
+\hline
+\multicolumn{3}{|p{17cm}|}{
+Non si conosce un algoritmo diretto, ossia un algoritmo che risolva solo questo problema. 
+È possibile utilizzare uno degli algoritmi sotto (Dijkstra o Bellman-Ford). 
+Ad esempio, possiamo utilizzare l’algoritmo di Dijkstra e, nel momento in cui riusciamo ad arrivare al vertice che vogliamo, l’algoritmo termina, anche se intanto abbiamo calcolato altri risultati.
+} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Cammini minimi tra un vertice s e tutti gli altri}} \\
+\hline
+\textbf{Bellman-Ford} & Lavora anche con pesi negativi, ma non con cicli negativi & $\Theta(m \cdot n)$ \\
+\textbf{Dijkstra} & Non lavora con pesi negativi & $O(m + n \log n)$ \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Cammini minimi tra ogni coppia di vertici}} \\
+\hline
+\textbf{Floyd-Warshall} & Lavora anche con pesi negativi, ma non con cicli negativi & $\Theta(n^3)$ \\
+\hline
+\end{tabular}
+\caption{Algoritmi per il calcolo dei cammini minimi nei grafi}
+\end{table}
+
+
+
+\begin{comment}
+\end{comment}

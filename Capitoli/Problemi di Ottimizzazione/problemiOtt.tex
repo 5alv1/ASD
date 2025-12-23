@@ -1,0 +1,1310 @@
+\chapter{Problemi di ottimizzazione}
+
+% -- Lezione 25 --
+\section{Problemi di ottimizzazione}
+Nei grafi, è comune associare agli archi o ai nodi delle informazioni aggiuntive, come etichette o valori. Ad esempio, in un grafo che rappresenta una mappa stradale, gli archi potrebbero essere etichettati con i nomi delle strade. Tuttavia, ciò che ci interessa in molti problemi sono i \textbf{pesi} associati agli archi. 
+
+Un \textbf{grafo pesato} sugli archi è definito come segue: ad ogni arco è associato un valore numerico tramite una funzione peso. Formalmente, possiamo rappresentare il grafo e la funzione peso come:  
+
+$$G = (V,E) \quad \text{grafo}$$
+$$w : E \rightarrow R \quad \text{funzione peso}$$
+
+\noindent In questa definizione, la funzione peso $ \omega $ assegna un valore reale (o intero) ad ogni arco del grafo. Ad esempio, immaginiamo un grafo in cui:
+\begin{itemize}
+    \item I \textbf{vertici} rappresentano città.
+    \item Gli \textbf{archi} rappresentano le strade che collegano queste città.
+    \item I \textbf{pesi} sugli archi rappresentano informazioni rilevanti, come:
+        \begin{itemize}
+            \item \textbf{Distanze stradali}, se il grafo rappresenta una mappa geografica.
+            \item \textbf{Costi}, come il pedaggio su una rete autostradale.
+            \item \textbf{Tempi di percorrenza}, se si vogliono minimizzare i tempi di viaggio tra due punti.
+        \end{itemize}
+\end{itemize}
+\noindent In questo contesto, possiamo cercare di risolvere i seguenti problemi:
+\begin{itemize}
+    \item Trovare il percorso più breve tra due vertici (ad esempio, calcolare il tragitto più rapido o economico).
+    \item Ottimizzare il costo di attraversamento della rete, a seconda dei pesi associati agli archi.
+\end{itemize}
+
+
+\noindent Sui grafi pesati è possibile formulare \textbf{diversi problemi}. Tra i più rilevanti ci sono:
+\begin{itemize}
+    \item \textbf{Cammini minimi} \\ Un problema classico consiste nel trovare il percorso più breve tra due vertici specifici, ad esempio dal nodo 1 al nodo 5. La "lunghezza" del percorso si calcola sommando i pesi degli archi che lo compongono, e l'obiettivo è identificare il cammino con il costo complessivo minimo. Questo problema può essere interpretato in vari modi: minimizzare la distanza, il tempo di percorrenza o qualsiasi altro criterio rappresentato dai pesi sugli archi. È un tipico esempio di problema di ottimizzazione.
+    \item \textbf{Problema del Commesso Viaggiatore} \\ Un altro problema noto è quello di un commesso che deve partire da una città, visitare tutte le altre città una volta sola e tornare al punto di partenza. Formalmente, si cerca un ciclo che attraversi tutti i vertici del grafo e che abbia il costo totale minimo. Anche in questo problema, il peso è calcolato come la somma dei pesi degli archi percorsi.
+    \item \textbf{Albero Ricoprente Minimo} \\ Questo problema si applica ai grafi non orientati e pesati. Si tratta di trovare un \textbf{albero ricoprente} con il costo totale minimo. A differenza degli alberi ricoprenti costruiti con le visite in ampiezza o profondità, qui si tiene conto dei pesi sugli archi, cercando di minimizzare la somma totale dei pesi.
+\end{itemize}
+
+\noindent In tutti questi problemi si tratta di individuare il minimo valore di una certa grandezza. Si tratta, dunque, di \textbf{problemi di ottimizzazione}, in cui l'obiettivo è ottimizzare una risorsa, che può essere la lunghezza, il tempo, il costo o qualsiasi altra misura che si desideri minimizzare.
+
+\subsection{Esempio: Colorazione del grafo}
+Ecco un altro esempio, questa volta non relativo a grafi pesati.
+
+\medskip
+\noindent Supponiamo di avere un \textit{grafo non orientato} e di voler colorare i suoi vertici utilizzando il \textbf{numero minimo di colori}, con il vincolo che due vertici adiacenti devono avere colori diversi. Per esempio, i vertici $B$ e $C$, se adiacenti, non possono condividere lo stesso colore. Formalmente: 
+\begin{itemize}
+    \item \textbf{Istanza}: Grafo non orientato $G = (V, E)$
+    \item \textbf{Problema}: Trovare il minimo numero di colori necessari per colorare i vertici di $G$ in modo che due vertici adiacenti abbiano colori differenti.  
+\end{itemize}
+
+\medskip
+\noindent Una possibile applicazione è illustrata di seguito:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Problemi di Ottimizzazione/images/02.jpg}
+    \caption{Esempi di colorazione del grafo}
+\end{figure}
+
+\begin{note}
+\textbf{Nota bene}:
+\begin{enumerate}
+    \item Nel primo caso, non è possibile utilizzare meno di tre colori a causa della presenza del triangolo formato dai vertici $B$, $C$ e $F$.  
+    \item Nel secondo caso, non è possibile utilizzare meno di quattro colori, dato che esiste una cricca tra i vertici $B$, $C$, $D$ e $G$.  
+\end{enumerate}
+\end{note}
+
+
+Questo è un problema di ottimizzazione. L'unico algoritmo noto per risolvere questo problema in modo esatto consiste nell'esplorare tutte le possibili combinazioni di colorazione, il che lo rende computazionalmente oneroso. Questo problema, noto come \textbf{colorazione del grafo}, è classificato come un problema difficile.
+
+Un'applicazione pratica di questo problema è legata alla stampa, dove i costi sono strettamente influenzati dal numero di colori utilizzati. Stampatori ed editori cercano di ridurre il numero di colori necessari per ottimizzare i costi. Pensate, ad esempio, alle mappe geografiche o politiche, come la mappa dell'Italia con le regioni, in cui ogni regione ha un colore diverso. Tralasciando i colori attuali che possono avere significati specifici, consideriamo le mappe scolastiche elementari: in questo caso, ogni vertice del grafo rappresenta una regione, e un arco collega due regioni se sono confinanti. Il problema consiste nel determinare il numero minimo di colori necessari per differenziare le regioni adiacenti.
+
+\medskip
+\noindent Formalizziamo meglio il problema introducendo alcuni termini utili per approfondire il concetto di colorazione dei grafi:
+\begin{itemize}
+    \item \textbf{Colorazione}: Una colorazione è una funzione che associa a ogni vertice di un grafo un colore scelto da un insieme predefinito di colori. Dato un grafo $ G = (V, E) $, definiamo una funzione di colorazione $ c $ come segue: 
+    $$
+    c: v \rightarrow \text{colori}
+    $$
+    Questa funzione assegna un colore a ciascun vertice $ v \in V $. Tuttavia, esiste un vincolo importante: se due vertici $ x $ e $ y $ sono collegati da un arco $ (x, y) \in E $, allora i colori assegnati a $ x $ e $ y $ devono essere diversi:
+    $$
+    c: v \rightarrow \text{colori} \quad \text{t.c.} \quad (x, y) \in E \Rightarrow c(x) \neq c(y)
+    $$
+    \item \textbf{Obiettivo}: Minimizzare il numero di colori utilizzati. Formalmente, dobbiamo trovare una funzione $ c $ tale che la cardinalità dell'immagine di $ c $, ovvero il numero di colori effettivamente utilizzati, sia la più piccola possibile:
+  $$
+  \min \# \text{Im}(c)
+  $$
+  Possiamo immaginare di avere una vasta tavolozza di colori a disposizione, ma il nostro obiettivo è usarne il minor numero possibile.
+  \item \textbf{Soluzione ammissibile}: Una soluzione è ammissibile se per ogni arco $ (x, y) \in E $, i colori assegnati a $ x $ e $ y $ sono diversi. Se due vertici adiacenti condividono lo stesso colore, la colorazione non è accettabile.
+  \item \textbf{Soluzione ottima}: È una soluzione ammissibile che utilizza il minimo numero di colori, raggiungendo l’obiettivo di minimizzare $ \# \text{Im}(c) $. In generale, una soluzione ottima è quella che soddisfa i vincoli e ottimizza l'obiettivo, rispetto ad un criterio.
+\end{itemize}
+
+\noindent In generale, nei problemi di ottimizzazione, distinguiamo due concetti fondamentali:
+\begin{itemize}
+    \item \textbf{Soluzioni ammissibili}: Sono le soluzioni che soddisfano tutti i vincoli definiti dal problema. Una soluzione è ammissibile se rispetta le condizioni imposte, come nel caso della colorazione dei grafi in cui i vertici adiacenti devono avere colori diversi.
+    \item \textbf{Soluzione ottima}: Tra tutte le soluzioni ammissibili, cerchiamo quella che ottimizza un dato criterio. Il criterio può essere:
+        \begin{itemize}
+            \item \textbf{Minimizzazione}: Ridurre al minimo una certa quantità, come il costo, il tempo o l'uso di risorse.
+            \item \textbf{Massimizzazione}: Aumentare al massimo un valore, come il guadagno o il beneficio.
+        \end{itemize}
+\end{itemize}
+
+\subsection{Esempio: Zaino monodimensionale}
+Vediamo un esempio di problema di ottimizzazione in cui si cerca di \textbf{massimizzare il guadagno}: il problema dello zaino monodimensionale.
+
+Immaginiamo di avere uno \textbf{zaino} con una capacità massima, indicata come $ h $, che rappresenta la sua altezza. Inoltre, abbiamo a disposizione $ k $ \textbf{contenitori}, ciascuno identificato come $ c_1, c_2, \dots, c_k $. Ogni contenitore ha una propria altezza, indicata rispettivamente come $ h_1, h_2, \dots, h_k $. 
+
+L'obiettivo è quello di scegliere un sottoinsieme di contenitori da inserire nello zaino in modo da \textbf{riempirlo il più possibile} senza superare la capacità massima $ h $. La somma delle altezze dei contenitori scelti non deve eccedere $ h $. Pertanto, una soluzione è rappresentata da un sottoinsieme dei contenitori che soddisfi questo vincolo.
+
+\medskip
+\noindent Impostiamo il problema:
+\begin{itemize}
+    \item \textbf{Istanza}: 
+        \begin{itemize}
+            \item Zaino di altezza $ h $.
+            \item $ k $ contenitori $ c_1, c_2, \dots, c_k $ con altezze $ h_1, h_2, \dots, h_k $.
+        \end{itemize}
+    \item \textbf{Problema}: Scegliere quali contenitori collocare nello zaino, in modo da riempirlo il più possibile.
+    \item \textbf{Soluzione ammissibile}: Qualunque sottoinsieme $ S \subseteq \{c_1, c_2, \dots, c_k\} $ che soddisfi il vincolo: 
+     $$
+     f(S) \leq h, \quad \text{con} \quad f(S) = \sum_{c_i \in S} h_i.
+     $$
+     \item \textbf{Soluzione ottima}: Qualunque sottoinsieme ammissibile $ S^* \subseteq \{c_1, c_2, \dots, c_k\} $ tale che: 
+     $$
+     f(S^*) \geq f(S) \quad \text{per ogni soluzione ammissibile } S.
+     $$
+\end{itemize}
+
+\noindent In altre parole, una soluzione ottima è quella che riempie lo zaino più di qualunque altra soluzione possibile.
+
+Facciamo un esempio concreto per illustrare il problema dello zaino. Supponiamo di avere:  
+\begin{itemize}
+    \item Uno zaino con capacità $ h = 6 $.  
+    \item Quattro contenitori ($ k = 4 $) con le seguenti altezze :  
+      $$
+      h_1 = 1.5, \quad h_2 = 2.5, \quad h_3 = 3, \quad h_4 = 5.
+      $$
+\end{itemize}
+
+Consideriamo alcuni possibili sottoinsiemi di contenitori e verifichiamo se soddisfano il vincolo di altezza:
+$$
+S_1 = \{c_1, c_4\} \quad \text{Non ammissibile (altezza totale = 6.5 $>$ 6)}.
+$$  
+$$
+S_2 = \{c_4\} \quad \text{Ammissibile} \quad h(S_2) = 5.
+$$  
+$$
+S_3 = \{c_1, c_3\} \quad \text{Ammissibile} \quad h(S_3) = 4.5.
+$$  
+$$
+S_4 = \{c_2, c_3\} \quad \text{Ammissibile} \quad h(S_4) = 5.5.
+$$
+
+Tra queste soluzioni ammissibili, $ S_4 $ è quella che massimizza l'altezza totale, con $ h(S_4) = 5.5 $. Con i contenitori dati, non è possibile trovare una soluzione ammissibile che riempia completamente lo zaino. Di conseguenza, $ S_4 $ è anche la soluzione \textbf{ottima}.
+
+Nel caso dello zaino con solo quattro contenitori, il problema non è particolarmente complesso e si può risolvere facilmente verificando tutti i sottoinsiemi. Tuttavia, con un numero maggiore di contenitori, la situazione cambia.  Se ci sono $ k $ contenitori, il numero totale di sottoinsiemi possibili è $ 2^k $, che cresce \textbf{esponenzialmente} con $ k $. Questo rende il problema impraticabile da risolvere con un approccio esaustivo per valori di $ k $ elevati.
+
+Per affrontare problemi di ottimizzazione come questo in modo più efficiente, possiamo utilizzare una tecnica chiamata \textit{\textbf{greedy}}. 
+
+\section{Tecnica \textit{Greedy}}
+
+Vediamo il contesto generale. Avete un insieme $ C $ di \textbf{candidati} e dovete costruire una \textbf{soluzione}. Nel caso del problema dello zaino, ad esempio, una soluzione è un sottoinsieme di $ C $, ovvero la selezione di alcuni candidati che soddisfano i vincoli imposti dal problema. L'obiettivo è trovare una soluzione ottima $ S^* $, ossia un sottoinsieme che ottimizzi un certo criterio (massimizzazione o minimizzazione). Formalmente, si vuole trovare:
+$$
+S^* \subseteq C \quad \text{ottima}.
+$$
+
+\noindent Per esempio, nel problema dello zaino, il criterio potrebbe essere quello di \textbf{massimizzare l'altezza totale} senza superare la capacità disponibile.
+
+\medskip
+\noindent La \textbf{tecnica \textit{greedy}} procede in questo modo:
+\begin{enumerate}
+    \item In una sequenza di passi, a partire dall'insieme vuoto, si costruisce una soluzione ammissibile $S\subseteq C$
+    \item Ad ogni passo, si espande la soluzione parziale ottenuta aggiungendo un candidato scelto secondo una \textbf{regola di scelta locale} (il cosiddetto approccio "\textit{greedy}").
+    \item L'algoritmo termina quando non è più possibile espandere la soluzione parziale o quando si raggiunge una condizione di arresto specifica.
+\end{enumerate}
+
+Il termine \textit{greedy}, in inglese, significa "goloso" o "avido". Per comprendere meglio il funzionamento della tecnica \textit{greedy}, immaginate una persona golosa davanti a un buffet pieno di dolci. Questa persona sceglie subito il dolce che, al momento, sembra il più invitante, lo mangia e passa al successivo più allettante tra quelli rimasti. Tuttavia, scopre poi che dietro c'era un dolce ancora migliore, ma ormai è troppo tardi: le scelte fatte sono irrevocabili.
+
+Questo comportamento illustra bene i tre principi fondamentali della tecnica greedy:
+\begin{enumerate}
+    \item \textbf{Soluzione ammissibile} \\ A ogni passo, si costruisce una soluzione parziale che soddisfa i vincoli del problema. La soluzione parziale deve essere valida secondo le regole del problema.
+    \item \textbf{Scelta dell'ottimo locale} \\ Tra i candidati disponibili, si sceglie quello che al momento appare il migliore, ossia quello che sembra portare il maggior vantaggio immediato. Questa scelta è basata sulla situazione attuale e non tiene conto delle conseguenze future. Si agisce quindi in modo miope, prendendo ciò che sembra più "appetibile" nell'immediato.
+    \item \textbf{Scelta irrevocabile} \\ Una volta fatta una scelta, non è più possibile tornare indietro. Le decisioni prese sono definitive e non possono essere modificate successivamente. Questo vincolo riflette l'idea dell'avidità: si prende subito ciò che sembra più promettente senza guardare oltre.
+\end{enumerate}
+
+\noindent L'algoritmo \textit{greedy} può essere descritto come segue:
+
+\medskip
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{\textit{Greedy}(insieme C) $\rightarrow$ soluzione}{
+\SetAlgoVlined
+$S\leftarrow \emptyset$\;
+\While{$C \ne \emptyset$}{
+    $x \leftarrow \text{seleziona(}C\text{)}$\;
+    $C \leftarrow C \setminus \{x\}$\;
+    \If{$S \cup \{x\} \text{ è ancora ammissibile}$}{
+        $S \leftarrow S \cup \{x\}$
+    }
+}
+\Return{$S$}
+}
+\caption{Algoritmo \textit{Greedy}\label{alg:algoritmo_greedy}}
+\end{algorithm}
+
+\begin{note}
+\textbf{Nota bene}: La selezione viene effettuata secondo il criterio di golosità, ovvero si sceglie l'elemento che, in quel momento, appare come il più promettente o vantaggioso (la "torta più buona"). Dopo averlo selezionato, l'elemento viene rimosso dall'insieme $ C $. Questo significa che, al momento della selezione, si considera l'elemento migliore disponibile, senza valutare strategie future.
+\end{note}
+  
+
+Se l'aggiunta dell'elemento alla soluzione parziale produce una soluzione ammissibile, allora l'elemento viene incluso nella soluzione; altrimenti, viene scartato definitivamente. È importante sottolineare che non si torna mai indietro sulle decisioni prese: una volta scartato un elemento, non può essere recuperato.
+
+\medskip
+\noindent Vediamo come applicare la tecnica \textit{greedy} al problema dello zaino. L'insieme dei candidati $ C $ è costituito dai contenitori disponibili, e iniziamo con una soluzione vuota $ S = \emptyset $. L'obiettivo è riempire lo zaino il più possibile. La strategia \textit{greedy} consiste nel selezionare, a ogni passo, il contenitore più alto tra quelli rimasti, verificando se può essere aggiunto senza superare il limite di altezza. Se ammissibile, lo includiamo nella soluzione; altrimenti, lo scartiamo definitivamente.
+
+\medskip
+\noindent Per semplificare l'analisi, ordiniamo i contenitori in ordine decrescente di altezza. Di seguito, analizziamo tre esempi con contenitori già ordinati.
+
+\begin{example}
+Dato uno zaino di altezza massima $ h = 20 $, i contenitori ordinati per altezza sono: $$C_1 \quad h_1 = 8$$ $$ C_2 \quad h_2 = 7$$ $$C_3 \quad h_3=6$$ $$ C_4 \quad h_4 = 3$$ $$ C_5 \quad h_5 = 2$$ $$ C_6 \quad h_6 = 1$$
+
+\noindent Passaggi dell'algoritmo:
+\begin{enumerate}
+    \item Parto con $ S = \emptyset $ e altezza totale $ 0 $.
+    \item Seleziono $ C_1 $ ($ 8 $): Altezza totale $ 0 + 8 = 8 $, ammissibile. Aggiungo $ C_1 $ ($ S = \{C_1\} $).
+    \item Seleziono $ C_2 $ ($ 7 $): Altezza totale $ 8 + 7 = 15 $, ammissibile. Aggiungo $ C_2 $ ($ S = \{C_1, C_2\} $).
+    \item Seleziono $ C_3 $ ($ 6 $): Altezza totale $ 15 + 6 = 21 $, non ammissibile. Lo scarto.
+    \item Seleziono $ C_4 $ ($ 3 $): Altezza totale $ 15 + 3 = 18 $, ammissibile. Aggiungo $ C_4 $ ($ S = \{C_1, C_2, C_4\} $).
+    \item Seleziono $ C_5 $ ($ 2 $): Altezza totale $ 18 + 2 = 20 $, ammissibile. Aggiungo $ C_5 $ ($ S = \{C_1, C_2, C_4, C_5\} $).
+    \item Seleziono $ C_6 $ ($ 1 $): Altezza totale $ 20 + 1 = 21 $, non ammissibile. Lo scarto.
+\end{enumerate}
+
+\noindent\textbf{Soluzione trovata}: $ S = \{C_1, C_2, C_4, C_5\} $, altezza totale $ 20 $. Questa soluzione è ottima perché riempie completamente lo zaino.
+\end{example}
+
+\begin{example}
+Dato uno zaino di altezza massima $ h = 20 $, i contenitori ordinati per altezza sono: $$C_1 \quad h_1 = 8$$ $$ C_2 \quad h_2 = 7$$ $$C_3 \quad h_3=6$$ $$ C_4 \quad h_4 = 3$$ $$ C_5 \quad h_5 = 3$$ $$ C_6 \quad h_6 = 1$$
+
+\noindent Passaggi dell'algoritmo:
+\begin{enumerate}
+    \item Parto con $ S = \emptyset $ e altezza totale $ 0 $.
+    \item Seleziono $ C_1 $ ($ 8 $): Altezza totale $ 0 + 8 = 8 $, ammissibile. Aggiungo $ C_1 $ ($ S = \{C_1\} $).
+    \item Seleziono $ C_2 $ ($ 7 $): Altezza totale $ 8 + 7 = 15 $, ammissibile. Aggiungo $ C_2 $ ($ S = \{C_1, C_2\} $).
+    \item Seleziono $ C_3 $ ($ 6 $): Altezza totale $ 15 + 6 = 21 $, non ammissibile. Lo scarto.
+    \item Seleziono $ C_4 $ ($ 3 $): Altezza totale $ 15 + 3 = 18 $, ammissibile. Aggiungo $ C_4 $ ($ S = \{C_1, C_2, C_4\} $).
+    \item Seleziono $ C_5 $ ($ 3 $): Altezza totale $ 18 + 3 = 21 $, non ammissibile. Lo scarto.
+    \item Seleziono $ C_6 $ ($ 1 $): Altezza totale $ 20 + 1 = 21 $, non ammissibile. Lo scarto.
+\end{enumerate}
+
+\noindent \textbf{Soluzione trovata}: $ S = \{C_1, C_2, C_4\} $, altezza totale $ 19 $. Questa volta non è ottima: è possibile trovare una soluzione migliore ($ S = \{C_2, C_3, C_4, C_5, C_6\} $) che raggiunge un'altezza totale di $ 20 $.
+\end{example}
+
+\begin{example}
+Dato uno zaino di altezza massima $ h = 20 $, i contenitori ordinati per altezza sono: $$C_1 \quad h_1 = 10$$ $$ C_2 \quad h_2 = 8$$ $$C_3 \quad h_3=8$$ $$ C_4 \quad h_4 = 3$$ $$ C_5 \quad h_5 = 3$$
+
+\noindent Passaggi dell'algoritmo:
+\begin{enumerate}
+    \item Parto con $ S = \emptyset $ e altezza totale $ 0 $.
+    \item Seleziono $ C_1 $ ($ 10 $): Altezza totale $ 0 + 10 = 10 $, ammissibile. Aggiungo $ C_1 $ ($ S = \{C_1\} $).
+    \item Seleziono $ C_2 $ ($ 8 $): Altezza totale $ 10 + 8 = 18 $, ammissibile. Aggiungo $ C_2 $ ($ S = \{C_1, C_2\} $).
+    \item Seleziono $ C_3 $ ($ 8 $): Altezza totale $ 18 + 8 = 26 $, non ammissibile. Lo scarto.
+    \item Seleziono $ C_4 $ ($ 3 $): Altezza totale $ 18 + 3 = 21 $, non ammissibile. Lo scarto.
+    \item Seleziono $ C_5 $ ($ 3 $): Altezza totale $ 18 + 3 = 21 $, non ammissibile. Lo scarto.
+\end{enumerate}
+
+\textbf{Soluzione trovata}: $ S = \{C_1, C_2\} $, altezza totale $ 18 $. Tuttavia, una soluzione migliore sarebbe $ S = \{C_2, C_3, C_4\} $ con altezza totale $ 19 $.
+
+\end{example}
+
+L'algoritmo \textit{greedy} presenta un compromesso importante: è veloce, ma \textbf{non garantisce sempre di trovare la soluzione ottima}. Come abbiamo visto, nel primo esempio ha individuato la soluzione ottimale, mentre negli altri casi no. Questo è il principale limite della tecnica \textit{greedy}. 
+
+Tuttavia, in alcuni problemi esistono algoritmi \textit{greedy} che trovano sempre l'ottimo, e discuteremo di questi nella prossima lezione. Per problemi come quello dello zaino, invece, il calcolo della soluzione ottima può essere molto costoso in termini di tempo. In situazioni in cui la rapidità è cruciale, può essere più conveniente accettare una soluzione subottimale ma valida piuttosto che spendere troppo tempo nella ricerca dell'ottimo. 
+
+In alcuni contesti, infatti, il tempo è una risorsa critica: una risposta rapida, anche se non perfetta, può essere preferibile a una soluzione ottimale ottenuta troppo tardi, con conseguenze potenzialmente gravi o costose.
+
+\subsection{Esempio: Zaino con valori (o il sacco del ladro)}
+
+Immaginate di essere un ladro in un negozio di oggetti preziosi. In questo caso, il problema dello zaino assume una forma leggermente diversa. Assumiamo che, invece dell'altezza, ci interessa il peso e il valore dell'oggetto. Quindi, oltre a non voler superare la capacità massima dello zaino, vogliamo anche massimizzare il valore totale degli oggetti che inseriamo. Ogni oggetto ha un peso e un valore, e il nostro obiettivo è scegliere gli oggetti in modo da ottenere il valore massimo senza far collassare lo zaino.
+
+Questo scenario è un buon esempio di quando si applica la strategia \textit{greedy}. Immaginate un ladro che, man mano che entra nel negozio, guarda gli oggetti e, tra quelli che può ancora portare, sceglie il più prezioso, senza mai tornare indietro sulle sue scelte. Sebbene possa scoprire più tardi che c'era qualcosa di più interessante, non ha il tempo di ripensare alle sue decisioni: deve proseguire, seguendo sempre il criterio di prendere l'oggetto che sembra più vantaggioso al momento. Questo è un esempio classico di applicazione della tecnica \textit{greedy}.
+
+In questa versione del problema dello zaino, l'obiettivo e il vincolo riguardano due parametri distinti: l'obiettivo è massimizzare il valore degli oggetti selezionati, mentre il vincolo è il peso complessivo che lo zaino può sopportare. Vediamo una rappresentazione formale del problema:
+
+\begin{itemize}
+    \item \textbf{Istanza}: Un sacco che può portare al massimo un peso $ P $, e $ k $ oggetti $ c_1, c_2, ..., c_k $, con peso $ p_1, p_2, ..., p_k $ e valore $ v_1, v_2, ..., v_k $, rispettivamente.
+    \item \textbf{Problema}: Scegliere quali oggetti mettere nel sacco per massimizzare il valore totale, senza superare la capacità di carico del sacco.
+    \item  \textbf{Obiettivo}: Massimizzare il valore totale.
+    \item  \textbf{Vincolo}: Non superare la capacità massima del sacco.
+\end{itemize}
+
+\noindent In simboli:
+\begin{itemize}
+    \item \textbf{Insieme dei candidati}: $ C = \{c_1, c_2, ..., c_k\} $
+    \item \textbf{Valore di una soluzione}: $ \text{val}(S) = \sum_{c_i \in S} v_i $ (il valore totale di $ S $)
+    \item \textbf{Soluzione ammissibile}: $ S \subseteq C $ è ammissibile se $ \sum_{c_i \in S} p_i \leq P $ (il peso complessivo non supera la capacità del sacco)
+    \item \textbf{Soluzione ottima}: $ S^* \subseteq C $ è ottima se:
+    \begin{enumerate}
+        \item 1. $ S^* $ è ammissibile
+        \item 2. $ \forall S \text{ ammissibile}, \, \text{val}(S) \leq \text{val}(S^*) $
+    \end{enumerate}
+     
+\end{itemize}
+
+\noindent Iniziamo con un sacco che ha capacità $ P $, e osserviamo gli oggetti in ordine di valore decrescente. Per ogni oggetto, verifichiamo se l'aggiunta del suo peso supera la capacità del sacco. Se non supera, lo prendiamo, altrimenti lo scartiamo e passiamo al successivo. Supponiamo di avere un elenco di oggetti con il seguente valore e peso:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Problemi di Ottimizzazione/images/01.jpg}
+    \caption{Esempio di uno zaino con valori}
+\end{figure}
+
+\medskip
+\noindent Iniziamo a scegliere gli oggetti:
+\begin{itemize}
+    \item $c_1$: posso prenderlo, quindi lo metto nello zaino. Ora il peso totale è $12$ e il valore totale è $100$.
+    \item $c_2$: essendo il peso totale è $12 + 3 = 15$, allora lo posso aggiungere e il valore totale è $100 + 80 = 180$
+    \item $c_3$: non posso prenderlo, perché se lo aggiungo, il peso sarebbe $15 + 6 = 21$, che supera la capacità del sacco.
+    \item $c_4$: non posso prenderlo, perché se lo aggiungo, il peso sarebbe $15 + 6 = 21$, che supera la capacità del sacco.
+    \item $c_5$: essendo il peso totale è $15 + 3 = 18$, allora lo posso aggiungere e il valore totale è $180 + 30 = 210$
+\end{itemize}
+
+\noindent La soluzione ottenuta tramite il metodo \textit{greedy} ci dà un valore totale di $210$. Tuttavia, potrebbe esserci una soluzione migliore, quindi vediamo se possiamo fare meglio. Se proviamo a scegliere gli oggetti $c_2, c_3, c_4, c_5$, otteniamo:
+
+\begin{itemize}
+    \item $c_2$: valore = $80$, peso = $3$
+    \item $c_3$: valore = $75$, peso = $6$
+    \item $c_4$: valore = $70$, peso = $6$
+    \item $c_5$: valore = $30$, peso = $3$
+\end{itemize}
+
+\noindent Il valore totale è $80 + 75 + 70 + 30 = 255$, e il peso totale è $3 + 6 + 6 + 3 = 18$, che è ammissibile. Questa è una soluzione migliore rispetto alla soluzione iniziale, trovata con l'algoritmo \textit{greedy}.
+
+\medskip
+\noindent In generale, l'algoritmo \textit{greedy} è un algoritmo rapido, poiché ispeziona ciascun elemento una sola volta e non torna mai indietro sulle sue scelte. La caratteristica principale di questo approccio è la velocità, ma non garantisce sempre di trovare la soluzione ottima. Per esempio, nel caso del problema dello zaino, ci sono diverse strategie \textit{greedy} che si possono applicare, ma queste soluzioni non sono sempre polinomiali rispetto alla dimensione dell'input. Gli algoritmi esatti, che invece trovano la soluzione ottima, richiedono un tempo maggiore, poiché devono esplorare tutti o quasi tutti i sottoinsiemi possibili.
+
+Perché, allora, si utilizzano gli algoritmi \textit{greedy}? In effetti, esistono problemi per cui gli algoritmi \textit{greedy} trovano sempre la soluzione ottima, ma in generale vengono scelti perché sono veloci. In molti casi, piuttosto che dedicare troppo tempo a cercare la soluzione perfetta, è preferibile accontentarsi di una soluzione ammissibile che può essere trovata più rapidamente. Sebbene non approfondiremo questo aspetto in questo corso, in corsi di algoritmi più avanzati si studia come in alcuni casi trovare la soluzione ottima possa essere molto costoso in termini di tempo computazionale. 
+Come abbiamo visto nelle prime lezioni, esistono algoritmi che lavorano in tempo esponenziale su input di dimensioni significative, richiedendo tempi di esecuzione che possono superare di molto la durata della nostra vita o addirittura quella dell'universo. In questi casi, dal punto di vista pratico, non è utile cercare la soluzione ottima se questo comporta tempi impossibili da gestire. In situazioni del genere, è preferibile optare per soluzioni approssimative che siano abbastanza buone, pur non essendo perfette.
+
+Quindi, l'algoritmo \textit{greedy} si basa su decisioni locali che non vengono mai rimesse in discussione. In alcuni casi, può fornire la soluzione ottima, mentre in altri può avvicinarsi ad essa senza raggiungerla completamente. L'importante è sapere riconoscere quando l'algoritmo sta facendo un errore significativo e quando invece la sua soluzione è vicino all'ottimo, o quando, in casi particolari, riesce effettivamente a trovare la soluzione migliore. 
+
+%-- Lezione 26 --%
+\subsection{Esempio: Distributore Automatico di Resto}
+Il problema del \textit{Distributore Automatico di Resto} non si tratta esattamente di un problema di ottimizzazione.
+
+Immaginate un distributore automatico che deve restituire il resto ai clienti. All'interno del distributore ci sono monete di vari tagli, e il problema consiste nel determinare se è possibile fornire il resto esatto con le monete disponibili. Alcune macchine, come sappiamo, se non riescono a dare il resto esatto, si trattengono parte delle monete, il che può risultare fastidioso. In questo esempio, vogliamo capire se il distributore può erogare il resto esatto. 
+
+Per semplicità, consideriamo solo monete da $5$, $10$, $20$ e $50$ centesimi, eliminando i tagli da $1$ e $2$ centesimi. Il problema può essere formalizzato come segue:
+\begin{itemize}
+    \item \textbf{Istanza}: Quantità di monete disponibili per ciascun taglio ($k_x$) e il resto da erogare $R$. $k_x$ denota il numero di monete di tipo $x$ disponibile, per cui:
+    $$k_5 = \# \text{monete da } 5 \text{ centesimi}$$
+    $$k_{10} = \# \text{monete da } 10 \text{ centesimi}$$
+    $$k_{20} = \# \text{monete da } 20 \text{ centesimi}$$
+    $$k_{50} = \# \text{monete da } 50 \text{ centesimi}$$
+    $$R = \text{resto}$$  
+
+    Le quantità di monete disponibili ($ k_5, k_{10}, k_{20}, k_{50} $) sono valori non negativi e il resto $ R > 0 $:
+    $$
+     k_5, k_{10}, k_{20}, k_{50} \geq 0 \quad R>0
+    $$
+    \item \textbf{Problema}: È possibile dare il resto esatto? In altre parole, è possibile utilizzare una certa combinazione di monete di ciascun tipo in modo che il loro valore totale corrisponda esattamente a $ R $? Questo equivale a determinare se esistono interi $ j_5, j_{10}, j_{20}, j_{50} $, rappresentanti il numero di monete di ciascun tipo da utilizzare, che soddisfino i seguenti vincoli:
+    \begin{enumerate}
+        \item \textbf{Non negatività}: $ j_5, j_{10}, j_{20}, j_{50} \geq 0 $. Non possiamo utilizzare un numero negativo di monete. 
+        \item \textbf{Disponibilità}: $ j_5 \leq k_5, j_{10} \leq k_{10}, j_{20} \leq k_{20}, j_{50} \leq k_{50} $. Non possiamo utilizzare più monete di quante ne siano disponibili. 
+        \item \textbf{Somma esatta}: $ 5j_5 + 10j_{10} + 20j_{20} + 50j_{50} = R $. Il valore totale delle monete utilizzate deve essere pari al resto richiesto.
+    \end{enumerate}
+
+    Quindi, per una soluzione parziale ammissibile deve:
+    $$
+        \exists j_1, j_{10}, j_{20}, j_{50} \geq 0 \quad \text{t.c} \quad
+        j_1 \leq k_1, j_{10} \leq k_{10}, j_{20} \leq k_{20}, j_{50} \leq k_{50}
+        \space \text{ e }\space 5j_1 + 10j_{10} + 20j_{20} + 50 j_{50} = R 
+    $$
+\end{itemize}
+
+\noindent Supponiamo di considerare un esempio illustrato dalla seguente tabella. Immaginiamo di avere 10 monete disponibili per ciascun taglio e di dover restituire un resto di 85 centesimi.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/05.jpg}
+    \caption{Esempio distributore automatico}
+\end{figure}
+
+\noindent Ci sono molte combinazioni possibili per ottenere il resto richiesto. Vediamo alcune soluzioni, rappresentandole con il formato $(j_5, j_{10}, j_{20}, j_{50})$, dove ogni elemento indica il numero di monete utilizzate per ciascun taglio:
+\begin{enumerate}
+    \item Prima soluzione: $(1, 0, 4, 0)$ 
+    \item Seconda soluzione: $(3, 4, 2, 0)$
+    \item Terza soluzione: $(1, 1, 1, 1)$
+\end{enumerate}
+
+\noindent Come si può osservare, esistono diverse combinazioni per restituire il resto esatto, ognuna delle quali soddisfa i vincoli di disponibilità e somma esatta del valore richiesto.
+
+\medskip
+\noindent Supponiamo di dover implementare un algoritmo che restituisca il resto utilizzando una strategia \textit{greedy}. La strategia prevede di scegliere sempre la moneta di valore più grande disponibile. In altre parole, l'algoritmo cerca prima di soddisfare il resto utilizzando le monete di taglio più elevato, procedendo poi con quelle di valore inferiore solo se necessario. Per semplificare il processo, gli elementi (le monete) vengono ordinati dal taglio più grande al più piccolo, ovvero da 50 a 5 centesimi. Questa scelta garantisce che l'algoritmo segua l'ordine di priorità stabilito dalla strategia \textit{greedy}.
+\begin{example}
+Immaginiamo di dover restituire un resto di \textbf{85 centesimi}. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/06.jpg}
+    \caption{Primo esempio}
+\end{figure}
+\noindent Seguiamo passo passo l'esecuzione dell'algoritmo:
+\begin{enumerate}
+    \item \textbf{Monete da $50$ centesimi}: l'algoritmo verifica se può utilizzare una moneta da $50$ centesimi. Ne prende una, riducendo il resto da restituire a $85 - 50 = 35$ centesimi.
+    \item \textbf{Monete da $20$ centesimi}: ora l'algoritmo cerca di utilizzare una moneta da $20$ centesimi. Ne prende una, e il resto da restituire diventa: $35 - 20 = 15$ centesimi.
+    \item \textbf{Monete da $10$ centesimi}: il distributore non dispone di monete da 10 centesimi (come indicato nell'input), quindi non può utilizzarle. Il resto rimane invariato a $15$ centesimi.
+    \item \textbf{Monete da $5$ centesimi}: per soddisfare il resto rimanente, l'algoritmo utilizza $3$ monete da $5$ centesimi, riducendo il resto a zero: $15 - (3 \cdot 5) = 0$
+\end{enumerate}
+
+\noindent L'algoritmo conclude che è possibile restituire il resto esatto di \textbf{85 centesimi}, utilizzando la seguente combinazione di monete:
+$$
+(3, 0, 1, 1).
+$$
+
+\noindent \textbf{Risultato}: Sì, il resto può essere erogato esattamente.
+
+
+\end{example}
+
+\begin{example}
+Vediamo un secondo esempio per analizzare come si comporta il nostro algoritmo con la strategia \textit{greedy} descritta. In questo caso, modifichiamo la quantità di monete disponibili rispetto all'esempio precedente: ci sono meno monete da $5$ centesimi. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/07.jpg}
+    \caption{Primo esempio}
+\end{figure}
+
+\noindent Seguiamo passo passo l'esecuzione dell'algoritmo:
+\begin{enumerate}
+    \item \textbf{Monete da $50$ centesimi}: L'algoritmo verifica la possibilità di usare una moneta da 50 centesimi. Ne sceglie una, riducendo il resto da erogare a $85 - 50 = 35$ centesimi.
+    \item \textbf{Monete da $20$ centesimi}: Ora verifica le monete da $20$ centesimi. Può prenderne una, ma non due (arriverebbe a $90$ centesimi, superando il resto richiesto). Dopo aver preso una moneta da $20$, il resto da restituire diventa: $35 - 20 = 15$ centesimi.
+    \item \textbf{Monete da $10$ centesimi}: Non ci sono monete da 10 centesimi disponibili. Il resto rimane invariato: $15$ centesimi.
+    \item \textbf{Monete da $5$ centesimi}: Sono disponibili solo \textbf{due} monete da 5 centesimi. L'algoritmo le utilizza entrambe, ma non riesce a completare il resto richiesto. Rimane un residuo di $15 - (2 \times 5) = 5$ centesimi.
+\end{enumerate}
+
+\noindent \textbf{Risultato}: No, il resto non può essere erogato completamente. L'algoritmo infatti conclude che \textbf{non è possibile} restituire il resto esatto di $85$ centesimi.  
+
+\medskip
+Nonostante l'algoritmo \textit{greedy} non riesca a trovare una soluzione, è comunque possibile restituire il resto esatto di $85$ centesimi con una combinazione diversa di monete. Ad esempio, utilizzando quattro monete da $20$ centesimi e una da $5$ centesimi.  
+
+\end{example}
+
+\begin{note}
+\textbf{Ricorda}: considerare le monete di valore più piccolo non garantisce sempre di trovare la soluzione ottima. Per esempio, immaginate un distributore di monete che deve restituire $100$ centesimi e dispone solo di monete da $5$ centesimi: restituire tutto il resto con monete di taglio minimo potrebbe non essere pratico, anche se teoricamente possibile. In ogni caso, anche invertendo la strategia \textit{greedy}, ossia partendo dalle monete più piccole, si possono costruire esempi in cui l'algoritmo non riesce a trovare la soluzione ottimale. Il punto fondamentale rimane che gli algoritmi \textit{greedy}, anche con strategie diverse, non sempre garantiscono la soluzione ottima.
+\end{note}
+
+\section{Albero ricoprente minimo}
+Passiamo ora agli algoritmi \textit{greedy} applicati ai grafi, affrontando il problema dell'albero ricoprente minimo. Prima di procedere, rivediamo alcune nozioni fondamentali.
+
+Il problema che affrontiamo si concentra sull'\textbf{albero ricoprente minimo} in un grafo non orientato, connesso e pesato. Consideriamo \textbf{grafi pesati}, dove ogni arco $ e \in E $ ha un peso associato, espresso da una funzione $ \omega: E \rightarrow \mathbb{R} $. I pesi possono essere numeri interi o reali. L'obiettivo è trovare un albero ricoprente che abbia il \textbf{peso minimo} tra tutti gli alberi ricoprenti possibili.
+Formalmente:
+
+\medskip
+\noindent\textbf{Problema}: Dato $G=(V,E)$ non orientato connesso con una funzione peso $\omega: E\rightarrow \mathbb{R}$ trovare un albero ricoprente $T(V,E_T)$ di peso minimo.
+
+\medskip
+\noindent Andiamo a definire il \textbf{peso} di un grafo o di un suo sottografo:
+\begin{definition}[Peso di un grafo (o di un suo sottografo)]
+    Sia $ G = (V, E) $ il grafo di partenza, consideriamo un sottografo $ G' = (V, E') $, con $ E' \subseteq E $. Il \textbf{peso} di $ G' $ è la somma dei pesi di tutti gli archi in $ E' $:
+    $$
+      \omega(G') = \sum_{e \in E'} \omega(e)
+    $$
+\end{definition}
+\noindent In particolare, per un albero $ T = (V, E_T) $, il \textbf{peso dell'albero} è dato dalla somma dei pesi degli archi in $ E_T $. 
+
+\begin{definition}[Albero ricoprente minimo]
+Un \textbf{albero ricoprente minimo} $ T$ è un albero che soddisfa queste condizioni:   
+$$
+\forall \text{ albero }\space T'=(V, E_{T'}) \text{ con }E_{T'}\subseteq E\quad \omega(T)\leq\omega(T')
+$$
+\end{definition}
+
+   
+\noindent In altre parole, l'albero $ T $ è quello che minimizza il peso tra tutti gli alberi ricoprenti del grafo $ G $.
+
+\medskip
+\noindent Vediamo alcuni esempi di alberi ricoprenti e introduciamo due strategie per risolvere il problema.
+
+\begin{example}
+Consideriamo un grafo con i pesi associati agli archi, indicati direttamente sulle linee:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/08.jpg}
+\end{figure}
+
+\noindent Disegniamo un primo albero ricoprente:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/09.jpg}
+\end{figure}
+
+\noindent Quindi il peso totale è:  $ \omega(T) = 22 $
+
+\medskip
+\noindent Disegniamo un secondo albero ricoprente alternativo:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/10.jpg}
+\end{figure}
+
+\noindent Quindi il peso totale è:  $ \omega(T) = 18 $
+
+\medskip
+\noindent Di seguito riportiamo un esempio di albero che raggiunge questo peso minimo:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/11.jpg}
+\end{figure}
+
+\end{example}
+
+\noindent Un approccio immediato potrebbe consistere nel prendere l'elenco degli archi del grafo e costruire tutti i possibili sottoinsiemi composti da $ n - 1 $ archi, ricordando che un albero ha sempre un arco in meno rispetto al numero dei suoi vertici. Per ciascun sottoinsieme, dovremmo verificare se forma un albero, cioè se è connesso e privo di cicli, e calcolarne il peso, selezionando infine quello con il peso minimo. Tuttavia, questo metodo richiederebbe di provare un numero esponenziale di combinazioni, rendendolo impraticabile per grafi di grandi dimensioni.
+Per questo motivo, è necessario individuare una strategia più efficiente. 
+
+\subsection{Algoritmo di Kruskal}
+Iniziamo definendo i \textbf{candidati} per la nostra soluzione: gli \textbf{archi} del grafo. Il problema consiste nel selezionare un sottoinsieme $ E_T \subseteq E $ degli archi, tale da formare un albero ricoprente. L'insieme dei vertici, $ V $, è fisso e deve essere presente nella soluzione finale. L'obiettivo è costruire un grafo $ T $ che inizialmente contiene $ V $ come insieme di vertici e nessun arco, cioè:  
+$$ T = (V, \emptyset). $$
+
+\noindent Poiché vogliamo trovare l'albero di peso minimo, applichiamo una \textbf{strategia \textit{greedy}}: a ogni passo scegliamo l’arco con il peso minore tra quelli disponibili. Tuttavia, dobbiamo garantire che l'aggiunta dell'arco selezionato non generi cicli, altrimenti il risultato non sarebbe più un albero. In altre parole:
+\begin{enumerate}
+    \item Ordiniamo gli archi del grafo $ E $ in ordine crescente di peso.
+    \item Creiamo una struttura iniziale che rappresenta una foresta formata solo dai vertici del grafo, senza alcun arco. Questo sarà il nostro grafo temporaneo $ T = (V, \emptyset) $.
+    \item Iterativamente:
+        \begin{itemize}
+            \item Preleviamo l’arco di peso minimo tra quelli rimasti.
+            \item Controlliamo se l’aggiunta di questo arco a $ T $ forma un ciclo. Per far ciò, verificheremo se i due vertici $u$ e $v$ non sono già connessi in $T$. Se l'arco \textbf{non forma cicli}, lo aggiungiamo al grafo $ T $; altrimenti, lo scartiamo. Quindi, aggiungiamo l'arco di peso minimo solo se non vìola la proprietà di essere un albero, ossia se non forma cicli.
+        \end{itemize}
+    \item Ripetiamo il processo finché $ T $ contiene esattamente $ n - 1 $ archi (dove $ n = \#V $).
+\end{enumerate}
+
+\noindent Tale algoritmo prende il nome di \textbf{algoritmo di Kruskal}:
+\medskip
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Kruskal (grafo connesso non orientato G=(V,E,$\omega$)) $\rightarrow$ {albero}}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero ricoprente minimo}
+$\text{ordine l'insieme } E \text{ in base ai pesi in modo non decrescente}$\;
+$T \leftarrow (V,\emptyset)$\;
+\ForEach{$(x,y)\in E$ secondo l'ordine}{
+\If{$x$ e $y$ non sono connessi in $T$} {
+$\text{aggiungi al grafo } T \text{ l'arco } (x,y)$
+}
+}
+
+
+\Return{$T$}
+}
+\caption{Algoritmo di Kruskal}
+\label{alg:algoritmo_kruskal}
+\end{algorithm}
+
+\begin{example}
+Ad esempio:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/12.jpg}
+    \caption{Esempio un grafo pesato}
+\end{figure}
+\noindent Il primo passo consiste nel \textbf{ordinare l'insieme degli archi} in modo non decrescente rispetto ai pesi. Procediamo elencandoli:  $(E,F), (A,C), (A,B), (B,C), (C,F), (B,F), (D,E), (B,D)$.
+
+\medskip
+\noindent Inizialmente, il grafo è una \textbf{foresta} che contiene solo i vertici del grafo originale, senza archi $ T = (V, \emptyset) $. Lo rappresentiamo come:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/13.jpg}
+\end{figure}
+
+\medskip
+\noindent Ora ispezioniamo gli archi ordinati, uno alla volta, e decidiamo se aggiungerli a $ T $:
+\begin{enumerate}
+    \item Esaminiamo $ (E,F) $: i vertici $ E $ e $ F $ non sono connessi. Aggiungiamo l’arco $ (E,F) $. Il grafo aggiornato sarà: $ T = \{ (E,F) \} $.  
+    \item Esaminiamo $ (A,C)$: i vertici $ A $ e $ C $ non sono connessi. Aggiungiamo $ (A,C) $.  Il grafo aggiornato sarà: $ T = \{ (E,F), (A,C) \} $.  
+    \item Esaminiamo $ (A,B) $: $ A $ e $ B $ non sono connessi. Aggiungiamo $ (A,B) $. Il grafo aggiornato sarà: $ T = \{ (E,F), (A,C), (A,B) \} $.  
+    \item Esaminiamo $ (B,C) $: $ B $ e $ C $ sono già connessi (tramite $ A $). Aggiungere $ (B,C) $ formerebbe un ciclo, quindi lo scartiamo.  
+    \item Esaminiamo $ (C,F) $: $ C $ e $ F $ non sono connessi. Aggiungiamo $ (C,F) $. Il grafo aggiornato sarà: $ T = \{ (E,F), (A,C), (A,B), (C,F) \} $.   
+    \item Esaminiamo $ (B,F) $: $ B $ e $ F $ sono già connessi. Aggiungere $ (B,F) $ formerebbe un ciclo, quindi lo scartiamo.  
+    \item Esaminiamo $ (D,E) $: $ D $ e $ E $ non sono connessi. Aggiungiamo $ (D,E) $. Il grafo aggiornato sarà: $ T = \{ (E,F), (A,C), (A,B), (C,F), (D,E) \} $. 
+    \item Esaminiamo $ (B,D) $: $ B $ e $ D $ sono già connessi. Aggiungere $ (B,D) $ formerebbe un ciclo, quindi lo scartiamo. 
+\end{enumerate}
+
+\noindent Il grafo ottenuto è l'albero ricoprente seguente: 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/14.jpg}
+\end{figure}
+
+Il peso totale è:  
+$$ 1 + 1 + 2 + 4 + 5 = 17. $$
+\end{example}
+\noindent Questo algoritmo \textit{greedy} garantisce sempre la soluzione ottima. A differenza di altri approcci \textit{greedy} visti in precedenza, qui la tecnica non produce mai soluzioni subottimali.
+
+\begin{theorem}
+L'algoritmo di Kruskal trova un albero ricoprente di peso minimo. 
+\label{teo:kruskal_ottima}
+\end{theorem}
+
+\begin{proof}
+Sia $ T_K $ l'albero ricoprente ottenuto dall'algoritmo di Kruskal. Supponiamo per assurdo che esista un altro albero ricoprente minimo $ T_0 $. Tra tutti gli alberi ricoprenti minimi (dato che possono essercene diversi), consideriamo $ T_0 $ come quello che ha il massimo numero di archi in comune con $ T_K $. Per assurdo, supponiamo che $ T_0 \neq T_K $.
+
+\begin{itemize}
+    \item Poiché $ T_0 $ e $ T_K $ sono diversi, ci sarà almeno un arco $ (x, y) $ che si trova in $ T_K $ ma non in $ T_0 $. Consideriamo il primo arco $ (x, y) $ in ordine di peso scelto da Kruskal che non appartiene a $ T_0 $.
+    \item Poiché $ T_0 $ è un albero, i vertici $ x $ e $ y $ devono essere connessi tramite un cammino in $ T_0 $. Questo significa che aggiungendo $ (x, y) $ a $ T_0 $ si forma un ciclo. Quindi, $T_0$ può essere rappresentato in questo modo:
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/15.jpg}
+    \end{figure}
+    \item In $T_0$ deve esistere almeno un arco $ (u, v) $ che appartiene a $ T_0 $ ma non a $ T_K $. Questo perché $ T_K $ include $ (x, y) $, e se tutti gli archi del cammino fossero anche in $ T_K $, $ T_K $ avrebbe un ciclo, contraddicendo la sua definizione. Quindi, evidenziando l'arco $(u,v)$ otteniamo il seguente albero $T_0$:
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/16.jpg}
+    \end{figure}
+    \item Sappiamo che Kruskal ha scelto $ (x, y) $ invece di $ (u, v) $. Dato che Kruskal è un algoritmo \textit{greedy}, deve essere:  
+   $$
+   \omega(x, y) \leq \omega(u, v)
+   $$
+   \item  Costruiamo un nuovo albero ricoprente $ \bar{T} $ a partire da $ T_0 $:  
+    \begin{itemize}
+        \item Rimuoviamo l’arco $ (u, v) $, che appartiene a $ T_0 $ ma non a $ T_K $.  
+        \item Aggiungiamo $ (x, y) $, che appartiene a $ T_K $ ma non a $ T_0 $.  
+    \end{itemize}
+    Questo crea un nuovo albero ricoprente, dove:
+   $$
+    \text{archi di } \bar{T} = \text{archi di } T_0 - \{(u,v)\} \cup\{(x,y)\}
+    $$
+    \item Calcoliamo il peso di $ \bar{T} $:
+    $$
+   \omega(\bar{T}) = \omega(T_0) - w(u, v) + w(x, y)
+   $$
+   Poiché $ \omega(x, y) \leq \omega(u, v) $, segue che:  
+   $$
+   \omega(\bar{T}) \leq \omega(T_0)
+   $$
+   Dunque, $ \bar{T} $ è un albero ricoprente del grafo che ha peso minimo. Questo perché $ T_0 $ era già un albero ricoprente minimo, e abbiamo dimostrato che $ w(\bar{T}) \leq w(T_0) $. Di conseguenza, il peso di $ \bar{T} $ deve essere uguale al peso minimo. Inoltre, $ \bar{T} $ condivide con $ T_K $, la soluzione dell'algoritmo di Kruskal, un arco in più rispetto a $ T_0 $. Questo è dovuto al fatto che abbiamo costruito $ \bar{T} $ partendo da $ T_0 $, rimuovendo $ (u, v) $ e aggiungendo $ (x, y) $, che appartiene a $ T_K $.
+   \item Tuttavia, ricordiamo cos'è $ T_0 $: all'inizio abbiamo definito $ T_0 $ come l'albero ricoprente minimo con il massimo numero di archi in comune con $ T_K $. Tuttavia, con $ \bar{T} $ abbiamo trovato un albero ricoprente minimo che condivide con $ T_K $ un arco in più di quelli condivisi da $ T_0 $. Questo contraddice la definizione iniziale di $ T_0 $. Quindi siamo arrivati ad uno assurdo: l'ipotesi iniziale $ T_0 \neq T_K $ è errata. Concludiamo che $ T_0 = T_K $, ossia che l'albero ricoprente trovato dall'algoritmo di Kruskal è effettivamente un albero ricoprente di peso minimo.
+\end{itemize}
+\noindent Ne consegue che l’albero ricoprente trovato dall’algoritmo di Kruskal, $ T_K $, è effettivamente un albero ricoprente di peso minimo.
+\end{proof}
+
+\subsubsection{Implementazione}
+Adesso andiamo ad analizzare la sua complessità computazionale e considerare le scelte di rappresentazione del grafo. 
+
+\medskip
+\noindent Tra le varie rappresentazioni, la più adatta risulta la \textbf{lista degli archi}.
+
+L'algoritmo di Kruskal richiede che gli archi siano ordinati in base ai pesi. Utilizzando una lista degli archi, possiamo immaginarla come un array dove ogni elemento rappresenta un arco, associato al suo peso. Questo ci consente di \textbf{ordinare gli archi per peso} in modo diretto, utilizzando algoritmi di ordinamento efficienti come \textit{Heapsort} o \textit{Quicksort}, e \textbf{ispezionare gli archi in ordine crescente di peso}, semplicemente scorrendo l'array dal primo all'ultimo elemento. Questa rappresentazione risulta la più semplice ed evita complicazioni inutili. 
+
+\medskip
+\noindent Infatti, se utilizzassimo altre rappresentazioni, queste non risulterebbero efficienti:
+\begin{itemize}
+    \item \textbf{Lista di incidenza e lista di adiacenza}: nell'algoritmo di Kruskal non abbiamo bisogno di esaminare i vertici adiacenti partendo da un vertice specifico. L'algoritmo si concentra sugli archi e li ispeziona in ordine di peso, rendendo queste rappresentazioni inutilmente complicate.
+    \item \textbf{Matrice di adiacenza}: anche questa struttura è utile per verificare rapidamente la connessione tra due vertici, ma nell'algoritmo di Kruskal non è necessario accedere agli archi in questo modo. Inoltre, questa rappresentazione richiede uno spazio $ O(V^2) $, che può essere inefficiente per grafi sparsi.
+    \item \textbf{Matrice di incidenza}: simile alla matrice di adiacenza, questa rappresentazione collega i vertici (righe) agli archi (colonne). Tuttavia, non fornisce un vantaggio particolare in questo contesto. Gli archi devono comunque essere ordinati, e ottenere un elenco ordinato dagli archi codificati in una matrice di incidenza è più complesso rispetto a partire direttamente da una lista degli archi.
+\end{itemize}
+
+\noindent Per implementare l'algoritmo, dobbiamo affrontare un'altra questione fondamentale: \textbf{determinare se due vertici $ x $ e $ y $ sono già connessi nell’albero parziale che stiamo costruendo}. Per farlo, sfruttiamo una strategia basata sulle partizioni degli insiemi, che abbiamo già incontrato in precedenza.
+
+\medskip
+\noindent L'idea è di organizzare i vertici del grafo in una \textbf{partizione}, che affianca la foresta iniziale:
+\begin{itemize}
+    \item Ogni elemento della partizione rappresenta un sottoinsieme di vertici che sono già connessi tra loro da un cammino (quindi appartengono allo stesso albero della foresta corrente).
+    \item Due vertici appartengono allo stesso insieme della partizione se e solo se sono connessi.
+\end{itemize}
+
+\noindent Per verificare se due vertici $ x $ e $ y $ sono connessi, controlliamo a quali elementi della partizione appartengono $x$ e $y$. Se $ x $ e $ y $ appartengono allo stesso insieme, allora sono connessi; altrimenti, no.
+
+Quando aggiungiamo un arco che connette due vertici non ancora connessi, modifichiamo la partizione unendo i due insiemi corrispondenti: se $ x $ appartiene a $ S_1 $ e $ y $ appartiene a $ S_2 $, sostituiamo $ S_1 $ e $ S_2 $ con l'unione $ S_1 \cup S_2 $.
+In questo modo, evitiamo di generare cicli.
+
+
+     
+\begin{example}
+Ad esempio, consideriamo la seguente situazione:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/17.jpg}
+\end{figure}
+La partizione iniziale risulta: $\{ \{A, B, C\}, \{D\}, \{E, F\} \}$.
+
+In questo caso, $ A $, $ B $, e $ C $ sono connessi tra loro; $ D $ è isolato (\textit{singoletto}); $ E $ e $ F $ sono connessi, ma separati dagli altri.
+
+\medskip
+Verifichiamo se $ B $ e $ C $ sono connessi: entrambi appartengono a $\{A, B, C\}$, quindi la risposta è \textbf{sì}. Verifichiamo adesso se $ B $ e $ F $ sono connessi: $ B $ appartiene a $\{A, B, C\}$ e $ F $ a $\{E, F\}$, quindi la risposta è \textbf{no}.
+
+A questo punto aggiungiamo un arco tra $ B $ e $ F $, unendo la partizione $\{A, B, C\}$ e $\{E, F\}$ ottenendo:
+$$
+\{ \{A, B, C, E, F\}, \{D\} \}
+$$
+\end{example}
+La partizione può essere rappresentata mediante le strutture \textit{Union-Find} Riassumiamo le operazioni di tali strutture:  
+\begin{itemize}
+    \item \textbf{MakeSet}: viene utilizzata inizialmente per creare i singoletti, ossia per costruire i singoli elementi della partizione.
+    \item \textbf{Find}: serve per verificare se due vertici (o due archi) appartengono allo stesso insieme. Ad esempio, possiamo eseguire $ \text{Find}(B) $ e $ \text{Find}(C) $. Se il risultato è lo stesso, significa che $ B $ e $ C $ appartengono allo stesso elemento della partizione (ossia sono nello stesso insieme). Se il risultato è diverso, appartengono a insiemi distinti.
+    \item \textbf{Union}: quando aggiungiamo un arco, uniamo due insiemi della partizione.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/04.jpg}
+\end{figure}
+\noindent Riscriviamo pertanto l'algoritmo \ref{alg:algoritmo_kruskal}, utilizzando le operazioni di \textit{Union/Find}:
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Kruskal (grafo connesso non orientato $G=(V,E,\omega) \rightarrow$ albero)}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+ordina l'insieme $E$ in base ai pesi in modo non decrescente\;
+$T \leftarrow (V,\emptyset)$\;
+Sia $P$ una partizione inizialmente vuota\;
+\lForEach{$v\in V$}{$P.makeSet(v)$}
+\ForEach{$(x,y)\in E$ secondo l'ordine}{
+$t_x \leftarrow P.find(x)$\;
+$t_y \leftarrow P.find(y)$\;
+\If{$t_x \ne t_y$} {
+$P.union(t_x,t_y)$\;
+aggiungi a $T$ l'arco $(x,y)$
+}
+}
+\Return{T}
+}
+\caption{Implementazione dell'algoritmo di Kruskal mediante Union-Find\label{alg:algoritmo_kruskal(Union-Find)}}
+\end{algorithm}
+
+\begin{note}
+\textbf{Ricorda}: è fondamentale distinguere tra la rappresentazione del grafo e le strutture di supporto utilizzate dall'algoritmo.  
+\begin{itemize}
+    \item La \textbf{rappresentazione del grafo} rimane la \textbf{lista di archi}, una struttura che elenca tutti gli archi del grafo, eventualmente associati ai rispettivi pesi.
+    \item La struttura \textit{\textbf{Union-Find}} è invece un'utile struttura di supporto, utilizzata per gestire la partizione dei vertici durante l'esecuzione dell'algoritmo. Questa struttura non modifica la rappresentazione del grafo ma serve a capire rapidamente se due vertici sono connessi e a rappresentare l'organizzazione della foresta.
+\end{itemize}
+\end{note}
+
+\noindent Valutiamo ora la \textbf{complessità} dell'algoritmo di Kruskal in base alla sua implementazione. Indichiamo per $n$ il numero di vertici e per $m$ il numero di archi. Analizziamo passo per passo le principali operazioni:
+
+\begin{itemize}
+    \item \textbf{Ordinamento degli archi}. Gli archi vengono ordinati utilizzando un algoritmo di ordinamento. L'heapsort è una buona scelta per un ordinamento basato sui confronti. Siccome il confronto viene effettuato sugli archi del grafo, la complessità sarà $ O(m \log m) $.
+    \item \textbf{Creazione degli insiemi disgiunti (\texttt{makeSet})}. Per ogni vertice, viene creato un insieme disgiunto, attraverso l'operazione \texttt{makeSet}. Pertanto, il costo sarà $n\cdot\text{makeSet}$
+    \item \textbf{Ciclo sugli archi}: Per ogni arco, vengono eseguite:
+        \begin{itemize}
+            \item Due operazioni \texttt{find} per controllare se i due vertici appartengono a insiemi diversi. Quindi, \texttt{find} viene eseguita $2m$ volte
+            \item Al massimo una operazione \texttt{union} per unire due insiemi se i vertici appartengono a insiemi distinti. Siccome, il numero totali di archi è $n-1$, allora tale operazione viene eseguita ben $n-1$ volte
+        \end{itemize}
+\end{itemize}
+
+\noindent Supponiamo di utilizzare la tecnica \textit{QuickUnion} con bilanciamento in altezza, per implementare la struttura \textit{Union/Find} e analizziamo il costo delle varie operazioni:
+\begin{itemize}
+    \item Siccome l'operazione \texttt{makeSet} ha un costo pari $O(1)$, per ogni vertice $n$ otteniamo che il costo totale relativo alla creazione degli insiemi disgiunti è $O(n)$
+    \item Siccome l'operazione \texttt{find} viene eseguita sui vertici, il suo costo pari a $O(\log n)$. Tuttavia, eseguendolo due volte per ogni arco, il costo totale relativo alle operazioni di \texttt{find} è $O(m\log n)$
+    \item Siccome l'operazione di \texttt{union} nelle \textit{QuickUnion} bilanciate ha un costo pari a $ O(1) $ e sapendo che viene eseguita $n-1$ volte, il costo totale relativo alle operazioni di \texttt{union} è $O(n)$. 
+\end{itemize}
+
+\noindent Quindi, la complessità totale è:
+$$
+O(m \log m) + O(n) + O(m \log n) + O(n)
+$$
+
+Notiamo come ci siano due parametri $m$ e $n$. Tuttavia, ricordiamo che, trattandosi di un grafo connesso, vale la proprietà $n-1\leq m \leq n^2$. Quindi, abbiamo:
+$$
+O(m \log m) + O(n) + O(m \log n) + O(n) = O(m\log n^2)+ O(m) + O(m \log n)
+$$
+
+Per la proprietà dei logaritmi, sappiamo che $m \log n^2 = 2m \log n$. Quindi, $O(m\log n^2) = O(m\log n) $. Dunque, la grandezza totale è pari a:
+$$
+O(m\log n)
+$$
+
+Tale grandezza può essere anche approssimata con $O(m \log m)$.
+
+\medskip
+\noindent Per migliorare il tempo di esecuzione dell'algoritmo, possiamo agire sulle componenti più costose. Un approccio è sfruttare tecniche avanzate per le operazioni di \texttt{find} e di ordinamento degli archi.
+
+\begin{itemize}
+    \item \textbf{Compressione di cammino per la \textit{Union-Find}}
+    
+    Utilizzando la compressione di cammino durante le operazioni di \texttt{find}, l'efficienza della struttura \textit{Union-Find} migliora sensibilmente. Questo permette di ridurre il costo della \texttt{find} a $ O(\log^* n) $, dove $ \log^* n $ è una funzione che cresce così lentamente da essere praticamente costante per valori realistici di $ n $.
+    Di conseguenza, il costo totale delle operazioni di \texttt{find} e \texttt{union}, originariamente $ O(m \log n) $, scende a $ O(m \log^* n) $.
+    \item \textbf{Miglioramento dell'ordinamento degli archi}
+    
+    La parte più onerosa dell'algoritmo resta l'ordinamento degli archi, che richiede $ O(m \log m) $ utilizzando come algoritmi di ordinamento basati su confronti l'\textit{heapsort}.
+    Tuttavia, se i pesi degli archi sono numeri interi, possiamo utilizzare algoritmi più efficienti come il \texttt{radixSort}, che opera in $O(m)$. In alternativa, dal momento che vengono utilizzati numeri interi, è possibile utilizzare come algoritmo di ordinamento l'\texttt{integerSort}. In entrambi i casi, riduciamo ulteriormente il costo totale dell'algoritmo.
+\end{itemize}
+
+\noindent Utilizzando queste due migliorie, è possibile ottenere un tempo totale dell'ordine di $O(m \log^* n)$. In questo modo, il tempo totale risulta decisamente migliorato. 
+
+\begin{note}
+\textbf{Ricorda}: Se i pesi sono numeri in virgola mobile, il \texttt{radixSort} non è direttamente applicabile, poiché i numeri reali sono rappresentati in modo diverso e richiederebbero una conversione o un’approssimazione. Ad esempio, si potrebbero troncate le cifre decimali per trattare i pesi come interi, ma questo introduce un errore e non è sempre praticabile.
+\end{note}
+
+\noindent Le operazioni di \texttt{find} nella struttura \textit{Union-Find} sono ammortizzate, e il costo stimato vale solo se ne vengono eseguite un numero sufficiente. Tuttavia, nell'algoritmo, si eseguono $ 2m $ operazioni di \texttt{find} (due per ogni arco, $ m $), che sono più che sufficienti per sfruttare l’ammortizzazione. Quindi il costo $ O(\log^* n) $ rimane valido.
+
+\begin{exercise}
+Utilizzare la tecnica QuickFind, per implementare la struttura Union/Find
+\end{exercise}
+
+\noindent Un’altra questione è il tipo di pesi associati agli archi. L'algoritmo funziona correttamente anche con pesi negativi, poiché il valore assoluto dei pesi è rilevante solo durante l’ordinamento iniziale degli archi. Una volta ordinati, i pesi vengono usati solo per determinare la priorità degli archi, non il loro valore numerico. Con pesi negativi, l’algoritmo selezionerà prima gli archi con i valori più negativi, ma il risultato finale rimane corretto.
+
+%--Lezione 27--%
+
+\begin{example}
+Consideriamo questo grafo e applichiamo l'algoritmo di Kruskal:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/19.jpg}
+\end{figure}
+
+\end{example}
+
+\subsection{Algoritmo di Prim}
+Nell'\textbf{algoritmo di Prim}, il problema viene risolto costruendo progressivamente un albero, partendo da un singolo vertice e aggiungendo, passo dopo passo, nuovi vertici e archi fino a includere tutti i vertici del grafo. A differenza dell'algoritmo di Kruskal, in cui la struttura intermedia è una foresta, in Prim la struttura intermedia è sempre un unico albero che ha come vertici un sottoinsieme dei vertici del grafo dato.
+
+\noindent L'algoritmo di Prim procede in questo modo:
+\begin{enumerate}
+    \item \textbf{Inizializzazione}
+
+    Si parte da un albero $T$ costituito da un solo vertice del grafo, selezionato arbitrariamente.
+    \item \textbf{Espansione}
+    
+    A ogni passo, si osservano gli archi che collegano i vertici dell'albero costruito con i vertici esterni (cioè quelli ancora non inclusi in $ T $).
+    \begin{itemize}
+        \item Tra questi archi "di confine", si sceglie quello con il peso minimo.
+        \item L'arco selezionato e il suo vertice esterno vengono aggiunti all'albero $ T $.
+    \end{itemize}
+    
+\end{enumerate}
+
+\noindent L'idea centrale dell'algoritmo è quella di suddividere il grafo in due parti:  
+\begin{itemize}
+    \item La parte \textit{interna}, già inclusa nell'albero ($ T $), rappresentata come un sottoinsieme dei vertici del grafo.
+    \item La parte \textit{esterna}, formata dai vertici ancora da includere.
+\end{itemize}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Prim (grafo connesso non orientato $G=(V,E,\omega))$ $\rightarrow$ albero}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+$T\leftarrow (V_T \leftarrow \{s\}, E_T \leftarrow \emptyset)$ \tcp*{albero formato da un solo vertice $s$ qualsiasi}
+\While(\tcp*[f]{$n=\#V$}){$T$ ha meno di $n$ vertici}{
+sia $(x, y) \in E $ di peso minimo con $x\in V_T$ e $y \notin V_T$\;
+$V_T \leftarrow V_T\space \cup \{y\}$\;
+$E_T \leftarrow E_T\space \cup \{(x,y)\}$
+}
+
+\Return{$T$}
+}
+\caption{Algoritmo di Prim\label{alg:algoritmo_prim}}
+\end{algorithm}
+
+\begin{note}
+    \textbf{Nota bene}:  Per semplicità, assumiamo che il grafo sia \textbf{connesso}, perché, se il grafo fosse sconnesso, non potremmo parlare di un unico albero ricoprente, piuttosto di una \textbf{foresta ricoprente}.
+\end{note}
+
+\begin{example}
+    Consideriamo il grafo seguente, supponendo che sia connesso:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=5cm]{Capitoli/Problemi di Ottimizzazione/images/20.jpg}
+    \end{figure}
+
+\begin{enumerate}
+    \item \textbf{Scegliamo un vertice di partenza}: Possiamo partire da un vertice qualsiasi. Supponiamo di iniziare dal vertice $ E $, poiché consente di evidenziare meglio i vari aspetti del processo.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/21.jpg}
+    \end{figure}
+    \item \textbf{Individuare la frontiera}: la \textbf{frontiera} è l’insieme degli archi che collegano i vertici già inclusi nell’albero ai vertici esterni. All’inizio, l’albero contiene solo il vertice $ E $, quindi la frontiera comprende gli archi che partono da $ E $:  $\{EB, ED, EG\}$
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/22.jpg}
+    \end{figure}
+    \item \textbf{Selezionare l’arco di peso minimo}: tra gli archi nella frontiera, scegliamo quello con il \textbf{peso minimo}. In questo caso, l’arco $ EB $ ha il peso più basso. Lo aggiungiamo all’albero insieme al vertice $ B $.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/23.jpg}
+    \end{figure}
+    \item \textbf{Aggiornare la frontiera}: ora l’albero contiene $ \{E, B\} $. La nuova frontiera è data dagli archi che collegano i vertici interni ($ E, B $) a quelli esterni, ossia $\{ED, EG, BD, BA\}$ 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/24.jpg}
+    \end{figure}
+    \noindent Tra questi, l’arco $ ED $ ha il peso minore. Aggiungiamo $ ED $ e il vertice $ D $ all’albero. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/25.jpg}
+    \end{figure}
+    \item \textbf{Ripetere il processo}: proseguiamo iterativamente.
+    \begin{itemize}
+        \item L’albero contiene $ \{E, B, D\} $. La frontiera è aggiornata e comprende gli archi $ \{EG, DF, DC, DA, AB\} $. 
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/26.jpg}
+        \end{figure}
+        \noindent L’arco $ DF $, con peso minimo, viene aggiunto, includendo $ F $.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/27.jpg}
+        \end{figure}
+        \item L’albero è ora $ \{E, B, D, F\} $. La nuova frontiera è $ \{EG, AB, FC\} $. 
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/28.jpg}
+        \end{figure}
+        \noindent L’arco $ EG $, con peso minimo, viene selezionato e il vertice $ G $ viene aggiunto.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/29.jpg}
+        \end{figure}
+        \item Consideriamo la frontiera aggiornata:
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/30.jpg}
+        \end{figure}
+        \noindent Aggiungiamo $ AB $ (peso minimo successivo) e includendo $ A $.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/31.jpg}
+        \end{figure}
+        \item Infine, consideriamo la frontiera aggiornata:
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/32.jpg}
+        \end{figure}
+        Aggiungiamo $ FC $, completando l’albero con tutti i vertici.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=8cm]{Capitoli/Problemi di Ottimizzazione/images/33.jpg}
+        \end{figure}
+    \end{itemize}
+\noindent A questo punto, abbiamo incluso tutti i $ n $ vertici e costruito un \textbf{albero ricoprente minimo}.
+\end{enumerate}
+\end{example}
+
+\begin{note}
+    \textbf{Note bene}: Durante il processo, consideriamo solo gli archi che collegano i vertici interni (già inclusi nell’albero) ai vertici esterni. Non prendiamo in considerazione gli archi interni all’albero. Ad esempio, dopo aver aggiunto il vertice $G$, la frontiera non considera gli $ FG, GE, DB $, poiché entrambi i loro estremi sono già inclusi.
+\end{note}
+\noindent Dimostriamo ora che, come l’algoritmo di Kruskal, anche l’algoritmo di Prim trova sempre
+una soluzione ottima. La tecnica utilizzata per la dimostrazione `e del tutto simile a quella del
+teorema \ref{teo:kruskal_ottima}.
+
+\begin{theorem}
+    Dato un grafo connesso e non orientato $G=(V,E,\omega)$, l'albero ottenuto dall'algoritmo di Prim (\ref{alg:algoritmo_prim}) è un albero ricoprente minimo di $G$.
+\end{theorem}
+
+\begin{proof}
+    Sia $T=(V,E_T)$ l'albero costruito dall’algoritmo di Prim. Indichiamo con $T_0 = (V, E_0)$ un albero
+ricoprente minimo di $G$ con il maggior numero di archi in comune con $T$.
+
+Supponiamo per assurdo che $T\neq T_0$. Consideriamo il primo arco $(x, y)$, secondo l’ordine con
+cui gli archi sono scelti dall’algoritmo di Prim, contenuto nell’albero $T$ ma non in $T_0$, cioè $(x, y) \in E_T \setminus E_0$.
+
+Sia $T' = (V', E')$ l’albero costruito dall’algoritmo di Prim, immediatamente prima di scegliere
+l’arco $(x, y)$. Ciò significa che $x \in V'$, $y \notin V'$ e $\omega(x, y) \leq \omega(u, v)$ per ogni arco $(u, v)$ con $u \in V'$
+e $v \notin V'$.\footnote{Si può anche osservare che, poiché $(x, y)$ è il primo arco, secondo l’ordine dell’algoritmo, contenuto in $T$ ma non
+in $T_0$, il sottografo di $T_0$ indotto da $V'$, cioè il grafo $(V', E_0 \cap (V' \times V'))$ coincide con $T'$.}
+
+Poiché $T_0$ è un albero, i vertici $x$ e $y$ sono connessi da un cammino $\rho$ in $T_0$. Inoltre il cammino $\rho$ inizia in $x$ che appartiene a $V'$ e termina in $y$ che non appartiene a $V'$. Dunque in $\rho$ esiste un arco $(u, v)$ con $u \in V'$ e $v \notin V'$. Per quanto osservato in precedenza $\omega(x, y) \leq \omega(u, v)$.
+
+Consideriamo ora $\hat{T} = (V, \hat{E})$ con $\hat{E} = E_0 \setminus \{(u, v)\} \cup \{(x, y)\}$. Possiamo verificare che anche $\hat{T}$ è un albero ricoprente di $G$. Inoltre: $$\omega(\widehat{T})\leq \omega(T_0) - \omega(u,v) + \omega(x,y) \leq \omega(T_0)$$.
+
+\noindent Dunque $\widehat{T}$ è un albero ricoprente che ha al più lo stesso peso di $T_0$ e ha un arco in più di $T_0$ in
+comune con $T$ . Questo contraddice l’ipotesi iniziale su $T_0$. Pertanto $T_0 = T$ . 
+\end{proof}
+
+La correttezza dell'algoritmo di Prim si basa sulla sua proprietà \textit{greedy}: ad ogni passo, l'arco selezionato è quello di peso minimo tra quelli che collegano un vertice dell'albero a un vertice esterno. Questa scelta garantisce che il sottografo considerato mantenga sempre la proprietà di essere l'albero ricoprente minimo per i vertici inclusi fino a quel momento. Inoltre, al completamento dell'algoritmo, tutti i vertici sono stati inclusi e la soluzione è ottimale.
+
+Sia Prim che Kruskal utilizzano una strategia \textit{greedy}, ma si differenziano per la struttura della soluzione parziale: mentre Kruskal lavora su una foresta inizialmente vuota e la unisce gradualmente, Prim parte da un singolo vertice e costruisce un albero espandendolo passo dopo passo.
+
+\subsubsection{Implementazione}
+Vediamo ora come implementare l'algoritmo di Prim. Consideriamo una situazione generica in un passo dell'algoritmo:  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=6cm]{Capitoli/Problemi di Ottimizzazione/images/34.jpg}
+\end{figure}
+
+\noindent dove la porzione di vertici (in rosso) è già stata inclusa nell'albero $ T $. Gli archi che collegano i vertici di $ T $ con quelli esterni (complemento di $ T $) sono evidenziati in blu. Questi archi costituiscono la frontiera di $ T $. Gli archi evidenziati in verde sono archi che non vengono considerati.
+
+È necessario, a questo punto, selezionare \textbf{l'arco di peso minimo} tra quelli che attraversano questa frontiera. Un modo semplice per implementare questa logica può essere l'utilizzo di una \textbf{lista di tutti gli archi del grafo}, dove, per ogni iterazione:  
+   \begin{itemize}
+       \item Controllare, per ciascun arco, se ha un estremo in $ T $ e l’altro fuori da $ T $.
+       \item Tra tutti gli archi che soddisfano questa condizione, scegliere quello di peso minimo.
+   \end{itemize}
+   
+\noindent Sebbene questa soluzione funzioni, essa risulta poco efficiente, poiché richiede di ispezionare l'intera lista degli archi a ogni iterazione. Infatti, a livello di complessità, con questa strategia:  
+
+\begin{itemize}
+    \item \textbf{Ciclo principale}: l’algoritmo aggiunge un vertice alla volta, partendo da un singolo vertice iniziale. Quindi, il ciclo \texttt{while} esegue $ n - 1 $ iterazioni (dove $ n $ è il numero di vertici).
+    \item \textbf{Ispezione degli archi}: in ogni iterazione, viene analizzata l’intera lista degli archi (di lunghezza $ m $, dove $ m $ è il numero di archi).
+\end{itemize}
+
+\noindent Pertanto, la complessità totale è:  
+$$
+O(n \cdot m)
+$$
+
+\noindent Vediamo come rendere più efficiente l'algoritmo utilizzando una struttura dati che memorizza informazioni locali sugli archi rilevanti, aggiornandole dinamicamente man mano che si espande l'albero. L'idea principale è la seguente: ad ogni passo teniamo traccia degli archi \textbf{sulla frontiera}. Utilizziamo due vettori:
+\begin{itemize}
+    \item $d[v]$: per rappresentare, per ogni vertice $ v $ \textbf{non ancora in $ T $}, il \textbf{peso minimo} degli archi che lo collegano ai vertici di $ T $. Se non ci sono archi del genere, si assegna un valore infinito ($ \infty $).
+    $$
+    d[v] = \min \{\omega(u,v)|u\in V_T\} \cup \{\infty\} \quad T=(V_T, E_T)
+    $$
+    \item ${vicino}[v]$: per registrare per ogni vertice $ v $ il \textbf{vicino} $ u $ in $ T $ associato all’arco di peso minimo.
+    $$
+    vicino[v] = u \quad \text{t.c} \quad d[v] = \omega(u,v)
+    $$
+\end{itemize}
+
+\noindent La figura \ref{fig: impl_prim} illustra i vertici vicini al vertice $v$ (in rosso) e gli archi sulla frontiera (in blu):  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{Capitoli/Problemi di Ottimizzazione/images/35.jpg}
+    \caption{Identificazione dei vicini e gli archi sulla frontiera di un vertice $v$}
+    \label{fig: impl_prim}
+\end{figure}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Prim (grafo connesso non orientato $G=(V,E,\omega))$ $\rightarrow$ albero}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+Siano $vicino[V]$ e $d[V]$ due array con insieme di indici $V$\;
+\ForEach{$v\in V$}{
+$d[v]\leftarrow\infty$
+}
+
+$T\leftarrow (V_T \leftarrow \emptyset, E_T \leftarrow \emptyset)$ \tcp*{struttura vuota}
+\DoWhile{$V \setminus V_T \ne \emptyset$}{
+    $y \leftarrow$ elemento di $V\setminus V_T$ con valore di $d[y]$ minimo\;
+    $V_T \leftarrow V_T \cup \{y\}$\;
+    
+    \If(\tcp*[f]{condizione falsa solo nella prima iterazione}){$d[y]\ne\infty$}{$x \leftarrow vicino[y]$\tcp*{cioè quando $V_T = \emptyset$ (prima dell'aggiunta di $y$)}
+    $E_T \leftarrow E_T \cup \{(x,y)\}$}
+    
+    \ForEach{$(y,z) \in E$}{
+    \If{$z\notin V_T$ {\bf and} $\omega(y,z) < d[z]$}{
+    $d[z] \leftarrow \omega(y,z)$\;
+    $vicino[z] \leftarrow y$
+    }
+    }
+}
+
+\Return{$T$}
+}
+\caption{Algoritmo di Prim (dettaglio)\label{alg:algoritmo_prim(dettaglio)}}
+\end{algorithm}
+
+\begin{example}
+Ad esempio, consideriamo questa situazione:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Problemi di Ottimizzazione/images/36.jpg}
+\end{figure}
+
+\noindent Consideriamo, i vertici \textbf{fuori da $ T $}, ovvero $A, C, F, G$, che sono illustrati nella tabella.   
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Vertice $v$ & $d[v]$ & $vicino[v]$ \\
+    \hline
+    $A$ & 17 & $B$ \\
+    $C$ & 36 & $D$ \\
+    $F$ & 1 & $D$ \\
+    $G$ & 4 & $D$ \\
+    \hline
+    \end{tabular}
+\end{table}
+
+\noindent L’algoritmo deve selezionare l’arco di peso minimo tra quelli della frontiera. Per farlo, cerca il \textbf{minimo valore} in $ d[v] $, che, nel nostro caso, è $ \min d[v] = 1 $, associato al vertice $F$. Quindi aggiungiamo all'albero $ T $ il vertice $F$ e l’arco corrispondente ($ (F, D)$).  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=9cm]{Capitoli/Problemi di Ottimizzazione/images/37.jpg}
+\end{figure}
+
+\noindent Dopo aver aggiunto $ F $, aggiorniamo la tabella $ d $. Verifichiamo i nuovi archi della frontiera che coinvolgono l'ultimo vertice aggiunto, nel nostro caso $ F $:  
+\begin{itemize}
+    \item \textbf{Arco $ F \to G $ di peso $ 20 $}: Confrontiamo con il valore corrente $ d[G] = 4 $. Poiché $ 4 < 20 $, lasciamo invariato $ d[G] = 4 $.
+    \item \textbf{Arco $ F \to C $ di peso $ 23 $}: Confrontiamo con $ d[C] = 36 $. Poiché $ 23 < 36 $, aggiorniamo $ d[C] = 23 $ e $ vicino[C] = F $.
+\end{itemize}
+
+\noindent La nuova tabella sarà:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Vertice $v$ & $d[v]$ & $vicino[v]$ \\
+    \hline
+    $A$ & 17 & $B$ \\
+    $C$ & 23 & $F$ \\
+    $G$ & 4 & $D$ \\
+    \hline
+    \end{tabular}
+\end{table}
+
+\end{example}
+
+\noindent Per migliorare l'efficienza della selezione dell'arco di peso minimo, utilizziamo una \textbf{coda con priorità}, in cui ad ogni passo: 
+\begin{enumerate}
+    \item Selezioniamo il vertice con priorità minima (ossia quello con il valore $ d[v] $ più basso) dalla coda con priorità.
+    \item Aggiorniamo la coda con priorità per riflettere le modifiche nei valori $ d[v] $ e nei relativi vicini.
+\end{enumerate}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Prim (grafo connesso non orientato $G=(V,E,\omega))$ $\rightarrow$ albero}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+Siano $C$ una coda con priorità inizialmente vuota\;
+Siano $vicino[V]$ e $d[V]$ due array con insieme di indici $V$\;
+\ForEach{$v\in V$}{
+$d[v]\leftarrow\infty$\;
+$C.insert(v,\infty)$
+}
+
+$T\leftarrow (V_T \leftarrow \emptyset, E_T \leftarrow \emptyset)$ \tcp*{struttura vuota}
+\DoWhile{$C \ne \emptyset$}{
+    $y \leftarrow C.deleteMin()$\;
+    $V_T \leftarrow V_T \cup \{y\}$\;
+    
+    \If(\tcp*[f]{condizione falsa solo nella prima iterazione}){$d[y]\ne\infty$}{$x \leftarrow vicino[y]$\tcp*{cioè quando $V_T = \emptyset$ (prima dell'aggiunta di $y$)}
+    $E_T \leftarrow E_T \cup \{(x,y)\}$}
+    
+    \ForEach{$(y,z) \in E$}{
+    \If{$z\notin V_T$ {\bf and} $\omega(y,z) < d[z]$}{
+    $d[z] \leftarrow \omega(y,z)$\;
+    $C.changeKey(z,\omega(y,z))$\;
+    $vicino[z] \leftarrow y$
+    }
+    }
+}
+
+\Return{$T$}
+}
+\caption{Implementazione dell'algoritmo di Prim mediante code con priorità\label{alg:algoritmo_prim(codePriorità)}}
+\end{algorithm}
+
+\noindent Analizzando:
+\begin{itemize}
+    \item Inizialmente, l'algoritmo parte con un albero $T$ vuoto. Siccome non esistono collegamenti iniziali, ogni vertice v ha priorità $d[v]=\infty$ 
+    \item Ad ogni passo, finché la coda non è vuota:
+    \begin{itemize}
+        \item Si preleva vertice $y$ con $d[y]$ minima
+        \item Si aggiunge a $T$ il vertice $y$ e l'arco $(x,y)$ con $x = vicino[y]$
+        \item Si aggiorna priorità $d[z]$ e $vicino[z]$ per ogni vertice adiacente a $y$
+    \end{itemize}
+\end{itemize}
+
+\noindent Poiché tutti i vertici hanno la stessa priorità iniziale, il primo vertice può essere scelto arbitrariamente.
+
+\begin{example}
+Consideriamo il grafo precedente e analizziamo l'algoritmo:
+\begin{itemize}
+    \item \textbf{Inizializzazione}: Ogni vertice $ v $ riceve una priorità $ d[v] = \infty $. I vertici vengono inseriti nella coda con priorità con il valore iniziale $ \infty $. L'albero $ T $ è inizialmente vuoto.
+    \item \textbf{Prima iterazione}: Poiché tutti i vertici hanno priorità $ \infty $, possiamo sceglierne uno a caso. Supponiamo di scegliere ${E} $. Rimuoviamo ${E} $ dalla coda e lo aggiungiamo all'albero $ T $ come primo vertice. Essendo il primo passo, non ci sono archi da aggiungere all'albero. Ispezioniamo gli archi uscenti da ${E} $. Per ogni arco $({E}, z) $, se $ z $ non è nell'albero e il peso di $ (E, z) $ è minore di $ d[z] $, aggiorniamo $ d[z] $ e $ {vicino}[z] $. I risultati sono:
+    \begin{itemize}
+        \item Per $B$: $ d[B] = 3 $, $ vicino[B] = {E} $.
+        \item Per $D$: $ d[D] = 9 $, $vicino[D] = {E} $.
+        \item Per $G$: $ d[G] = 15 $, ${vicino}[{G}] = {E} $.
+    \end{itemize}
+    \item \textbf{Seconda iterazione}: Tra i vertici rimasti, scegliamo quello con priorità minima: ${B} $ ($ d[{B}] = 3 $). Rimuoviamo $ {B} $ dalla coda e lo aggiungiamo all'albero. Aggiungiamo l’arco $ ({E}, {B}) $ a $ T $. Ispezioniamo gli archi uscenti da ${B}$:
+    \begin{itemize}
+        \item Per ${A} $: $ d[{A}] = 17 $, ${vicino}[{A}] = {B} $.
+        \item Per ${D}$: il peso $ 16 $ è maggiore di $ d[{D}] = 9 $, quindi non aggiorniamo.
+        \item Per $E$: ${E}$ è già nell'albero, nessuna modifica.
+    \end{itemize}
+    \item \textbf{Terza iterazione}: Tra i vertici rimasti, scegliamo ${D} $ ($ d[{D}] = 9 $). Rimuoviamo ${D}$ dalla coda e lo aggiungiamo all'albero. Aggiungiamo l’arco $ ({E}, {D}) $ a $ T $. Ispezioniamo gli archi uscenti da ${D}$:
+    \begin{itemize}
+        \item Per ${A}$: il peso $ 25 $ è maggiore di $ d[{A}] = 17 $, quindi non aggiorniamo.
+        \item Per ${C}$: $ d[{C}] = 36 $, $ {vicino}[{C}] = {D} $.
+        \item Per ${F}$: $ d[{F}] = 1 $, $ {vicino}[{F}] = {D} $.
+        \item Per ${G}$: $ d[{G}] = 4 $, $ {vicino}[{G}] = {D} $.
+    \end{itemize}
+\end{itemize}
+
+L'algoritmo continua fino a quando tutti i vertici sono stati aggiunti all’albero. A questo punto $ T $ rappresenta l’albero di copertura minimo.
+\end{example}
+
+\noindent Passiamo valutare la complessità di questo algoritmo. Per questo algoritmo, la rappresentazione più naturale ed efficiente è la \textbf{lista di adiacenza} (o di incidenza). Questo perché, dato un vertice $ y $, abbiamo bisogno di ispezionare rapidamente tutti gli archi che escono da esso. Con una lista di adiacenza, questa operazione è immediata e non richiede di scorrere ogni volta tutti gli archi del grafo, come invece accadrebbe con una lista di archi o con una matrice di adiacenza. La coda con priorità viene implementata come un \textbf{heap minimo} su un vettore posizionale. In questa struttura, la radice dell'heap contiene il vertice con il peso minimo.
+
+Andiamo ad analizzare i costi delle varie operazioni:
+\begin{itemize}
+    \item \textbf{Riempimento della coda}: poiché sappiamo che la coda è rappresentata come un array, l'operazione si riduce semplicemente a scrivere in sequenza i vertici e il valore associato (infinito) in posizioni consecutive dell'array, da $0$ a $n-1$. Questo non comporta alcuna ristrutturazione dell'heap, quindi il costo totale di questa fase è proporzionale al numero di vertici: $O(n)$
+    \item \textbf{Ciclo principale (\texttt{do-while})}: nel ciclo principale, ogni iterazione prevede l'estrazione di un vertice dalla coda e l'esecuzione di alcune operazioni. Poiché inizialmente nella coda ci sono $n$ vertici e a ogni iterazione ne viene rimosso uno, il ciclo viene ripetuto esattamente $n$ volte.
+    \begin{itemize}
+        \item \textbf{Operazione \texttt{deleteMin}}: il costo di questa operazione è proporzionale all'altezza dell'heap, quindi: $O(\log n)$. Poiché viene eseguita $n$ volte, il costo totale per tutte le iterazioni è $O(n\log n)$
+        \item \textbf{Ciclo \texttt{for-each} sugli archi}: nel ciclo `for-each`, per ogni vertice si considerano gli archi uscenti. Poiché ogni arco può essere esaminato al massimo due volte (una per ciascuno dei suoi estremi), il numero totale di iterazioni del ciclo è al più $2m$, dove $m$ è il numero di archi.
+        \begin{itemize}
+            \item \textbf{Operazioni elementari}: operazioni come controlli e assegnamenti (ad esempio, verificare le condizioni sugli archi) hanno costo costante. Essendo eseguite al massimo $2m$ volte, il costo complessivo è: $O(m)$
+            \item \textbf{Operazione \texttt{changeKey}}: ogni \texttt{changeKey} richiede una ristrutturazione dell'heap, con costo: $O(\log n)$. Questa operazione può essere eseguita al massimo $m$ volte (una per ciascun arco), quindi il costo totale è: $O(m\log n)$ 
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+\noindent Facendo la somma, il tempo complessivo è: $$
+O(n \log n) + O(m \log n)
+$$
+
+\noindent Siccome il grafo è connesso, sappiamo che $n-1\leq m \leq n^2$. Per cui tra $O(n \log n)$ e $O(m \log n)$ prevale la seconda. Pertanto, il tempo complessivo è: $$O(m\log n)$$
+
+\noindent Questa complessità è equivalente a quella dell’algoritmo di Kruskal, confermando che entrambi sono efficienti per trovare un albero di copertura minimo, ma ottimizzati per contesti diversi.
+
+\medskip
+\noindent Esiste un modo per migliorare ulteriormente l’efficienza dell’algoritmo, grazie a strutture dati avanzate che non abbiamo approfondito nel dettaglio. Ad esempio, utilizzando le code con priorità implementate con \textbf{Heap di Fibonacci}, possiamo ottenere risultati migliori rispetto agli heap tradizionali. Gli \textbf{Heap di Fibonacci} sono un’estensione degli heap binari, in cui i nodi possono avere più figli e sono organizzati secondo una struttura induttiva basata sulla successione di Fibonacci. Questa struttura consente un’operazione di \texttt{changeKey} particolarmente efficiente: quando si riduce una chiave, il costo è $O(1)$ ammortizzato. Questo è esattamente il caso del nostro algoritmo, dove le chiavi vengono sempre ridotte.
+
+\noindent Rifacendo i conti con questa struttura:
+\begin{itemize}
+    \item Le operazioni di \texttt{changeKey} per gli $m$ archi costano complessivamente $O(m)$.
+    \item Il costo totale dell’algoritmo diventa quindi $O(m + n \log n)$.
+\end{itemize}
+
+\noindent Questo miglioramento è particolarmente rilevante per grafi densi, dove $m$ (il numero di archi) è vicino a $n^2$. Infatti, nei grafi densi, utilizzando l’approccio tradizionale (heap binari), il costo è $O(m \log n)$, ossia quasi $n^2 \log n$. Mentre, con gli Heap di Fibonacci, il costo scende a circa $n^2$, che rappresenta un notevole miglioramento. Al contrario, per grafi sparsi ($m$ proporzionale a $n$), entrambe le versioni dell’algoritmo hanno un costo dominante di $O(n \log n)$, quindi il miglioramento è meno significativo.
+
+\medskip
+\noindent Presentiamo due varianti nelle quali è fornito tra i parametri il vertice $s$ da cui iniziare la costruzione dell’albero. La prima variante è ottenuta semplicemente assegnando priorità $0$ al vertice $s$ in modo che sia scelto per primo. Nella seconda variante, invece si inserisce immediatamente $s$ nell’albero, senza inserirlo nella coda. In ciclo principale è riorganizzato
+in modo da ispezionare prima di tutto gli archi uscenti dall’ultimo vertice $y$ selezionato (alla prima
+iterazione $y$ coincide con $s$), e poi scegliere un nuovo vertice $y$ da aggiungere all’albero. L’analisi di complessit`a precedente può essere facilmente adattata a entrambe le versioni.
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Prim (grafo connesso non orientato $G=(V,E,\omega), \space s\in V$) $\rightarrow$ albero}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+Siano $C$ una coda con priorità inizialmente vuota\;
+Siano $vicino[V]$ e $d[V]$ due array con insieme di indici $V$\;
+$d[s]\leftarrow 0$\;
+$C.insert(s,0)$\;
+\ForEach{$v\in V \setminus \{s\}$}{
+$d[v]\leftarrow\infty$\;
+$C.insert(v,\infty)$
+}
+
+$T\leftarrow (V_T \leftarrow \emptyset, E_T \leftarrow \emptyset)$ \tcp*{struttura vuota}
+\DoWhile{$C \ne \emptyset$}{
+    $y \leftarrow C.deleteMin()$\;
+    $V_T \leftarrow V_T \cup \{y\}$\;
+    
+    \If(\tcp*[f]{condizione falsa solo nella prima iterazione}){$y\ne s$}{$x \leftarrow vicino[y]$\tcp*{cioè quando $V_T = \emptyset$ (prima dell'aggiunta di $y$)}
+    $E_T \leftarrow E_T \cup \{(x,y)\}$}
+    
+    \ForEach{$(y,z) \in E$}{
+    \If{$z\notin V_T$ {\bf and} $\omega(y,z) < d[z]$}{
+    $d[z] \leftarrow \omega(y,z)$\;
+    $C.changeKey(z,\omega(y,z))$\;
+    $vicino[z] \leftarrow y$
+    }
+    }
+}
+
+\Return{$T$}
+}
+\caption{Implementazione dell'algoritmo di Prim mediante code con priorità (vertice di partenza fissato)\label{alg:algoritmo_prim(codePriorità)01}}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\SetAlgoNoLine
+\SetAlgorithmName{Codice}{}
+
+\Alg{Prim (grafo connesso non orientato $G=(V,E,\omega), \space s\in V$) $\rightarrow$ albero}{
+\SetAlgoVlined
+\tcc{Costruzione di un albero di ricoprimento di peso minimo}
+Siano $C$ una coda con priorità inizialmente vuota\;
+Siano $vicino[V]$ e $d[V]$ due array con insieme di indici $V$\;
+\ForEach{$v\in V \setminus \{s\}$}{
+$d[v]\leftarrow\infty$\;
+$C.insert(v,\infty)$
+}
+
+$T\leftarrow (V_T \leftarrow \{s\}, E_T \leftarrow \emptyset)$ \tcp*{albero costruito dal solo vertice $s$}
+$y \leftarrow s$\;
+\While{$C \ne \emptyset$}{
+    \ForEach{$(y,z) \in E$}{
+    \If{$z\notin V_T$ {\bf and} $\omega(y,z) < d[z]$}{
+    $d[z] \leftarrow \omega(y,z)$\;
+    $C.changeKey(z,\omega(y,z))$\;
+    $vicino[z] \leftarrow y$
+    }
+    }
+    $y \leftarrow C.deleteMin()$\;
+    $V_T \leftarrow V_T \cup \{y\}$\;
+    $x \leftarrow vicino[y]$\;
+    $E_T \leftarrow E_T \cup \{(x,y)\}$
+}
+
+\Return{$T$}
+}
+\caption{Implementazione dell'algoritmo di Prim mediante code con priorità (vertice di partenza fissato)\label{alg:algoritmo_prim(codePriorità)02}}
+\end{algorithm}
+
+\medskip
+\noindent Dunque, per la risoluzione di problemi di albero ricomprente minimo, la scelta tra l’algoritmo di Kruskal e quello di Prim dipende spesso dalla rappresentazione del grafo: Kruskal è più efficiente con una \textbf{lista di archi}, mentre Prim è più adatto con una \textbf{lista di adiacenza} o di \textbf{incidenza}. Se il problema di trovare l’albero ricoprente minimo fa parte di un contesto più ampio, è importante considerare il costo di conversione tra rappresentazioni:
+\begin{itemize}
+    \item Se il grafo è già rappresentato come lista di archi, conviene Kruskal.
+    \item Se è rappresentato come lista di adiacenza, conviene Prim.
+\end{itemize}
+
+
+
+\begin{comment}
+
+
+\end{comment}
